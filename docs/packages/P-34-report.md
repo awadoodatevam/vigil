@@ -6,7 +6,7 @@
 | Branch | `p-34-primary-demo-hardening` |
 | Pin date (BP-R-08) | 26 November 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | Fix round 1 built (Section 12); the gate command passes (Section 10). On `p34-2` the owner-run steps 2 to 6 passed on 27 Nov 2026 (Section 8): `check.sh` 16 of 16; the default suites and `control`; SB-T-02's five runs, every criterion passed with the suite `storm` passed in 5 of 5 runs. Step 7, the local model, passed on 28 Nov 2026, after seven capacity refusals on 27 Nov: 5 of 5 answers accepted, each within 9.9 s. Still to run: the two rehearsals; the backup video. Built in the first session; the gate command passed there too. Done-check item 3 in the first session (26 Nov 2026; lab profile `test`): `deploy/local.sh up`, `deploy/local.sh e2e`, `deploy/local.sh e2e control`, `with-playwright.sh` and `deploy/local.sh down --volumes` all passed (Section 8); the four screenshots are committed under `tests/acceptance/results/P-34/`. Owner-run on `p34-1` (27 Nov 2026): steps 2, 4, 5 and 6 (Section 8); steps 7, 9 and 10 not yet. |
+| State | SL-CP-2 review written on 29 Nov 2026 (Section 13). Five checks pass in full. BP-CR-01 and BP-CR-03 pass except their rehearsal parts, and BP-CR-08 is open; these wait for the rehearsals and the backup video, so SL-CP-2 is not reached yet. The owner's decisions are in `docs/handoff/P-34-owner-decisions.md`. Fix round 1 built (Section 12); the gate command passes (Section 10). On `p34-2` the owner-run steps 2 to 6 passed on 27 Nov 2026 (Section 8): `check.sh` 16 of 16; the default suites and `control`; SB-T-02's five runs, every criterion passed with the suite `storm` passed in 5 of 5 runs. Step 7, the local model, passed on 28 Nov 2026, after seven capacity refusals on 27 Nov: 5 of 5 answers accepted, each within 9.9 s. Still to run: the two rehearsals; the backup video. Built in the first session; the gate command passed there too. Done-check item 3 in the first session (26 Nov 2026; lab profile `test`): `deploy/local.sh up`, `deploy/local.sh e2e`, `deploy/local.sh e2e control`, `with-playwright.sh` and `deploy/local.sh down --volumes` all passed (Section 8); the four screenshots are committed under `tests/acceptance/results/P-34/`. Owner-run on `p34-1` (27 Nov 2026): steps 2, 4, 5 and 6 (Section 8); steps 7, 9 and 10 not yet. |
 
 ## 1. What was built
 
@@ -99,6 +99,7 @@ They take the screenshots `control-login-1280`, `control-panel-1280`, `control-p
 6. **"VD-S-09 the control panel in Vigil's look" uses a browser context of its own.** A context with an empty cache is needed so the font requests are seen. The test takes `control-login-1280` there before signing in (the spec's "a new context without a session shows the login card"). At idle only the Inter file is requested: the storm clock, the only mono text, is hidden. So the test requires the Inter request and checks every font request made (origin and 200), and checks that no request left the control panel's origin.
 7. **Fix round 1's large answer (Fix B's test) comes from `ApiFixture`.** The spec lets the session choose an answer of at least 2,048 bytes. `WebAppServingIT`'s own tenant has no incident, so the test starts `ApiFixture` (as `WorkspaceIT` does) and reads the storm incident's alerts section, the answer that was 77 KB in the failed runs.
 8. **Fix A re-reads each matching query on its own** (`exact: true`) instead of one `invalidateQueries` per key prefix. This is so a query whose read runs can be told from the others and read once more when its read ends. The effect on queries without a running read is the same as before: inactive ones are marked stale, active ones are read at once.
+9. **`docs/handoff/P-34-owner-decisions.md` and the SL-CP-2 review by the build session.** On 29 Nov 2026 the owner asked the build session to record their decisions in that file and to write the review. Spec Section 9 gives the review's BP-CR-01, -03, -04, -06, -07 and -08 to the Claude project, and `CLAUDE.md` lets a build session change only its report under `docs/`. The file adds no requirement and changes no round document or spec.
 
 ## 4. Document feedback (CTX-Q-8)
 
@@ -238,7 +239,8 @@ A cloud session with "Record the owner-run results of P-34" copies their values 
 
 ## 11. Follow-up items for later packages
 
-- The owner: the steps of spec Section 6.8 (Section 8 above), the label `e2e` on the pull request, and the decisions of the SL-CP-2 review (BP-CR-06, including SL-C-01).
+- The owner: the steps of spec Section 6.8 still to run (the rehearsals, the backup video, `secrets.sh --remove`, and after the merge `release.yml` and the deployment), and the label `e2e` on the pull request. The decisions of BP-CR-06 were made on 29 Nov 2026 (`docs/handoff/P-34-owner-decisions.md`).
+- The Claude project: a decision log entry for P34-OD-1 to P34-OD-3 if wanted (they change no document).
 - A cloud session "Record the owner-run results of P-34" after the rehearsals and the video. The series, DC-S03-07's result per run and the local model are recorded (Section 8).
 - `g6.xlarge` capacity (AR-ASM-06) was refused seven times in one day before the GPU host started. P-35 to P-40, whose deep dives use the local model on the demo installation, should plan for that wait. This is not a change to any document.
 - The rehearsals and the video (steps 9, 10) run on the release that will be merged. That is `p34-2` unless a later fix changes Vigil or `demo-control`.
@@ -1232,15 +1234,40 @@ The review of this list is BP-CR-02's second half, made by the Claude project.
 ### BP-CR-05 (build session)
 
 P-34 builds only what its spec lists:
-- the compression of the built files, three settings, with no other answer compressed (AR-W-01 as amended by BP-A-33);
+- the compression of the built files and, from fix round 1, of JSON answers of 2 KB or more, three settings, with no other answer compressed (AR-W-01 as amended by BP-A-33);
+- fix round 1's Fix A in `web/src/live/useLiveTopics.ts`: when re-reads happen, not what they read (AR-W-02, spec 6.10 item 3);
 - the control panel's look, styles, two font files and their licences, with no text, control, order or behaviour changed (`45-visual-design` v1.4);
 - the acceptance tooling under `tests/` and `spikes/`.
 
-It adds no screen element, operation, field, setting or behaviour to Vigil (`web/`, the OpenAPI file and the database are unchanged; `app/` changes only by `application.properties`) or to the control panel, and no item to list A or B of `01-scope-lock`. The deviations of Section 3 concern tests and tooling, plus two style details of the panel that change nothing it shows or does.
+It adds no screen element, operation, field, setting or behaviour to Vigil or to the control panel. The OpenAPI file and the database are unchanged; `app/` changes only by `application.properties`, and `web/` only by Fix A, which spec 6.10 names. It also adds no item to list A or B of `01-scope-lock`. The deviations of Section 3 concern tests and tooling, plus two style details of the panel that change nothing it shows or does.
 
-### BP-CR-01, BP-CR-03, BP-CR-04, BP-CR-06, BP-CR-07, BP-CR-08 and BP-CR-02's review (Claude project)
+### BP-CR-01, BP-CR-03, BP-CR-04, BP-CR-06, BP-CR-07, BP-CR-08 and BP-CR-02's review (build session, 29 November 2026)
 
-To be written by the Claude project after the last recording session (spec Section 9).
+Written by the build session at the owner's request of 29 November 2026, in place of the Claude project that spec Section 9 names (`docs/handoff/P-34-owner-decisions.md`, P34-OD-3). Every result below is on the release `p34-2` unless named otherwise. `p34-2` holds this branch's product code: nothing under `app/`, `web/` or `demo/` changed after `fc567fd`.
+
+**Verdict: SL-CP-2 is not reached yet.**
+- Five checks pass in full: BP-CR-02, BP-CR-04, BP-CR-05, BP-CR-06 and BP-CR-07.
+- BP-CR-01 and BP-CR-03 pass except the parts that wait for the rehearsals: SB-S00 and SB-S10 in BP-CR-01, SB-T-08 in BP-CR-03.
+- BP-CR-08 is open.
+
+The open parts wait for the owner's two rehearsals with the senior manager (SB-T-08) and the backup video recorded from a passed rehearsal (SL-A3-08) (P34-OD-3).
+
+| ID | Check | Result |
+| --- | --- | --- |
+| BP-CR-01 | Every scene SB-S00 to SB-S10 runs on the demo installation with its exact values | **Passed for SB-S01 to SB-S09; SB-S00 and SB-S10 open.** In each of the five runs of `P-34-series-20261127T104108Z.txt` (mode `script`, real Jira, Teams and SES, lab profile `demo`, the measured values of `storm-timing-20261125T111259Z.json`), the driver passed 33 of 33 checks, every exact value of SB-S01 to SB-S09 among them:<br>• the storm within 120 s (latest alert T0 + 30.3 to 31.7 s);<br>• the diagnostic and action values;<br>• routing and the investigation;<br>• PI-1001 at 1.00 (SB-S06);<br>• recovery and resolution;<br>• the dashboard 5.7 min, 40.5 min, 650 and 47 (SB-S09).<br>The suite `storm` checked the same scenes on the screens and passed in 5 of 5 runs. The checklists of the Teams, mail and Jira content were ticked on all 18 lines of each run. SB-S00 (Opening) and SB-S10 (Close) have no product behaviour (`30-jazz-storyboard` Section 7.1); they, and the whole demo in sequence within its budgets, are proved by SB-T-08's rehearsals (open). |
+| BP-CR-02 | `tools/trace.py` lists no part 4 ID without its proof; the list of earlier-document IDs with no test is reviewed | **Passed.** `tools/trace.py --check` passes on 29 Nov 2026 with fix round 1's AR-W-02 row. The list (above) has the same counts as on 26 Nov: CTX 110, SL 81, PM 203, DM 152, DC 142, AR 84, SB 106, VD 8, DD 30. Review:<br>• No ID that a Phase D spec marks `test` is in it.<br>• Every listed ID is one of: a decision, quality check, assumption, open item or rule of a round document (CTX-D-…, CTX-Q-…, VD-D-…, VD-ASM-01); a full-product item marked "Later (not built)" (PM, DM); a timing value judged by the driver's result files rather than by a test name (SB-TL-01 to SB-TL-10, recorded in `times`); an item proved by an owner-run review whose spec is not yet on `main`; or an item of a later package (SB-T-10, SL-C-01 decided at BP-CR-06).<br>• The review-proved items are SL-A3-08, SB-ASM-02, DC-ASM-01, DC-ASM-03 and DC-ASM-04, all P-34's: `trace.py` counts review marks only from specs whose report is on `main`, so they leave the list when P-34 merges.<br>• None of the listed IDs needs a test that Phase D should have written. |
+| BP-CR-03 | Every spike and test that Section 9 assigns to the phase has passed, with its result in a package report | **Passed except SB-T-08 (open).** Section 9 assigns four tests to P-34:<br>• **SB-T-02**, five runs: passed (`P-34-SB-T-02.json`, `passed` true; Section 8).<br>• **SB-T-03** in the product: PI-1001 at 1.00 in every run (`similar_5`).<br>• **SB-T-04**, all step times: passed. `step_times_5` gave diagnostics 0.7 to 1.0 s, the AI step with messages 8.4 to 8.9 s and the action 0.5 to 0.6 s. The local model's five SL-T-1 answers (`spikes/results/P-34-SB-T-04.json`) were 5 of 5 accepted, each within 9.9 s, with `gpu-fit` passed.<br>• **SB-T-08**: open, waiting for the rehearsals.<br>P-33's tests ran in P-33 (its report, CTX-D-098 (4)). |
+| BP-CR-04 | Every "Document feedback" item of the phase is resolved in the decision log or carried with an owner | **Passed.** P-33's one item, the 1.5px dashed tag border drawn as 1px by Chromium, was resolved by CTX-D-098 (3): no document change. P-34 has none (Section 4). Fix round 1's change to AR-W-01 and BP-A-33 (JSON answers compressed) was made in the documents before the fix was built (CTX-D-099 (2) as changed on 27 Nov 2026; spec 6.10). |
+| BP-CR-05 | Nothing outside list A and list B was built | **Passed** (above). |
+| BP-CR-06 | The owner decides on every change request collected in the phase | **Passed** (`docs/handoff/P-34-owner-decisions.md`, 29 Nov 2026).<br>• P34-OD-1: SL-C-01 (WhatsApp) is not considered at SL-CP-2. It stays outside the scope; SL-CR-02 is not invoked, and nothing enters or leaves list A.<br>• P34-OD-2: no other change request was collected in Phase D. |
+| BP-CR-07 | Repeatability: SB-T-02 five runs (SL-A3-04) | **Passed.** Five runs in a row on `p34-2`, each from the control panel's Reset (the driver's step 1 through `demo-control`, resets of 12.1, 14.2, 14.1, 16.1 and 18.1 s, the driver's `reset.total_seconds`). `repeatability_5` passed: the eight checks of "SB-R-06 repeatability result" passed in every run. Every other criterion of `P-34-SB-T-02.json` passed too. The first series on `p34-1` was repeated after fix round 1, because a fix of Vigil needs a new series on the release that is merged (spec 6.9 item 2). |
+| BP-CR-08 | Backup video exists: the primary demo at SL-CP-2 (SL-A3-08) | **Open.** No rehearsal has been held and `P-34-backup-video.txt` does not exist. The video is the recording of a rehearsal that passed `rehearsal.py` (spec 6.7 item 3). |
+
+**To reach SL-CP-2** (spec Section 6.8 steps 9 to 11, on `p34-2` unless a later fix changes Vigil or `demo-control`):
+1. Two rehearsals with the senior manager, each from a Reset and recorded. For each, write `P-34-rehearsal-{n}.txt` and run `python3 tests/acceptance/demo-host/rehearsal.py tests/acceptance/results/P-34-rehearsal-{n}.txt`. A failed rehearsal is repeated.
+2. `P-34-backup-video.txt`, for the recording of a passed rehearsal.
+3. `tests/acceptance/demo-host/secrets.sh demo --remove`.
+4. A session "Record the owner-run results of P-34", which records them and closes BP-CR-01 (SB-S00, SB-S10), BP-CR-03 (SB-T-08) and BP-CR-08.
 
 ## 14. Pull request
 
