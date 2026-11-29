@@ -14,13 +14,16 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import vigil.shared.StepCall.StepType;
+import vigil.workflows.api.StepOutput;
 import vigil.workflows.api.StepParameter;
 import vigil.workflows.api.StepParameterType;
 import vigil.workflows.api.StepTypeDefinition;
 
 /**
  * The checks of seed part 16 (DM-R-57; P-41 spec Section 6.5), in their order, and the stored
- * content of version 1 (DM-V-05) when no problem is found.
+ * content of version 1 (DM-V-05) when no problem is found; and the shape check of a draft save
+ * (P-35 spec Section 6.3 items 4 and 5): fields and JSON types only, Durations without {@code _s},
+ * missing values, references and graph rules left to the validation.
  */
 final class WorkflowPartCheck {
 
@@ -33,10 +36,10 @@ final class WorkflowPartCheck {
   private static final List<String> SEVERITIES = List.of("P1", "P2", "P3", "P4");
   private static final List<String> CRITICALITIES = List.of("critical", "high", "medium", "low");
   private static final List<String> EQUALITY = List.of("equals", "not_equals", "in", "not_in");
-  private static final List<String> LISTED = List.of("in", "not_in");
+  static final List<String> LISTED = List.of("in", "not_in");
 
   /** The value types of DM-R-26 with their operators (complete list). */
-  private enum ValueType {
+  enum ValueType {
     ORDERED_ENUM(
         List.of("equals", "not_equals", "in", "not_in", "at_least", "at_most"), FormCheck.VALUE),
     ENUM(EQUALITY, FormCheck.VALUE),
@@ -63,7 +66,7 @@ final class WorkflowPartCheck {
     }
   }
 
-  private enum FormCheck {
+  enum FormCheck {
     VALUE,
     KEY,
     INTEGER,
@@ -71,9 +74,9 @@ final class WorkflowPartCheck {
   }
 
   /** A Condition field of DM-R-25: its value type and allowed values (empty for any). */
-  private record Field(ValueType type, List<String> values) {}
+  record Field(ValueType type, List<String> values) {}
 
-  private static final Map<String, Field> FIELDS =
+  static final Map<String, Field> FIELDS =
       Map.ofEntries(
           Map.entry("severity", new Field(ValueType.ORDERED_ENUM, SEVERITIES)),
           Map.entry("owner_team", new Field(ValueType.KEY, List.of())),
@@ -100,16 +103,45 @@ final class WorkflowPartCheck {
   /** The result: the problems in rule order, or the workflow's name and stored content. */
   record Result(List<String> problems, String name, String contentJson) {}
 
-  /** A step that connections can refer to: its type ({@code null} when not valid). */
-  private record Target(StepTypeDefinition type, JsonNode parameters) {}
-
   private final Set<String> problems = new LinkedHashSet<>();
 
-  private WorkflowPartCheck() {}
+  /** False for a draft save. */
+  private final boolean seed;
+
+  private WorkflowPartCheck(boolean seed) {
+    this.seed = seed;
+  }
 
   /** Checks rules 2 to 9; rule 1 (an existing workflow) is the importer's. */
   static Result check(String workflowJson) {
-    return new WorkflowPartCheck().run(workflowJson);
+    return new WorkflowPartCheck(true).run(workflowJson);
+  }
+
+  /** The shape check of a draft's content; without problems, its stored form. */
+  static Result checkDraft(String contentJson) {
+    WorkflowPartCheck check = new WorkflowPartCheck(false);
+    JsonNode content = parse(contentJson);
+    if (content == null || !content.isObject()) {
+      return new Result(List.of("content: not an object"), null, null);
+    }
+    JsonNode steps = content.get("steps");
+    JsonNode connections = content.get("connections");
+    Map<String, JsonNode> targets = new LinkedHashMap<>();
+    if (steps == null || !steps.isArray()) {
+      check.problems.add("steps: not a list");
+    } else {
+      for (int i = 0; i < steps.size(); i++) {
+        check.step(steps.get(i), "steps[" + i + "]", targets);
+      }
+    }
+    if (connections == null || !connections.isArray()) {
+      check.problems.add("connections: not a list");
+    } else {
+      check.connections(connections, "connections", targets);
+    }
+    return check.problems.isEmpty()
+        ? new Result(List.of(), null, check.stored(steps, connections))
+        : new Result(List.copyOf(check.problems), null, null);
   }
 
   private Result run(String workflowJson) {
@@ -135,7 +167,7 @@ final class WorkflowPartCheck {
       problems.add(VERSION + ".steps: at least one step");
       return result(null, null);
     }
-    Map<String, Target> targets = new LinkedHashMap<>();
+    Map<String, JsonNode> targets = new LinkedHashMap<>();
     int triggers = 0;
     for (int i = 0; i < steps.size(); i++) {
       StepTypeDefinition type = step(steps.get(i), VERSION + ".steps[" + i + "]", targets);
@@ -147,10 +179,7 @@ final class WorkflowPartCheck {
     if (connections != null && !connections.isArray()) {
       problems.add(VERSION + ".connections: not a list");
     } else if (connections != null) {
-      Set<List<String>> pairs = new HashSet<>();
-      for (int j = 0; j < connections.size(); j++) {
-        connection(connections.get(j), VERSION + ".connections[" + j + "]", targets, pairs);
-      }
+      connections(connections, VERSION + ".connections", targets);
     }
     if (problems.isEmpty() && triggers != 1) {
       problems.add(VERSION + ": exactly one trigger step");
@@ -164,10 +193,21 @@ final class WorkflowPartCheck {
         : new Result(List.copyOf(problems), null, null);
   }
 
+  private void connections(JsonNode connections, String at, Map<String, JsonNode> targets) {
+    Set<List<String>> pairs = new HashSet<>();
+    for (int j = 0; j < connections.size(); j++) {
+      connection(connections.get(j), at + "[" + j + "]", targets, pairs);
+    }
+  }
+
+  private String notMapping() {
+    return seed ? ": not a mapping" : ": not an object";
+  }
+
   /** Rule 7 for one step; returns its type when the step's type is valid. */
-  private StepTypeDefinition step(JsonNode step, String at, Map<String, Target> targets) {
+  private StepTypeDefinition step(JsonNode step, String at, Map<String, JsonNode> targets) {
     if (!step.isObject()) {
-      problems.add(at + ": not a mapping");
+      problems.add(at + notMapping());
       return null;
     }
     JsonNode stepId = step.get("step_id");
@@ -187,7 +227,8 @@ final class WorkflowPartCheck {
     }
     JsonNode label = present(step.get("label"));
     if (label == null || !label.isString() || !length(label.stringValue(), 60)) {
-      problems.add(at + ".label: 1 to 60 characters");
+      problems.add(
+          at + (seed ? ".label: 1 to 60 characters" : ".label: must be 1 to 60 characters"));
     }
     JsonNode position = present(step.get("position"));
     if (position == null
@@ -196,16 +237,14 @@ final class WorkflowPartCheck {
         || !isInteger(position.get("y"))) {
       problems.add(at + ".position: x and y must be integers");
     }
-    JsonNode parameters = present(step.get("parameters"));
-    if (parameters != null && !parameters.isObject()) {
-      problems.add(at + ".parameters: not a mapping");
+    JsonNode parameters = seed ? present(step.get("parameters")) : step.get("parameters");
+    if ((parameters != null || !seed) && (parameters == null || !parameters.isObject())) {
+      problems.add(at + ".parameters" + notMapping());
     } else if (type != null) {
       parameters(type, parameters, at + ".parameters");
     }
     if (key) {
-      targets.putIfAbsent(
-          stepId.stringValue(),
-          new Target(type, parameters != null && parameters.isObject() ? parameters : null));
+      targets.putIfAbsent(stepId.stringValue(), step);
     }
     return type;
   }
@@ -213,12 +252,12 @@ final class WorkflowPartCheck {
   /** The parameter checks (a) to (c) of one step; {@code parameters} absent is empty. */
   private void parameters(StepTypeDefinition type, JsonNode parameters, String at) {
     Map<String, JsonNode> written = written(parameters);
-    for (String name : written.keySet()) {
+    for (String name : written(parameters, !seed).keySet()) {
       if (parameter(type, name) == null) {
         problems.add(at + "." + name + ": not a parameter of " + type.type().key());
       }
     }
-    for (StepParameter parameter : type.parameters()) {
+    for (StepParameter parameter : seed ? type.parameters() : List.<StepParameter>of()) {
       boolean required =
           parameter.required()
               || (parameter.requiredWhen() != null && requiredWhen(type, parameter, written));
@@ -235,7 +274,7 @@ final class WorkflowPartCheck {
         });
   }
 
-  private static boolean requiredWhen(
+  private boolean requiredWhen(
       StepTypeDefinition type, StepParameter parameter, Map<String, JsonNode> written) {
     StepParameter other = parameter(type, parameter.requiredWhen().parameter());
     JsonNode value = other == null ? null : written.get(writtenName(other));
@@ -264,7 +303,11 @@ final class WorkflowPartCheck {
       }
       case ENUM_SET, KEY_LIST, KEY_SET -> list(parameter, value, at);
       case DURATION -> {
-        if (!value.isIntegralNumber()) {
+        if (!seed && (!value.isIntegralNumber() || !value.canConvertToLong())) {
+          problems.add(at + ": not an integer");
+        } else if (!seed) {
+          return;
+        } else if (!value.isIntegralNumber()) {
           problems.add(at + ": not a whole number of seconds");
         } else if (!value.canConvertToLong()
             || value.longValue() < parameter.min()
@@ -282,6 +325,7 @@ final class WorkflowPartCheck {
       return;
     }
     List<JsonNode> seen = new ArrayList<>();
+    int minItems = seed ? parameter.minItems() : 0;
     for (int k = 0; k < value.size(); k++) {
       JsonNode element = value.get(k);
       String elementAt = at + "[" + k + "]";
@@ -295,8 +339,8 @@ final class WorkflowPartCheck {
       }
       seen.add(element);
     }
-    if (value.size() < parameter.minItems()) {
-      problems.add(at + ": at least " + parameter.minItems());
+    if (value.size() < minItems) {
+      problems.add(at + ": at least " + minItems);
     }
   }
 
@@ -305,7 +349,7 @@ final class WorkflowPartCheck {
       problems.add(at + ": not a list");
       return;
     }
-    if (value.size() < parameter.minItems()) {
+    if (seed && value.size() < parameter.minItems()) {
       problems.add(at + ": at least " + parameter.minItems());
     }
     Set<String> labels = new HashSet<>();
@@ -313,11 +357,15 @@ final class WorkflowPartCheck {
       JsonNode branch = value.get(k);
       String branchAt = at + "[" + k + "]";
       if (!branch.isObject()) {
-        problems.add(branchAt + ": not a mapping");
+        problems.add(branchAt + notMapping());
         continue;
       }
       JsonNode label = branch.get("label");
-      if (!isKey(label)) {
+      if (!seed) {
+        if (!isKey(label)) {
+          problems.add(branchAt + ".label: not a key");
+        }
+      } else if (!isKey(label)) {
         problems.add(branchAt + ".label: not a key");
       } else if (label.stringValue().equals(OTHERWISE)) {
         problems.add(branchAt + ".label: otherwise is reserved");
@@ -325,8 +373,14 @@ final class WorkflowPartCheck {
         problems.add(branchAt + ".label: used more than once");
       }
       JsonNode comparisons = present(branch.get("comparisons"));
+      if (!seed && (comparisons == null || !comparisons.isArray())) {
+        problems.add(branchAt + ".comparisons: not a list");
+        continue;
+      }
       if (comparisons == null || !comparisons.isArray() || comparisons.isEmpty()) {
-        problems.add(branchAt + ".comparisons: at least one comparison");
+        if (seed) {
+          problems.add(branchAt + ".comparisons: at least one comparison");
+        }
         continue;
       }
       for (int m = 0; m < comparisons.size(); m++) {
@@ -337,7 +391,7 @@ final class WorkflowPartCheck {
 
   private void comparison(JsonNode comparison, String at) {
     if (!comparison.isObject()) {
-      problems.add(at + ": not a mapping");
+      problems.add(at + notMapping());
       return;
     }
     JsonNode fieldName = comparison.get("field");
@@ -355,8 +409,11 @@ final class WorkflowPartCheck {
       return;
     }
     JsonNode value = present(comparison.get("value"));
+    if (!seed && value == null) {
+      return;
+    }
     boolean listed = LISTED.contains(operator.stringValue());
-    if (listed && (value == null || (value.isArray() && value.isEmpty()))) {
+    if (seed && listed && (value == null || (value.isArray() && value.isEmpty()))) {
       problems.add(at + ".value: at least one value");
       return;
     }
@@ -365,7 +422,8 @@ final class WorkflowPartCheck {
       return;
     }
     for (JsonNode single : values(value)) {
-      String problem = form(field, fieldName.stringValue(), single);
+      String problem =
+          seed ? form(field, fieldName.stringValue(), single) : jsonForm(field, single);
       if (problem != null) {
         problems.add(at + ".value: " + problem);
       }
@@ -382,15 +440,24 @@ final class WorkflowPartCheck {
     };
   }
 
+  /** A draft's comparison value not of its field's JSON form, or {@code null}. */
+  private static String jsonForm(Field field, JsonNode value) {
+    return switch (field.type().form) {
+      case VALUE, KEY -> value.isString() ? null : "not a text";
+      case INTEGER -> value.isIntegralNumber() ? null : "not an integer";
+      case BOOLEAN -> value.isBoolean() ? null : "true or false";
+    };
+  }
+
   /** Rule 8 for one connection. */
   private void connection(
-      JsonNode connection, String at, Map<String, Target> targets, Set<List<String>> pairs) {
+      JsonNode connection, String at, Map<String, JsonNode> targets, Set<List<String>> pairs) {
     if (!connection.isObject()) {
-      problems.add(at + ": not a mapping");
+      problems.add(at + notMapping());
       return;
     }
     JsonNode from = connection.get("from_step_id");
-    Target source = from != null && from.isString() ? targets.get(from.stringValue()) : null;
+    JsonNode source = from != null && from.isString() ? targets.get(from.stringValue()) : null;
     if (source == null) {
       problems.add(at + ".from_step_id: not a step");
     }
@@ -400,7 +467,7 @@ final class WorkflowPartCheck {
     }
     JsonNode output = connection.get("from_output");
     if (source != null
-        && source.type() != null
+        && type(source) != null
         && (output == null
             || !output.isString()
             || !outputs(source).contains(output.stringValue()))) {
@@ -416,26 +483,44 @@ final class WorkflowPartCheck {
     }
   }
 
-  /** The named outputs of a step of a valid type; a Condition's from its branches' labels. */
-  private static List<String> outputs(Target target) {
+  /** The catalogue type of a step object, or {@code null}. */
+  static StepTypeDefinition type(JsonNode step) {
+    JsonNode type = step.get("type");
+    return type != null && type.isString()
+        ? StepCatalogue.ofKey(type.stringValue()).orElse(null)
+        : null;
+  }
+
+  /**
+   * The named outputs of a step object of a catalogue type: a Condition's branch text labels
+   * (repeats once), then the catalogue's.
+   */
+  static List<String> outputs(JsonNode step) {
     List<String> outputs = new ArrayList<>();
-    target.type().outputs().forEach(output -> outputs.add(output.key()));
-    if (target.type().type() == StepType.CONDITION && target.parameters() != null) {
-      JsonNode branches = target.parameters().get("branches");
-      if (branches != null && branches.isArray()) {
-        for (JsonNode branch : branches) {
-          JsonNode label = branch.isObject() ? branch.get("label") : null;
-          if (label != null && label.isString()) {
-            outputs.add(label.stringValue());
-          }
+    StepTypeDefinition type = type(step);
+    if (type == null) {
+      return outputs;
+    }
+    JsonNode parameters = step.get("parameters");
+    JsonNode branches = parameters == null ? null : parameters.get("branches");
+    if (type.type() == StepType.CONDITION && branches != null && branches.isArray()) {
+      for (JsonNode branch : branches) {
+        JsonNode label = branch.isObject() ? branch.get("label") : null;
+        if (label != null && label.isString() && !outputs.contains(label.stringValue())) {
+          outputs.add(label.stringValue());
         }
+      }
+    }
+    for (StepOutput output : type.outputs()) {
+      if (!outputs.contains(output.key())) {
+        outputs.add(output.key());
       }
     }
     return outputs;
   }
 
-  /** The stored content (DM-V-05) of a version without problems. */
-  private static String stored(JsonNode steps, JsonNode connections) {
+  /** The stored content (DM-V-05) of a version or draft without problems. */
+  private String stored(JsonNode steps, JsonNode connections) {
     ObjectNode content = JSON.createObjectNode();
     ArrayNode storedSteps = content.putArray("steps");
     for (JsonNode step : steps) {
@@ -448,7 +533,7 @@ final class WorkflowPartCheck {
       position.set("x", step.get("position").get("x"));
       position.set("y", step.get("position").get("y"));
       ObjectNode parameters = stored.putObject("parameters");
-      written(present(step.get("parameters")))
+      written(present(step.get("parameters")), false)
           .forEach(
               (name, value) -> {
                 StepParameter parameter = parameter(type, name);
@@ -471,7 +556,7 @@ final class WorkflowPartCheck {
     return JSON.writeValueAsString(content);
   }
 
-  private static ArrayNode storedBranches(JsonNode branches) {
+  private ArrayNode storedBranches(JsonNode branches) {
     ArrayNode stored = JSON.createArrayNode();
     for (JsonNode branch : branches) {
       ObjectNode storedBranch = stored.addObject();
@@ -482,7 +567,9 @@ final class WorkflowPartCheck {
         storedComparison.set("field", comparison.get("field"));
         storedComparison.set("operator", comparison.get("operator"));
         JsonNode value = comparison.get("value");
-        if (LISTED.contains(comparison.get("operator").stringValue())) {
+        if (value == null || value.isNull()) {
+          storedComparison.putNull("value");
+        } else if (LISTED.contains(comparison.get("operator").stringValue())) {
           ArrayNode list = storedComparison.putArray("value");
           values(value).forEach(list::add);
         } else {
@@ -493,12 +580,16 @@ final class WorkflowPartCheck {
     return stored;
   }
 
-  /** The written parameters whose value is not {@code null}, in the order written. */
   private static Map<String, JsonNode> written(JsonNode parameters) {
+    return written(parameters, false);
+  }
+
+  /** The written parameters (without {@code null} values unless asked), in the order written. */
+  private static Map<String, JsonNode> written(JsonNode parameters, boolean withNull) {
     Map<String, JsonNode> written = new LinkedHashMap<>();
     if (parameters != null) {
       for (Map.Entry<String, JsonNode> property : parameters.properties()) {
-        if (!property.getValue().isNull()) {
+        if (withNull || !property.getValue().isNull()) {
           written.put(property.getKey(), property.getValue());
         }
       }
@@ -506,8 +597,8 @@ final class WorkflowPartCheck {
     return written;
   }
 
-  /** The catalogue parameter written as {@code name}; a Duration only with {@code _s}. */
-  private static StepParameter parameter(StepTypeDefinition type, String name) {
+  /** The catalogue parameter written as {@code name}; a seed's Duration only with {@code _s}. */
+  private StepParameter parameter(StepTypeDefinition type, String name) {
     for (StepParameter parameter : type.parameters()) {
       if (writtenName(parameter).equals(name)) {
         return parameter;
@@ -516,8 +607,8 @@ final class WorkflowPartCheck {
     return null;
   }
 
-  private static String writtenName(StepParameter parameter) {
-    return parameter.type() == StepParameterType.DURATION
+  private String writtenName(StepParameter parameter) {
+    return seed && parameter.type() == StepParameterType.DURATION
         ? parameter.name() + DURATION_SUFFIX
         : parameter.name();
   }
@@ -549,7 +640,7 @@ final class WorkflowPartCheck {
     return node == null || node.isNull() ? null : node;
   }
 
-  private static boolean isKey(JsonNode node) {
+  static boolean isKey(JsonNode node) {
     return node != null && node.isString() && KEY.matcher(node.stringValue()).matches();
   }
 

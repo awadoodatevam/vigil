@@ -50,6 +50,8 @@ engine.step_execution,stateful,yes
 engine.durable_timer,stateful,yes
 workflows.workflow,configuration,yes
 workflows.workflow_version,immutable,yes
+workflows.workflow_draft,stateful,yes
+workflows.validation_result,immutable,yes
 runner.operation,configuration,yes
 runner.target_access_grant,configuration,yes
 runner.operation_run,stateful,yes

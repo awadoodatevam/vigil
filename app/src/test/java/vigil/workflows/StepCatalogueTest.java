@@ -6,11 +6,13 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import vigil.shared.StepCall.StepType;
+import vigil.workflows.api.ParameterDisplay;
 import vigil.workflows.api.RequiredWhen;
 import vigil.workflows.api.StepOutput;
 import vigil.workflows.api.StepParameter;
 import vigil.workflows.api.StepParameterType;
 import vigil.workflows.api.StepTypeDefinition;
+import vigil.workflows.api.StepTypeDisplay;
 
 class StepCatalogueTest {
 
@@ -255,5 +257,106 @@ class StepCatalogueTest {
       assertThat(actual.outputs()).as(expected.type().key()).isEqualTo(expected.outputs());
     }
     assertThat(new Workflows(null).stepTypes()).isSameAs(all);
+  }
+
+  @Test
+  @DisplayName(
+      "DC-TX-05 the display names of step types, parameters, allowed values and Condition fields")
+  void displayNames() {
+    List<String> lines = new java.util.ArrayList<>();
+    for (StepTypeDisplay type : StepCatalogue.display()) {
+      lines.add(type.type().key() + " " + type.displayName());
+      for (ParameterDisplay parameter : type.parameters()) {
+        lines.add("  " + parameter.name() + " " + parameter.displayName());
+        parameter
+            .allowedValues()
+            .forEach(value -> lines.add("    " + value.value() + " " + value.displayText()));
+      }
+    }
+    assertThat(lines)
+        .containsExactly(
+            "trigger Trigger",
+            "  event Event",
+            "    incident_created_or_reopened Incident created or reopened",
+            "condition Condition",
+            "  branches Branches",
+            "diagnostic Diagnostic",
+            "  diagnostics Diagnostics",
+            "  target Target",
+            "    hypothesis_component Hypothesis component's server",
+            "ai_task AI task",
+            "  task Task",
+            "    SL-T-1 Incident investigation",
+            "    SL-T-2 Incident summary",
+            "    SL-T-3 Similar-incident search",
+            "approval Approval",
+            "  eligible_teams Eligible teams",
+            "  expiry Expiry",
+            "action Action",
+            "recovery_check Recovery check",
+            "  max_wait Maximum wait",
+            "escalation Escalation",
+            "  mode Mode",
+            "    wait_for_acknowledgement Wait for acknowledgement",
+            "    escalate_now Escalate now",
+            "  timer Timer",
+            "notification Notification",
+            "  recipients Recipients",
+            "    owner_team Owner team",
+            "    informed_parties Informed teams",
+            "    named_teams Named teams",
+            "  named_teams Named teams",
+            "ticket Ticket",
+            "  operation Operation",
+            "    create Create",
+            "    resolve Resolve",
+            "wait Wait",
+            "  mode Mode",
+            "    duration For a duration",
+            "    until_event Until an event",
+            "  duration Duration",
+            "  event Event",
+            "    incident_acknowledged Incident acknowledged",
+            "  timeout Timeout");
+    assertThat(new Workflows(null).stepTypeDisplays()).isSameAs(StepCatalogue.display());
+    assertThat(WorkflowPartCheck.FIELDS.keySet()).hasSize(16);
+    assertThat(
+            List.of(
+                    "severity",
+                    "owner_team",
+                    "informed_teams",
+                    "hypothesis_component",
+                    "hypothesis_component_kind",
+                    "hypothesis_criticality",
+                    "affected_services",
+                    "affected_service_count",
+                    "highest_service_criticality",
+                    "alert_count",
+                    "alert_types",
+                    "alert_sources",
+                    "acknowledged",
+                    "escalation_level",
+                    "ai_investigation_available",
+                    "reopen_count")
+                .stream()
+                .map(field -> field + " " + StepCatalogue.fieldName(field))
+                .toList())
+        .containsExactly(
+            "severity Severity",
+            "owner_team Owner team",
+            "informed_teams Informed teams",
+            "hypothesis_component Hypothesis component",
+            "hypothesis_component_kind Hypothesis component kind",
+            "hypothesis_criticality Hypothesis criticality",
+            "affected_services Affected services",
+            "affected_service_count Number of affected services",
+            "highest_service_criticality Highest service criticality",
+            "alert_count Number of alerts",
+            "alert_types Alert types",
+            "alert_sources Alert sources",
+            "acknowledged Acknowledged",
+            "escalation_level Escalation level",
+            "ai_investigation_available AI investigation available",
+            "reopen_count Times reopened");
   }
 }

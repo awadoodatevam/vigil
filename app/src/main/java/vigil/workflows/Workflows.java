@@ -3,9 +3,13 @@ package vigil.workflows;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import vigil.shared.TenantId;
+import vigil.workflows.api.OpenedDraft;
 import vigil.workflows.api.StepTypeDefinition;
+import vigil.workflows.api.StepTypeDisplay;
+import vigil.workflows.api.WorkflowDraftView;
 import vigil.workflows.api.WorkflowService;
 import vigil.workflows.api.WorkflowVersionView;
 import vigil.workflows.api.WorkflowView;
@@ -15,9 +19,17 @@ import vigil.workflows.api.WorkflowView;
 class Workflows implements WorkflowService {
 
   private final WorkflowRecords records;
+  private final WorkflowEditing editing;
 
-  Workflows(WorkflowRecords records) {
+  @Autowired
+  Workflows(WorkflowRecords records, WorkflowEditing editing) {
     this.records = records;
+    this.editing = editing;
+  }
+
+  /** The reads without the editing operations. */
+  Workflows(WorkflowRecords records) {
+    this(records, null);
   }
 
   @Override
@@ -41,6 +53,44 @@ class Workflows implements WorkflowService {
   public Optional<WorkflowVersionView> activeVersion(TenantId tenantId) {
     require(tenantId);
     return records.activeVersion(tenantId);
+  }
+
+  @Override
+  public List<StepTypeDisplay> stepTypeDisplays() {
+    return StepCatalogue.display();
+  }
+
+  @Override
+  public Optional<WorkflowDraftView> draft(TenantId tenantId) {
+    require(tenantId);
+    return records.openDraft(tenantId);
+  }
+
+  @Override
+  public OpenedDraft openDraft(TenantId tenantId, UUID userId) {
+    return editing.openDraft(tenantId, userId);
+  }
+
+  @Override
+  public long saveDraft(TenantId tenantId, UUID userId, long revision, String contentJson) {
+    require(contentJson);
+    return editing.saveDraft(tenantId, userId, revision, contentJson);
+  }
+
+  @Override
+  public WorkflowVersionView publishDraft(TenantId tenantId, UUID userId, long revision) {
+    return editing.publishDraft(tenantId, userId, revision);
+  }
+
+  @Override
+  public WorkflowVersionView rollback(TenantId tenantId, UUID userId, long number) {
+    return editing.rollback(tenantId, userId, number);
+  }
+
+  @Override
+  public List<WorkflowVersionView> versions(TenantId tenantId) {
+    require(tenantId);
+    return records.versions(tenantId);
   }
 
   static void require(Object... arguments) {

@@ -35,4 +35,7 @@ public interface IdentityService {
   Optional<UserView> userByUsername(TenantId tenantId, Key username);
 
   Optional<TeamView> team(TenantId tenantId, Key teamKey);
+
+  /** Every team of the tenant, active or not, by team key. */
+  List<TeamView> teams(TenantId tenantId);
 }

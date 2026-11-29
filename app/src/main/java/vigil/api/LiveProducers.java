@@ -18,6 +18,7 @@ import vigil.shared.TenantId;
 import vigil.shared.Timestamps;
 import vigil.tenancy.api.TenantService;
 import vigil.tenancy.api.TenantSettingsChanged;
+import vigil.workflows.api.WorkflowVersionPublished;
 
 /**
  * The live update producers (AR-I-04, AR-R-14, PM-M23-04): each event of a change becomes the
@@ -89,6 +90,11 @@ class LiveProducers {
   @ApplicationModuleListener
   public void on(TenantSettingsChanged event) {
     publish(event.tenantId(), event.tenantId().value(), topic(LiveTopic.Kind.TENANT, null));
+  }
+
+  @ApplicationModuleListener
+  public void on(WorkflowVersionPublished event) {
+    publish(event.tenantId(), event.versionId(), topic(LiveTopic.Kind.WORKFLOW, null));
   }
 
   /** AR-E-10: live runs only; test-mode runs have no topic in this package (P-36). */

@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.38 |
-| Date | 26 November 2026 |
+| Version | 1.39 |
+| Date | 29 November 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
 
@@ -577,7 +577,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | S (estimate about 10, CTX-D-099 (1)); P-33; none (BP-OT-12 moves to P-40, CTX-D-099 (15)) |
+| Size; depends on; owner tasks | S (`tools/loc.sh` 30, CTX-D-100 (1)); P-33; none (BP-OT-12 moves to P-40, CTX-D-099 (15)) |
 | Builds | `vigil-app` sends the web application's built files and its JSON answers gzip-compressed (amendment BP-A-33, AR-W-01; the JSON answers from fix round 1, 27 Nov 2026); live re-reads that a notice does not cancel (fix round 1, AR-W-02, DC-S03-07); the demo control panel in Vigil's look, its fonts served by `demo-control` (`45-visual-design` v1.4: VD-R-15, VD-C-29, VD-S-09; CTX-D-096 (5)); the storm driver records the approve time and the summary length; `tests/acceptance/demo-host/series.sh` and `series.py` (SB-T-02's five runs, judged), `rehearsal.py` (SB-T-08), `check.sh`'s `assets-gzip`; `spikes/providers/run.sh … --package P-34`; fixes found by the tests below, in fix rounds, including the prompt rewording AR-G-12 allows when RB-DB-01 is cited in fewer than 4 of 5 runs, or when fewer than 4 of 5 local-model SL-T-1 answers are accepted (CTX-D-065 (2), CTX-D-099 (8), (9)); no new feature. |
 | Requirements built | SL-A3-04; SL-CP-2; AR-W-01 (compression); VD-R-15, VD-C-29, VD-S-09. |
 | Tests | Owner-run on the demo installation, on a release built on the Mac (CTX-D-099 (10)): SB-T-02 (5 runs in a row, each from the control panel's Reset, mode `script`, every exact value of SB-S01 to SB-S09, the five checklists ticked, the Playwright suite `storm` beside each run with the dashboard's SB-S09 on the demo host); SB-T-03 in the product with `embeddinggemma` (PI-1001 at 1.00 in every run); SB-T-04 (all step times from the five runs; the product's SL-T-1 request on the local model through `spikes/providers/run.sh local-model --package P-34`, at least 4 of 5 answers accepted under PM-M17-03's checks, each within 45 s, a rewording within AR-G-12 otherwise, CTX-D-065 (2)); RB-DB-01 cited in at least 4 of 5 runs (AR-G-12); `check.sh` with `assets-gzip`; the default suites and the suite `control` against the demo host (SB-T-08 moves to P-40 and the backup video is removed with SL-A3-08, CTX-D-099 (15)). In the gate: the compression and the uncompressed live stream, the panel's page, tokens and fonts, the tooling against fakes. In the cloud session: the suite `control` with the panel's look tests. |
@@ -590,10 +590,10 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M; P-34; none |
-| Builds | `vigil-workflows`: DM-E-46 to DM-E-48; drafts and revisions (DM-SM-06), validation (DM-E48-R1, DC-TX-07), publish with the change list (DC-TX-08), rollback, AR-E-12, configuration audit summaries (DC-TX-10); operations AR-I-40 to AR-I-46 and AR-I-50. |
-| Requirements built | PM-M11-03 to PM-M11-06; DM-E-46 to DM-E-48 with their rules; DM-SM-06; SL-WE-07 to SL-WE-09; SL-B-03 (versions, rollback); DC-TX-07, DC-TX-08; AR-I-40 to AR-I-46, AR-I-50, AR-E-12. |
-| Tests | DD-K-07 through the product (version 2 from `draft_changes_for_version_2`, its change list in order); each validation rule violated once; a save with an old revision refused; rollback from 2 to 1 creates version 3. |
+| Size; depends on; owner tasks | M (estimate about 1,300, CTX-D-101 (1)); P-34; none |
+| Builds | `vigil-workflows`: DM-E-46 to DM-E-48; drafts and revisions (DM-SM-06) with a shape check on save; validation (DM-E48-R1, DC-TX-07), each result stored; publish with the change list (DC-TX-08), rollback, AR-E-12 and the topic `workflow`, configuration audit summaries (DC-TX-10); the display names of DC-TX-05 in the step type catalogue; operations AR-I-40 to AR-I-46 and AR-I-50 (with `IdentityService.teams`); `s-approve-2`'s position (`31-demo-data` v1.7, CTX-D-101 (12)). |
+| Requirements built | PM-M11-03 to PM-M11-06; DM-E-46 to DM-E-48 with their rules; DM-SM-06; SL-WE-07 to SL-WE-09; SL-B-03 (versions, rollback); DC-TX-05 (display names), DC-TX-07, DC-TX-08, DC-TX-10 (workflows); AR-I-40 to AR-I-46, AR-I-50, AR-E-12. |
+| Tests | DD-K-07 through the product (version 2 from `draft_changes_for_version_2`, its change list in order; an incident created after the publish runs version 2); each validation rule violated once; a save with an old revision refused; rollback from 2 to 1 creates version 3. |
 | Runs in | BP-E-01, BP-E-02 |
 
 #### P-36 Test replay
@@ -1106,3 +1106,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.36 | 15 Nov 2026 | From the P-31 report (BP-L-8, CTX-D-094): the P-31 entry records `tools/loc.sh` 2,060 (L). For the P-32 spec (BP-L-1, CTX-D-095): the P-32 entry's size (S, estimate), builds (the compose profiles, the recorder and the storm spike for SB-T-01, `deploy/fetch.sh`, the driver's control-panel mode, Playwright against the demo host, `tests/acceptance/demo-host/`) and tests; Section 5.1 `tests/acceptance/demo-host/`; Section 7.7; Section 9 AR-SP-01; BP-W-03 (Java and Node.js, the JARs and every image); Section 10.3 (`deploy/deploy.sh --spike`, `deploy/fetch.sh`); amendments BP-A-31 (`50-architecture` v1.11) and BP-A-32 (`30-jazz-storyboard` v1.4). No behaviour of Vigil changes. |
 | 1.37 | 26 Nov 2026 | From the P-32 report (BP-L-8, CTX-D-096): the P-32 entry records `tools/loc.sh` 316 (S). For the P-33 spec (BP-L-1, CTX-D-097): the P-33 entry's size (S, estimate), builds (the read on opening and on "Refresh", `45-visual-design` v1.3), requirements (VD-C-28, VD-S-08), tests (SB-V-38 in the default suites; the formulas of DM-R-53 in both modes; the owner-run Mac step in mode `script`) and environments (BP-E-03). |
 | 1.38 | 26 Nov 2026 | From the P-33 report (BP-L-8, CTX-D-098): the P-33 entry records `tools/loc.sh` 236 (S). For the P-34 spec (BP-L-1, CTX-D-099): the P-34 entry's size (S, estimate), builds (the compression, the control panel's look, the series and rehearsal tooling, fix rounds), requirements, tests and environments; Section 7.7; amendment BP-A-33 (`50-architecture` v1.12, AR-W-01). |
+| 1.39 | 29 Nov 2026 | The owner's SL-CP-2 decisions made on P-34's branch (CTX-D-099 (15)): the P-34 and P-40 entries, BP-CR-08, Section 9's SB-T-08 row, BP-OT-12, the trace row of SL-A3-08, amendment BP-A-34. From the P-34 report (BP-L-8, CTX-D-100): the P-34 entry records `tools/loc.sh` 30 (S). For the P-35 spec (BP-L-1, CTX-D-101): the P-35 entry's size (estimate), builds, requirements and tests. No behaviour of Vigil changes. |
