@@ -6,7 +6,7 @@
 | Branch | `p-35-workflow-drafts-versions` |
 | Pin date (BP-R-08) | 29 November 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | GATE_STATE |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): `deploy/local.sh up`, `deploy/local.sh e2e`, `with-playwright.sh` and `deploy/local.sh down --volumes` all passed (Section 8). `tools/loc.sh` 1,911 (size M). No owner-run steps. |
 
 ## 1. What was built
 
@@ -31,11 +31,11 @@ Checked by review (spec part 4): **DD-F-06** — `06-workflow.yaml`'s `s-approve
 
 | Test | IDs |
 | --- | --- |
-| `vigil.workflows.ValidationTest` (new, 10): the demo versions 1 and 2 valid; one method per rule (`one_trigger` none and two; `reachable_from_trigger`; `no_unconnected_step`; `condition_branch_connected` on a branch and on `otherwise`; `action_guarded` without an Approval and with an output that ends, and with a loop back; `cycle_has_wait` without and with a Wait step); every `parameter_valid` text; the order. | DM-E48-R1, DC-TX-07 |
-| `vigil.workflows.ChangeListTest` (new, 4): DC-A-14's order (version 1 → 2, 2 → 1, added and removed); every part in order and every value form; a position alone; the cut to 300. | DC-TX-08, DM-E-47 |
+| `vigil.workflows.ValidationTest` (new, 11): the demo versions 1 and 2 valid; one method per rule (`one_trigger` none and two; `reachable_from_trigger`; `no_unconnected_step`; `condition_branch_connected` on a branch and on `otherwise`; `action_guarded` without an Approval and with an output that ends, and with a loop back; `cycle_has_wait` without and with a Wait step); every `parameter_valid` text; the order; "SL-WE-08 each violation names the step it concerns, and the Condition output". | DM-E48-R1, DC-TX-07, SL-WE-08 |
+| `vigil.workflows.ChangeListTest` (new, 5): DC-A-14's order (version 1 → 2, 2 → 1, added and removed); every part in order and every value form; a position alone; the cut to 300; "DC-A-14 a step added at the end of steps is listed before the changed steps". | DC-TX-08, DM-E-47, DC-A-14 |
 | `vigil.workflows.StepCatalogueTest` (adds 1): the display names of step types, parameters, allowed values and Condition fields. | DC-TX-05 |
 | `vigil.workflows.DraftIT` (new, 7, demo bundle): the seven tests of spec Section 7. | DM-SM-06, DM-E46-R1, SL-WE-07, DM-E-46, DM-V-05, DM-C-07, PM-M11-03 |
-| `vigil.workflows.PublishIT` (new, 9, demo bundle): the nine tests of spec Section 7, among them DD-K-07 (version 2 from `draft_changes_for_version_2` of `06-workflow.yaml` with exactly the three lines), the audit event, one publication, the 422 with "The draft has 2 problems. Fix them to publish.", a save between the validation and the publish (409), rollback 2 → 1 as version 3, the refusals, an open draft through a rollback, the permission. | DD-K-07, DM-E-47, SL-WE-09, SL-B-03, PM-M11-04, PM-M11-05, PM-M11-06, DC-TX-10, DM-C-07, AR-E-12, PM-EV-13, DM-R-68, DM-SM-06, SL-A2-06 |
+| `vigil.workflows.PublishIT` (new, 12, demo bundle): the nine tests of spec Section 7 and three named by the IDs `tools/trace.py --check` needs (Section 3 item 14) — "SL-WE-09 the version history holds who published each version, when, and its changes", "DM-E-48 every validation the service runs is stored with its draft revision", "PM-EV-13 every published version, from a draft or a rollback, is announced"; among them DD-K-07 (version 2 from `draft_changes_for_version_2` of `06-workflow.yaml` with exactly the three lines), the audit event, one publication, the 422 with "The draft has 2 problems. Fix them to publish.", a save between the validation and the publish (409), rollback 2 → 1 as version 3, the refusals, an open draft through a rollback, the permission. | DD-K-07, DM-E-47, SL-WE-09, SL-B-03, PM-M11-04, PM-M11-05, PM-M11-06, DC-TX-10, DM-C-07, AR-E-12, PM-EV-13, DM-R-68, DM-SM-06, SL-A2-06 |
 | `vigil.workflows.WorkflowRunIT` (adds 1): "SL-A2-06 an incident created after the publish runs version 2": the run's version is version 2 and its path is `s-trigger` … `s-similar`, `s-approve`, `s-approve-2`, `s-action`, `s-recover`, `s-resolve`. | SL-A2-06 |
 | `vigil.api.WorkflowApiIT` (new, 10, demo bundle, `admin`, `presenter`, `noc-l1`): the ten tests of spec Section 7. | AR-I-40 to AR-I-46, AR-I-50, AR-I-07, AR-I-04 |
 | `vigil.api.ContractIT` (new scenarios in its existing methods): every response of the eight operations on the demo tenant of the contract test. | AR-I-08 |
@@ -60,6 +60,7 @@ Test support: `DemoWorkflowFixture` (vigil-app with tenants seeded from the demo
 11. **Change list**: Set parameters (`eligible_teams`, `named_teams`, `recipients`) are compared as sets, so a new order alone is not a change; when a step's type changes, the parameters of the new type, then those only of the old type, are compared.
 12. **Publish** leaves the draft's `updated_by` as the last saver and sets its `updated_at`.
 13. **`WorkflowRunIT`**: tenant A gets a user `admin` with `edit_workflow` and `publish_workflow` (`WorkflowFixture.create` with users), and the new test imports the demo diagnostic definitions (part 12) into it first, because the validation refuses version 2 without active diagnostics (`s-diagnose`).
+14. **Tests added beyond spec Section 7's list**: `tools/trace.py --check` needs a test name starting with each part-4 ID of proof `test`; SL-WE-08, SL-WE-09, DM-E-48, DC-A-14 and PM-EV-13 had their proof only inside tests named by other IDs, so five small tests named by them were added (Section 2).
 
 ## 4. Document feedback (CTX-Q-8)
 
@@ -82,15 +83,18 @@ None (spec Section 9).
 
 None (no owner-run steps). Done-check item 3, run in this session:
 
-DONE_CHECK_3
+- `deploy/local.sh up --profile test`: exit 0 ("Tenant … is ready at demo.vigil.test.").
+- `deploy/local.sh e2e`: **54 passed** (34.9 s), exit 0.
+- `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` (mode `immediate`): exit 0; the storm driver passed 33 of 33 checks (result file `storm-immediate-20261129T195003Z.json`), "AR-Q-07 passed: no secret of the installation in the log of this run.", and the 33 `@storm` Playwright tests passed (3.3 min): the storm still runs on version 1.
+- `deploy/local.sh down --volumes`: exit 0.
 
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
-LOC_LINE
+**1,911** (size M, at most 2,000; BP-R-05). The spec estimated about 1,300; the larger parts are the validation (about 300), the editing service (about 320), the controller and its answers (about 370), the change list (about 220) and the records (about 160). A first version with a separate shape check class counted 2,492; the shape check now reuses `WorkflowPartCheck` (Section 3 item 1).
 
 ## 10. Gate command result
 
-GATE_RESULT
+`tools/check-all.sh` (no arguments, cloud session, 29 Nov 2026, on the branch's last code commit): **exit 0, "all checks passed"**. Step (2): Java unit tests 214, integration tests 814, `demo/control` 13 and 37, Vitest 226 in 58 files, all passed; step (3): ruff clean, pytest 620 passed, 1 skipped, 6 deselected (the lab tests ran: the branch changes `docs/31-demo-data/`); step (4) shellcheck clean; step (5) 49 data checks, 0 failed; steps (6) and (7) passed.
 
 ## 11. Follow-up items for later packages
 
@@ -99,4 +103,4 @@ GATE_RESULT
 
 ## 12. Pull request
 
-PR_LINE
+Opened with the GitHub tool after the gate passed: title "P-35: Workflow drafts, validation, versions and rollback", base `main`, head `p-35-workflow-drafts-versions`.
