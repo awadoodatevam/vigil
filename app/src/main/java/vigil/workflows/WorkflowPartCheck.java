@@ -14,6 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import vigil.shared.StepCall.StepType;
+import vigil.workflows.api.StepOutput;
 import vigil.workflows.api.StepParameter;
 import vigil.workflows.api.StepParameterType;
 import vigil.workflows.api.StepTypeDefinition;
@@ -361,8 +362,8 @@ final class WorkflowPartCheck {
       }
       JsonNode label = branch.get("label");
       if (!seed) {
-        if (label == null || !label.isString()) {
-          problems.add(branchAt + ".label: not a text");
+        if (!isKey(label)) {
+          problems.add(branchAt + ".label: not a key");
         }
       } else if (!isKey(label)) {
         problems.add(branchAt + ".label: not a key");
@@ -510,7 +511,11 @@ final class WorkflowPartCheck {
         }
       }
     }
-    type.outputs().forEach(output -> outputs.add(output.key()));
+    for (StepOutput output : type.outputs()) {
+      if (!outputs.contains(output.key())) {
+        outputs.add(output.key());
+      }
+    }
     return outputs;
   }
 

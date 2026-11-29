@@ -15,10 +15,12 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ObjectNode;
+import vigil.identity.api.Permission;
 import vigil.shared.TenantId;
 import vigil.testsupport.ApiClient;
 import vigil.testsupport.ApiClient.Request;
 import vigil.testsupport.ApiClient.Response;
+import vigil.testsupport.TestTenants;
 import vigil.workflows.DemoContents;
 import vigil.workflows.DemoWorkflowFixture;
 
@@ -27,6 +29,7 @@ import vigil.workflows.DemoWorkflowFixture;
 class WorkflowApiIT {
 
   private static final String HOST = "workflow-api.test";
+  private static final String EMPTY_HOST = "no-workflow.test";
 
   private DemoWorkflowFixture fixture;
   private ApiClient client;
@@ -347,6 +350,35 @@ class WorkflowApiIT {
         send("admin", client.post("/api/v1/workflow/versions/99/rollback")), 404, "not_found");
     assertError(
         send("admin", client.post("/api/v1/workflow/versions/x/rollback")), 404, "not_found");
+    TestTenants.Tenant none =
+        new TestTenants(fixture.app)
+            .tenant("Without a workflow")
+            .host(EMPTY_HOST)
+            .user(
+                "editor",
+                "Editor",
+                Permission.VIEW,
+                Permission.EDIT_WORKFLOW,
+                Permission.PUBLISH_WORKFLOW)
+            .create();
+    for (Request request :
+        List.of(
+            client.post("/api/v1/workflow/draft"),
+            client.request("PUT", "/api/v1/workflow/draft").json(save(1, DemoContents.version2())),
+            client.post("/api/v1/workflow/draft/publish").json("{\"revision\":1}"),
+            client.post("/api/v1/workflow/versions/1/rollback"))) {
+      Response login = client.login(EMPTY_HOST, "editor", none.password("editor"));
+      String csrf = login.cookieValue("vigil_csrf");
+      assertError(
+          request
+              .host(EMPTY_HOST)
+              .cookie("vigil_session", login.cookieValue("vigil_session"))
+              .cookie("vigil_csrf", csrf)
+              .header("X-Vigil-CSRF", csrf)
+              .send(),
+          404,
+          "not_found");
+    }
   }
 
   @Test

@@ -141,6 +141,9 @@ class WorkflowEditing {
     List<Validation.Violation> violations =
         tx.execute(
             status -> {
+              records
+                  .workflow(tenantId)
+                  .orElseThrow(() -> new VigilError(VigilError.Code.NOT_FOUND));
               WorkflowDraftView draft = openDraftAt(tenantId, revision);
               List<Validation.Violation> found =
                   Validation.of(draft.contentJson(), references(tenantId));

@@ -103,6 +103,27 @@ class ValidationTest {
         .containsExactly(
             new Violation(
                 "condition_branch_connected", "c", "p1", "Output 'p1' is not connected."));
+    TestContent named =
+        new TestContent()
+            .trigger("t")
+            .step(
+                "c",
+                "condition",
+                "{\"branches\":[{\"label\":\"otherwise\",\"comparisons\":[{\"field\":"
+                    + "\"severity\",\"operator\":\"equals\",\"value\":\"P1\"}]}]}")
+            .connect("t", "next", "c");
+    assertThat(validate(named))
+        .containsExactly(
+            new Violation(
+                "condition_branch_connected",
+                "c",
+                "otherwise",
+                "Output 'otherwise' is not connected."),
+            new Violation(
+                "parameter_valid",
+                "c",
+                null,
+                "Branches: branch names must be different and must not be 'otherwise'"));
   }
 
   private static final String GUARDED =

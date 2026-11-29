@@ -261,8 +261,13 @@ class DraftIT {
     assertThat(stepProblems("condition", "{\"branches\":[1,{\"label\":5}]}"))
         .containsExactly(
             "steps[2].parameters.branches[0]: not an object",
-            "steps[2].parameters.branches[1].label: not a text",
+            "steps[2].parameters.branches[1].label: not a key",
             "steps[2].parameters.branches[1].comparisons: not a list");
+    assertThat(
+            stepProblems(
+                "condition",
+                "{\"branches\":[{\"label\":\"Critical service!\",\"comparisons\":[]}]}"))
+        .containsExactly("steps[2].parameters.branches[0].label: not a key");
     String at = "steps[2].parameters.branches[0].comparisons[0]";
     assertThat(stepProblems("condition", branches("1"))).containsExactly(at + ": not an object");
     assertThat(stepProblems("condition", branches("{\"field\":\"colour\",\"operator\":\"is\"}")))
