@@ -378,4 +378,54 @@ class PublishIT {
     assertThat(validations(fresh, open.id())).isEmpty();
     assertThat(workflows.draft(fresh).orElseThrow().state()).isEqualTo(DraftState.OPEN);
   }
+
+  @Test
+  @Order(10)
+  @DisplayName(
+      "SL-WE-09 the version history holds who published each version, when, and its changes")
+  void history() {
+    List<WorkflowVersionView> versions = workflows.versions(tenant);
+    assertThat(versions.stream().map(WorkflowVersionView::origin).toList())
+        .containsExactly(VersionOrigin.ROLLBACK, VersionOrigin.DRAFT, VersionOrigin.SEED);
+    assertThat(versions.get(0).publishedBy()).isEqualTo(Actor.user(admin));
+    assertThat(versions.get(1).publishedBy()).isEqualTo(Actor.user(admin));
+    assertThat(versions.get(2).publishedBy()).isEqualTo(Actor.module("vigil-setup"));
+    assertThat(versions.get(0).publishedAt()).isAfterOrEqualTo(versions.get(1).publishedAt());
+    assertThat(details(versions.get(1))).containsExactly(ADDED, TIMER, CONNECTIONS);
+    assertThat(details(versions.get(2))).isEmpty();
+  }
+
+  @Test
+  @Order(11)
+  @DisplayName("DM-E-48 every validation the service runs is stored with its draft revision")
+  void validationsStored() {
+    TenantId fresh = fixture.tenant();
+    UUID user = fixture.userId(fresh, "admin");
+    WorkflowDraftView open = workflows.openDraft(fresh, user).draft();
+    ObjectNode content = (ObjectNode) tree(open.contentJson());
+    ((ObjectNode) DemoContents.step(content, "s-approve").get("parameters")).remove("expiry");
+    workflows.saveDraft(fresh, user, 1, json(content));
+    for (int i = 0; i < 2; i++) {
+      assertCode(() -> workflows.publishDraft(fresh, user, 2), VigilError.Code.INVALID);
+    }
+    workflows.saveDraft(fresh, user, 2, open.contentJson());
+    workflows.publishDraft(fresh, user, 3);
+    List<Map<String, Object>> results = validations(fresh, open.id());
+    assertThat(results.stream().map(r -> r.get("draft_revision") + " " + r.get("valid")).toList())
+        .containsExactly("2 false", "2 false", "3 true");
+  }
+
+  @Test
+  @Order(12)
+  @DisplayName("PM-EV-13 every published version, from a draft or a rollback, is announced")
+  void everyVersionAnnounced() {
+    for (WorkflowVersionView version : workflows.versions(tenant)) {
+      long expected = version.origin() == VersionOrigin.SEED ? 0 : 1;
+      EngineFixture.await(
+          () ->
+              fixture.publications(
+                      WorkflowVersionPublished.class.getName(), version.id().toString())
+                  == expected);
+    }
+  }
 }

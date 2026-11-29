@@ -130,4 +130,14 @@ class ChangeListTest {
     assertThat(details.codePointCount(0, details.length())).isEqualTo(300);
     assertThat(details).startsWith("Changed '" + label + "' (label 'Step s' → '" + label + "'");
   }
+
+  @Test
+  @DisplayName("DC-A-14 a step added at the end of steps is listed before the changed steps")
+  void addedFirst() {
+    String previous = new TestContent().trigger("t").ticket("k").json();
+    TestContent next = new TestContent().trigger("t").ticket("k").ticket("n");
+    ((ObjectNode) next.node().get("steps").get(1)).put("label", "Renamed");
+    assertThat(changes(previous, next.json()).stream().map(Change::details).toList())
+        .containsExactly("Added 'Step n'", "Changed 'Renamed' (label 'Step k' → 'Renamed')");
+  }
 }

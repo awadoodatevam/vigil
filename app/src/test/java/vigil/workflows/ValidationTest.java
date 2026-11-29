@@ -257,4 +257,24 @@ class ValidationTest {
     assertThat(validate(content).getLast().message())
         .isEqualTo("Expiry: must be from 60 to 86,400");
   }
+
+  @Test
+  @DisplayName("SL-WE-08 each violation names the step it concerns, and the Condition output")
+  void violationsNameTheirStep() {
+    TestContent content =
+        new TestContent()
+            .trigger("t")
+            .step("c", "condition", CONDITION)
+            .step("x", "approval", "{\"eligible_teams\":[\"db-ops\"]}")
+            .connect("t", "next", "c")
+            .connect("c", "p1", "x");
+    assertThat(validate(content))
+        .containsExactly(
+            new Violation(
+                "condition_branch_connected",
+                "c",
+                "otherwise",
+                "Output 'otherwise' is not connected."),
+            new Violation("parameter_valid", "x", null, "Expiry: a value is needed"));
+  }
 }
