@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 01-scope-lock (ID prefix `SL-`) |
-| Version | 1.10 |
-| Date | 12 October 2026 |
+| Version | 1.11 |
+| Date | 29 November 2026 |
 | Owner | Abdul Wadood |
 | Status | Locked (owner review recorded in Section 13). Changes only through Section 8. |
 
@@ -82,7 +82,7 @@ Items marked "demo-only" are outside the Vigil product (CTX-C-03).
 | SL-A3-05 | Hosting | Vigil MUST be served from a cloud server under our own domain, over HTTPS only, behind the demo login. | CTX-G-1; SL-B-14 |
 | SL-A3-06 | Demo configuration values | The demo MUST set these product settings (SL-B-09): customer name and logo = Jazz (subject to CTX-O-05); environment label = "Demo environment — fictional data". | SL-DR-03; CTX-O-05 |
 | SL-A3-07 | Demo users | Vigil MUST be seeded with these named users and teams (complete list), display names SL-O-18: **presenter**, no team, view access to all Vigil screens; **noc-l1**, team NOC L1, acknowledges; **dbops-engineer**, team Database Operations, acknowledges and approves actions; **dbops-lead**, team Database Operations, acknowledges and approves actions (second approver in SL-A2-06); **admin**, no team, setup, routing rules, AI settings, re-run AI investigation (CTX-D-013), workflow draft editing, test replay, publish and rollback. Users, teams and permissions are seeded data; there are no user or role management screens (SL-C-06). Clarification (CTX-D-020): further teams without members (component and service owners, informed parties, escalation levels) are configuration data under SL-B-09, not demo users; they are listed in `31-demo-data` DD-F-01. | SL-B-13; BSD-BR-024 |
-| SL-A3-08 | Backup video (demo-only) | A recording of the full demo (SL-A1 and SL-A2) MUST exist before the first live presentation, for use if the live session or network fails. | CTX-G-1; demo-only |
+| SL-A3-08 | Backup video (demo-only), removed | Removed at SL-CP-2 on 29 Nov 2026 (CTX-D-099 (15)): no backup video is made; the demo is shown live only. | CTX-G-1; demo-only; CTX-D-099 (15) |
 
 ### 5.4 A4 — Screens (complete list)
 
@@ -278,3 +278,4 @@ Project-wide open items CTX-O-01 to CTX-O-05 are listed in `00-context.md` Secti
 | 1.8 | 10 Oct 2026 | SL-A2-01 clarified (CTX-D-023, from Round 4, `40-demo-cut` DC-A-11). No item added to list A. |
 | 1.9 | 12 Oct 2026 | Round 5 amendments (`50-architecture` AR-A-16, CTX-D-025): "Verified by" of SL-ASM-01, SL-ASM-02 and SL-ASM-04 updated; SL-O-11, SL-O-17 and SL-O-20 closed. No item added to list A or list B. |
 | 1.10 | 12 Oct 2026 | Round 6 amendments (`60-build-plan` BP-A-13, CTX-D-029, CTX-D-031): SL-O-19 closed and SL-CP-1 screens named; SL-B-14 clarified (HTTPS only for installations reachable from outside their own host). No item added to list A or list B. |
+| 1.11 | 29 Nov 2026 | At SL-CP-2 (CTX-D-099 (15)): SL-A3-08 (backup video) removed from list A by the owner; SL-C-01 not considered. No item added to list A or list B. |
