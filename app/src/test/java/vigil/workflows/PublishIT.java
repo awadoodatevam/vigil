@@ -142,9 +142,9 @@ class PublishIT {
                 .toList())
         .containsExactly("s-approve-2 added", "s-wait-ack changed", "s-approve changed");
     assertThat(workflows.activeVersion(tenant).orElseThrow().id()).isEqualTo(version2.id());
-    WorkflowDraftView published = draftById(tenant, draft.id());
-    assertThat(published.state()).isEqualTo(DraftState.PUBLISHED);
-    assertThat(published.publishedVersionId()).isEqualTo(version2.id());
+    Map<String, Object> published = draftRow(tenant, draft.id());
+    assertThat(published.get("state")).isEqualTo("published");
+    assertThat(published.get("published_version_id")).isEqualTo(version2.id());
     assertThat(workflows.draft(tenant)).isEmpty();
     assertThat(validations(tenant, draft.id()))
         .containsExactly(Map.of("draft_revision", 2L, "valid", true, "violations", "[]"));
@@ -152,13 +152,16 @@ class PublishIT {
         .containsExactly(2L, 1L);
   }
 
-  private WorkflowDraftView draftById(TenantId tenantId, UUID draftId) {
+  private Map<String, Object> draftRow(TenantId tenantId, UUID draftId) {
     return fixture
-        .app
-        .context()
-        .getBean(WorkflowRecords.class)
-        .draft(tenantId, draftId)
-        .orElseThrow();
+        .postgres
+        .sql(
+            "SELECT state, published_version_id FROM workflows.workflow_draft"
+                + " WHERE tenant_id = :t AND id = :id")
+        .param("t", tenantId.value())
+        .param("id", draftId)
+        .query()
+        .singleRow();
   }
 
   @Test

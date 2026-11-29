@@ -241,8 +241,8 @@ class DraftIT {
         .containsExactly("steps[2].parameters: not an object");
     assertThat(stepProblems("ticket", "{\"operation\":\"close\",\"foo\":1}"))
         .containsExactly(
-            "steps[2].parameters.operation: one of create, resolve",
-            "steps[2].parameters.foo: not a parameter of ticket");
+            "steps[2].parameters.foo: not a parameter of ticket",
+            "steps[2].parameters.operation: one of create, resolve");
     assertThat(stepProblems("approval", "{\"eligible_teams\":\"db-ops\",\"expiry\":\"900\"}"))
         .containsExactly(
             "steps[2].parameters.eligible_teams: not a list",

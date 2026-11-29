@@ -177,18 +177,6 @@ class WorkflowRecords {
         .optional();
   }
 
-  Optional<WorkflowDraftView> draft(TenantId tenantId, UUID draftId) {
-    return jdbc.sql(
-            "SELECT "
-                + DRAFT_COLUMNS
-                + " FROM workflows.workflow_draft WHERE tenant_id = :t"
-                + " AND id = :id")
-        .param("t", tenantId.value())
-        .param("id", draftId)
-        .query(WorkflowRecords::draft)
-        .optional();
-  }
-
   void insertDraft(TenantId tenantId, WorkflowDraftView draft, Instant now) {
     jdbc.sql(
             "INSERT INTO workflows.workflow_draft (id, tenant_id, created_at, updated_at,"

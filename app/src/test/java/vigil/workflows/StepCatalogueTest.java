@@ -319,8 +319,26 @@ class StepCatalogueTest {
             "    incident_acknowledged Incident acknowledged",
             "  timeout Timeout");
     assertThat(new Workflows(null).stepTypeDisplays()).isSameAs(StepCatalogue.display());
+    assertThat(WorkflowPartCheck.FIELDS.keySet()).hasSize(16);
     assertThat(
-            ConditionFields.FIELDS.keySet().stream()
+            List.of(
+                    "severity",
+                    "owner_team",
+                    "informed_teams",
+                    "hypothesis_component",
+                    "hypothesis_component_kind",
+                    "hypothesis_criticality",
+                    "affected_services",
+                    "affected_service_count",
+                    "highest_service_criticality",
+                    "alert_count",
+                    "alert_types",
+                    "alert_sources",
+                    "acknowledged",
+                    "escalation_level",
+                    "ai_investigation_available",
+                    "reopen_count")
+                .stream()
                 .map(field -> field + " " + StepCatalogue.fieldName(field))
                 .toList())
         .containsExactly(

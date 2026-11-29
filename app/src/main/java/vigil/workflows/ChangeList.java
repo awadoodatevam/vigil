@@ -83,8 +83,8 @@ final class ChangeList {
 
   private static List<String> parts(JsonNode old, JsonNode step, References references) {
     List<String> parts = new ArrayList<>();
-    StepTypeDefinition oldType = DraftContent.type(old);
-    StepTypeDefinition newType = DraftContent.type(step);
+    StepTypeDefinition oldType = WorkflowPartCheck.type(old);
+    StepTypeDefinition newType = WorkflowPartCheck.type(step);
     if (!Objects.equals(text(old.get("type")), text(step.get("type")))) {
       parts.add("type " + typeName(oldType, old) + " → " + typeName(newType, step));
     }

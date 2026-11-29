@@ -13,7 +13,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import vigil.audit.api.AuditEntry;
 import vigil.audit.api.AuditEventType;
@@ -106,7 +105,7 @@ class WorkflowEditing {
                   user,
                   null);
           records.insertDraft(tenantId, draft, Timestamps.now(clock));
-          return new OpenedDraft(records.draft(tenantId, draft.id()).orElseThrow(), true);
+          return new OpenedDraft(records.openDraft(tenantId).orElseThrow(), true);
         });
   }
 
@@ -118,7 +117,7 @@ class WorkflowEditing {
             status -> {
               lock(tenantId);
               WorkflowDraftView draft = openDraftAt(tenantId, revision);
-              DraftContent.Result result = DraftContent.check(contentJson);
+              WorkflowPartCheck.Result result = WorkflowPartCheck.checkDraft(contentJson);
               if (!result.problems().isEmpty()) {
                 throw new VigilError(
                     VigilError.Code.BAD_REQUEST, null, Map.of("problems", result.problems()));
@@ -151,7 +150,7 @@ class WorkflowEditing {
                   draft.id(),
                   draft.revision(),
                   found.isEmpty(),
-                  violationsJson(found),
+                  WorkflowPartCheck.JSON.writeValueAsString(violationMaps(found)),
                   Timestamps.now(clock));
               return found;
             });
@@ -307,7 +306,7 @@ class WorkflowEditing {
     }
   }
 
-  static List<Map<String, Object>> violationMaps(List<Validation.Violation> violations) {
+  private static List<Map<String, Object>> violationMaps(List<Validation.Violation> violations) {
     return violations.stream()
         .map(
             violation -> {
@@ -319,17 +318,5 @@ class WorkflowEditing {
               return map;
             })
         .toList();
-  }
-
-  static String violationsJson(List<Validation.Violation> violations) {
-    ArrayNode array = WorkflowPartCheck.JSON.createArrayNode();
-    for (Validation.Violation violation : violations) {
-      ObjectNode node = array.addObject();
-      node.put("rule", violation.rule());
-      node.put("step_id", violation.stepId());
-      node.put("output", violation.output());
-      node.put("message", violation.message());
-    }
-    return WorkflowPartCheck.JSON.writeValueAsString(array);
   }
 }

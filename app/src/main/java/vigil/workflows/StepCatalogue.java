@@ -168,6 +168,26 @@ final class StepCatalogue {
           Map.entry("until_event", "Until an event"),
           Map.entry("incident_acknowledged", "Incident acknowledged"));
 
+  /** The Condition field display names (DC-TX-06, complete list). */
+  private static final Map<String, String> FIELD_NAMES =
+      Map.ofEntries(
+          Map.entry("severity", "Severity"),
+          Map.entry("owner_team", "Owner team"),
+          Map.entry("informed_teams", "Informed teams"),
+          Map.entry("hypothesis_component", "Hypothesis component"),
+          Map.entry("hypothesis_component_kind", "Hypothesis component kind"),
+          Map.entry("hypothesis_criticality", "Hypothesis criticality"),
+          Map.entry("affected_services", "Affected services"),
+          Map.entry("affected_service_count", "Number of affected services"),
+          Map.entry("highest_service_criticality", "Highest service criticality"),
+          Map.entry("alert_count", "Number of alerts"),
+          Map.entry("alert_types", "Alert types"),
+          Map.entry("alert_sources", "Alert sources"),
+          Map.entry("acknowledged", "Acknowledged"),
+          Map.entry("escalation_level", "Escalation level"),
+          Map.entry("ai_investigation_available", "AI investigation available"),
+          Map.entry("reopen_count", "Times reopened"));
+
   private static final List<StepTypeDisplay> DISPLAY =
       ALL.stream()
           .map(
@@ -210,7 +230,7 @@ final class StepCatalogue {
 
   /** The display name of a Condition field (DC-TX-06). */
   static String fieldName(String field) {
-    return ConditionFields.FIELDS.get(field).displayName();
+    return FIELD_NAMES.get(field);
   }
 
   static List<StepTypeDefinition> all() {
