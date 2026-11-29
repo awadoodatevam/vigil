@@ -27,7 +27,10 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import vigil.correlation.CorrelationFixture;
+import vigil.diagnostics.DiagnosticsFixture;
+import vigil.diagnostics.api.DiagnosticsImport;
 import vigil.engine.EngineFixture;
 import vigil.engine.TestHandlers;
 import vigil.engine.api.EndReason;
@@ -37,6 +40,8 @@ import vigil.engine.api.RunState;
 import vigil.engine.api.RunView;
 import vigil.engine.api.StepExecutionView;
 import vigil.engine.api.WaitReason;
+import vigil.identity.api.IdentityService;
+import vigil.identity.api.Permission;
 import vigil.incidents.api.IncidentCreated;
 import vigil.incidents.api.IncidentService;
 import vigil.incidents.api.IncidentState;
@@ -47,6 +52,7 @@ import vigil.intake.api.AlertView;
 import vigil.routing.api.EvaluationView;
 import vigil.routing.api.RequestedBy;
 import vigil.routing.api.RoutingService;
+import vigil.shared.Key;
 import vigil.shared.StepCall.StepType;
 import vigil.shared.TenantId;
 import vigil.shared.Waiting;
@@ -57,6 +63,7 @@ import vigil.testsupport.TestSecrets;
 import vigil.testsupport.TestTenants;
 import vigil.testsupport.VigilDatabase;
 import vigil.testsupport.VigilTestApp;
+import vigil.workflows.api.WorkflowDraftView;
 import vigil.workflows.api.WorkflowImport;
 import vigil.workflows.api.WorkflowService;
 import vigil.workflows.api.WorkflowVersionView;
@@ -106,7 +113,21 @@ class WorkflowRunIT {
             database, secrets.folder(), List.of(), TestBeans.class, TestHandlers.Beans.class);
     app.awaitStarted();
     String address = "http://127.0.0.1:" + wiremock.port();
-    a = WorkflowFixture.create(app, secrets, "Tenant A", HOST_A, address, "", true);
+    a =
+        WorkflowFixture.create(
+            app,
+            secrets,
+            "Tenant A",
+            HOST_A,
+            address,
+            "",
+            true,
+            builder ->
+                builder.user(
+                    "admin",
+                    "Platform Administrator",
+                    Permission.EDIT_WORKFLOW,
+                    Permission.PUBLISH_WORKFLOW));
     b = WorkflowFixture.create(app, secrets, "Tenant B", HOST_B, address, "-b", false);
     handlers = app.context().getBean(TestHandlers.class);
     tx = new TransactionTemplate(app.context().getBean(PlatformTransactionManager.class));
@@ -439,5 +460,57 @@ class WorkflowRunIT {
     assertThat(engine.runs(b.tenant, i8)).isEmpty();
     assertThat(routing.evaluations(b.tenant, i8)).isEqualTo(recorded);
     assertThat(workflowEvaluations(b.tenant, i8)).isEmpty();
+  }
+
+  @Test
+  @Order(9)
+  @DisplayName("SL-A2-06 an incident created after the publish runs version 2")
+  void publishedVersion() {
+    handlers.reset();
+    app.context()
+        .getBean(DiagnosticsImport.class)
+        .importPart(a.tenant, DiagnosticsFixture.demoPart(), Instant.now(), Map.of());
+    UUID admin =
+        app.context()
+            .getBean(IdentityService.class)
+            .userByUsername(a.tenant, new Key("admin"))
+            .orElseThrow()
+            .id();
+    WorkflowDraftView open = workflows.openDraft(a.tenant, admin).draft();
+    ObjectNode changed = DemoContents.apply((ObjectNode) tree(open.contentJson()));
+    long revision =
+        workflows.saveDraft(a.tenant, admin, open.revision(), JSON.writeValueAsString(changed));
+    WorkflowVersionView version2 = workflows.publishDraft(a.tenant, admin, revision);
+    assertThat(version2.number()).isEqualTo(2);
+    CLOCK.advance(Duration.ofSeconds(400));
+    AlertView alert =
+        a.engineFixture.correlation.postZabbix(
+            "db-subscriber", "lab-db-01", "Database write errors on schema s3");
+    UUID incident = incident(a, alert);
+    assertThat(incident).isNotIn(i1, i4);
+    UUID runId = a.awaitRun(incident, 1);
+    awaitState(runId, RunState.WAITING);
+    CLOCK.advance(Duration.ofSeconds(41));
+    a.engineFixture.correlation.awaitState(incident, IncidentState.OPEN);
+    RunView finished = awaitState(runId, RunState.FINISHED);
+    assertThat(finished.workflowVersionId()).isEqualTo(version2.id());
+    assertThat(tree(finished.contentJson())).isEqualTo(tree(version2.contentJson()));
+    assertThat(a.engineFixture.steps(runId))
+        .containsExactly(
+            "s-trigger",
+            "s-severity",
+            "s-diagnose",
+            "s-investigate",
+            "s-summarise",
+            "s-ticket",
+            "s-notify",
+            "s-wait-ack",
+            "s-similar",
+            "s-approve",
+            "s-approve-2",
+            "s-action",
+            "s-recover",
+            "s-resolve");
+    assertThat(run(r1).workflowVersionId()).isNotEqualTo(version2.id());
   }
 }

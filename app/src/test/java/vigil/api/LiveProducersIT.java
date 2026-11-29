@@ -51,6 +51,7 @@ import vigil.testsupport.ApiClient;
 import vigil.testsupport.DoubleDelivery;
 import vigil.testsupport.TableClasses;
 import vigil.testsupport.TestTenants;
+import vigil.workflows.api.WorkflowVersionPublished;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -69,6 +70,7 @@ class LiveProducersIT {
   private UUID run;
   private UUID stepExecution;
   private final UUID approvalRequest = UUID.randomUUID();
+  private final UUID workflowVersion = UUID.randomUUID();
 
   /** One row of P-25 spec Section 6.3: an event, its notices and the topics to open. */
   private record Row(String name, Object event, List<String> notices) {}
@@ -142,7 +144,11 @@ class LiveProducersIT {
             new ApprovalDecided(t, approvalRequest, UUID.randomUUID(), UUID.randomUUID()),
             List.of("approval:" + approvalRequest + " " + approvalRequest)),
         new Row(
-            "TenantSettingsChanged", new TenantSettingsChanged(t), List.of("tenant " + t.value())));
+            "TenantSettingsChanged", new TenantSettingsChanged(t), List.of("tenant " + t.value())),
+        new Row(
+            "WorkflowVersionPublished",
+            new WorkflowVersionPublished(t, workflowVersion),
+            List.of("workflow " + workflowVersion)));
   }
 
   private List<String> runNotices() {
@@ -160,6 +166,7 @@ class LiveProducersIT {
         "alerts",
         "sources",
         "approval:" + approvalRequest,
+        "workflow",
         "tenant");
   }
 
@@ -341,7 +348,8 @@ class LiveProducersIT {
             StepChanged.class, e -> producers.on((StepChanged) e),
             RunFinished.class, e -> producers.on((RunFinished) e),
             ApprovalDecided.class, e -> producers.on((ApprovalDecided) e),
-            TenantSettingsChanged.class, e -> producers.on((TenantSettingsChanged) e));
+            TenantSettingsChanged.class, e -> producers.on((TenantSettingsChanged) e),
+            WorkflowVersionPublished.class, e -> producers.on((WorkflowVersionPublished) e));
     assertThat(listeners).hasSize(rows.size());
     try (ApiClient.Stream stream = openA(topics())) {
       fixture.engine.awaitPublications();

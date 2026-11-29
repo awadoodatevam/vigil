@@ -57,6 +57,7 @@ import vigil.testsupport.TestSecrets;
 import vigil.testsupport.TestTenants;
 import vigil.testsupport.VigilDatabase;
 import vigil.testsupport.VigilTestApp;
+import vigil.workflows.DemoContents;
 
 class ContractIT {
 
@@ -531,6 +532,7 @@ class ContractIT {
     scenarios.addAll(workspaceScenarios());
     scenarios.addAll(sectionScenarios());
     scenarios.addAll(approvalScenarios());
+    scenarios.addAll(workflowScenarios());
     return scenarios;
   }
 
@@ -931,6 +933,155 @@ class ContractIT {
             unknown + " unknown",
             () -> answer(as("dbops-engineer", client.post(unknown).json(approve(pendingHash))))));
     return scenarios;
+  }
+
+  /** A new session of a seeded user of the demo tenant (host {@code HOOKS}) on {@code request}. */
+  private static Request asSeeded(String username, Request request) {
+    Response login = client.login(HOOKS, username, secrets.value("seed-password-" + username));
+    assertThat(login.status()).isEqualTo(200);
+    String csrf = login.cookieValue("vigil_csrf");
+    return request
+        .host(HOOKS)
+        .cookie("vigil_session", login.cookieValue("vigil_session"))
+        .cookie("vigil_csrf", csrf)
+        .header("X-Vigil-CSRF", csrf);
+  }
+
+  private static String draftBody(long revision, JsonNode content) {
+    ObjectNode body = JSON.createObjectNode();
+    body.put("revision", revision);
+    body.set("content", content);
+    return JSON.writeValueAsString(body);
+  }
+
+  /**
+   * The P-35 workflow operations on the demo tenant: every response of each, in the order the draft
+   * goes through (open, save, publish, roll back).
+   */
+  private static List<Scenario> workflowScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    for (String path :
+        List.of(
+            "/api/v1/workflow",
+            "/api/v1/workflow/step-types",
+            "/api/v1/workflow/versions",
+            "/api/v1/reference/editor")) {
+      Operation operation = new Operation("get", path);
+      scenarios.add(
+          new Scenario(
+              operation,
+              path + " as presenter",
+              () -> answer(asSeeded("presenter", client.get(path)))));
+      scenarios.add(
+          new Scenario(
+              operation, path + " as noc-l1", () -> answer(asSeeded("noc-l1", client.get(path)))));
+      scenarios.add(
+          new Scenario(operation, path + " without session", send(client.get(path).host(HOOKS))));
+      scenarios.add(
+          new Scenario(
+              operation, path + " nowhere.test", send(client.get(path).host("nowhere.test"))));
+    }
+    String draftPath = "/api/v1/workflow/draft";
+    Operation open = new Operation("post", draftPath);
+    scenarios.add(
+        new Scenario(
+            open, "draft started", () -> answer(asSeeded("admin", client.post(draftPath)))));
+    scenarios.add(
+        new Scenario(open, "draft open", () -> answer(asSeeded("admin", client.post(draftPath)))));
+    writeAccess(scenarios, open, "POST", draftPath, null);
+    Operation save = new Operation("put", draftPath);
+    String version2 = draftBody(1, DemoContents.version2());
+    scenarios.add(
+        new Scenario(
+            save,
+            "save revision 1",
+            () -> answer(asSeeded("admin", client.request("PUT", draftPath).json(version2)))));
+    scenarios.add(
+        new Scenario(
+            save,
+            "save revision 1 again",
+            () -> answer(asSeeded("admin", client.request("PUT", draftPath).json(version2)))));
+    ObjectNode malformed = DemoContents.version2();
+    ((ObjectNode) malformed.get("steps").get(0)).put("label", "");
+    scenarios.add(
+        new Scenario(
+            save,
+            "save malformed",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin", client.request("PUT", draftPath).json(draftBody(2, malformed))))));
+    writeAccess(scenarios, save, "PUT", draftPath, version2);
+    String publishPath = "/api/v1/workflow/draft/publish";
+    Operation publish = new Operation("post", publishPath);
+    ObjectNode invalid = DemoContents.version2();
+    ((ObjectNode) DemoContents.step(invalid, "s-approve-2").get("parameters")).remove("expiry");
+    scenarios.add(
+        new Scenario(
+            publish,
+            "publish with a violation",
+            () -> {
+              asSeeded("admin", client.request("PUT", draftPath).json(draftBody(2, invalid)))
+                  .send();
+              return answer(asSeeded("admin", client.post(publishPath).json("{\"revision\":3}")));
+            }));
+    scenarios.add(
+        new Scenario(
+            publish,
+            "publish an old revision",
+            () -> answer(asSeeded("admin", client.post(publishPath).json("{\"revision\":1}")))));
+    scenarios.add(
+        new Scenario(
+            publish,
+            "publish {}",
+            () -> answer(asSeeded("admin", client.post(publishPath).json("{}")))));
+    scenarios.add(
+        new Scenario(
+            publish,
+            "publish revision 4",
+            () -> {
+              asSeeded(
+                      "admin",
+                      client.request("PUT", draftPath).json(draftBody(3, DemoContents.version2())))
+                  .send();
+              return answer(asSeeded("admin", client.post(publishPath).json("{\"revision\":4}")));
+            }));
+    writeAccess(scenarios, publish, "POST", publishPath, "{\"revision\":4}");
+    Operation rollback = new Operation("post", "/api/v1/workflow/versions/{number}/rollback");
+    for (String number : List.of("1", "3", "99")) {
+      String path = "/api/v1/workflow/versions/" + number + "/rollback";
+      scenarios.add(
+          new Scenario(
+              rollback,
+              "rollback to " + number,
+              () -> answer(asSeeded("admin", client.post(path)))));
+    }
+    writeAccess(scenarios, rollback, "POST", "/api/v1/workflow/versions/1/rollback", null);
+    return scenarios;
+  }
+
+  /** 403 as presenter, 401 without a session and 404 {@code unknown_host} of a write. */
+  private static void writeAccess(
+      List<Scenario> scenarios, Operation operation, String method, String path, String body) {
+    scenarios.add(
+        new Scenario(
+            operation,
+            path + " as presenter",
+            () -> answer(asSeeded("presenter", withBody(client.request(method, path), body)))));
+    scenarios.add(
+        new Scenario(
+            operation,
+            path + " without session",
+            send(withBody(client.request(method, path).host(HOOKS), body))));
+    scenarios.add(
+        new Scenario(
+            operation,
+            path + " nowhere.test",
+            send(withBody(client.request(method, path).host("nowhere.test"), body))));
+  }
+
+  private static Request withBody(Request request, String body) {
+    return body == null ? request : request.json(body);
   }
 
   private static String approve(String hash) {

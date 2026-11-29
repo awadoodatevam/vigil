@@ -83,7 +83,15 @@ class ModuleStructureTest {
           new Row(
               "workflows",
               List.of(
-                  "tenancy", "engine", "incidents", "routing", "identity", "diagnostics", "audit")),
+                  "tenancy",
+                  "engine",
+                  "incidents",
+                  "routing",
+                  "identity",
+                  "diagnostics",
+                  "audit",
+                  "servicemap",
+                  "intake")),
           new Row("reporting", List.of("incidents", "intake", "knowledge", "tenancy", "audit")),
           new Row(
               "setup",

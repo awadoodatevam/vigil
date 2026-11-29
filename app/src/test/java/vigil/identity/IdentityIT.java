@@ -38,6 +38,7 @@ import vigil.identity.api.IdentityService;
 import vigil.identity.api.NewSession;
 import vigil.identity.api.Permission;
 import vigil.identity.api.SessionCheck;
+import vigil.identity.api.TeamView;
 import vigil.identity.api.UserView;
 import vigil.shared.Actor;
 import vigil.shared.CanonicalJson;
@@ -790,5 +791,37 @@ class IdentityIT {
     Map<String, UserView> all = new HashMap<>();
     displayNames().keySet().forEach(u -> all.put(u, user(tenant, u)));
     assertThat(all.values()).extracting(UserView::id).doesNotHaveDuplicates();
+  }
+
+  @Test
+  @DisplayName("AR-I-50 teams lists every team of the tenant with its state")
+  void teams() {
+    TenantId other = readyTenant();
+    postgres
+        .sql(
+            "UPDATE identity.team SET active = false WHERE tenant_id = ? AND team_key = 'it-infra'")
+        .param(other.value())
+        .update();
+    List<TeamView> teams = identity.teams(other);
+    assertThat(teams)
+        .extracting(team -> team.teamKey().value())
+        .containsExactly(
+            "customer-care",
+            "db-ops",
+            "it-apps",
+            "it-infra",
+            "noc-l1",
+            "noc-management",
+            "noc-shift-lead",
+            "vas-ops",
+            "vas-service-owners");
+    for (TeamView team : teams) {
+      assertThat(identity.team(other, team.teamKey())).contains(team);
+      assertThat(team.active()).isEqualTo(!team.teamKey().value().equals("it-infra"));
+    }
+    assertThat(identity.teams(other))
+        .extracting(TeamView::id)
+        .doesNotContainAnyElementsOf(identity.teams(tenant).stream().map(TeamView::id).toList());
+    assertThat(identity.teams(new TenantId(Ids.newId()))).isEmpty();
   }
 }

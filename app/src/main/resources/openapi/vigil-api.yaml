@@ -985,6 +985,297 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/workflow:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The workflow, its active version and the open draft (AR-I-40)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Workflow'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workflow/step-types:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The step type catalogue with display names (AR-I-41)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StepTypes'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workflow/versions:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: Every version, newest first (AR-I-42)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowVersions'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workflow/draft:
+    post:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The open draft (AR-I-43)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDraft'
+        '201':
+          description: The draft started from the active version (DM-SM06-T1)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowDraft'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftSave'
+      responses:
+        '200':
+          description: The new revision (AR-I-44)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DraftRevision'
+        '400':
+          description: bad_request; details.problems lists the content problems
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "conflict: no open draft or another revision (DC-S06-11)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workflow/draft/publish:
+    post:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DraftPublish'
+      responses:
+        '200':
+          description: The new version number (AR-I-45)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionNumber'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "conflict: no open draft or another revision"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid with details.violations (DC-S06-12)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/workflow/versions/{number}/rollback:
+    post:
+      security:
+        - session: []
+      parameters:
+        - name: number
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The new version number (AR-I-46)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionNumber'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no such version) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "conflict: the version is the active one"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reference/editor:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The editor's reference lists (AR-I-50)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditorReference'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     session:
@@ -2742,3 +3033,381 @@ components:
           type: array
           items:
             type: string
+    WorkflowContent:
+      type: object
+      additionalProperties: false
+      required:
+        - steps
+        - connections
+      properties:
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStep'
+        connections:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowConnection'
+    WorkflowStep:
+      type: object
+      additionalProperties: false
+      required:
+        - step_id
+        - type
+        - label
+        - position
+        - parameters
+      properties:
+        step_id:
+          type: string
+        type:
+          type: string
+        label:
+          type: string
+        position:
+          type: object
+          additionalProperties: false
+          required:
+            - x
+            - y
+          properties:
+            x:
+              type: integer
+            y:
+              type: integer
+        parameters:
+          type: object
+    WorkflowConnection:
+      type: object
+      additionalProperties: false
+      required:
+        - from_step_id
+        - from_output
+        - to_step_id
+      properties:
+        from_step_id:
+          type: string
+        from_output:
+          type: string
+        to_step_id:
+          type: string
+    Workflow:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - active_version
+        - draft
+      properties:
+        name:
+          type: string
+        active_version:
+          type: object
+          additionalProperties: false
+          required:
+            - number
+            - content
+          properties:
+            number:
+              type: integer
+            content:
+              $ref: '#/components/schemas/WorkflowContent'
+        draft:
+          oneOf:
+            - $ref: '#/components/schemas/WorkflowDraft'
+            - type: 'null'
+    WorkflowDraft:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - revision
+        - base_version_number
+        - content
+      properties:
+        id:
+          type: string
+        revision:
+          type: integer
+        base_version_number:
+          type: integer
+        content:
+          $ref: '#/components/schemas/WorkflowContent'
+    StepTypes:
+      type: object
+      additionalProperties: false
+      required:
+        - step_types
+      properties:
+        step_types:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - type
+              - display_name
+              - parameters
+              - outputs
+            properties:
+              type:
+                type: string
+              display_name:
+                type: string
+              parameters:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - name
+                    - display_name
+                    - value_type
+                    - required
+                    - required_when
+                    - allowed_values
+                    - min
+                    - max
+                    - min_items
+                  properties:
+                    name:
+                      type: string
+                    display_name:
+                      type: string
+                    value_type:
+                      type: string
+                      enum:
+                        - enum
+                        - enum_set
+                        - key_list
+                        - key_set
+                        - duration
+                        - condition_branches
+                    required:
+                      type: boolean
+                    required_when:
+                      oneOf:
+                        - type: object
+                          additionalProperties: false
+                          required:
+                            - parameter
+                            - value
+                          properties:
+                            parameter:
+                              type: string
+                            value:
+                              type: string
+                        - type: 'null'
+                    allowed_values:
+                      type: array
+                      items:
+                        type: object
+                        additionalProperties: false
+                        required:
+                          - value
+                          - display_text
+                        properties:
+                          value:
+                            type: string
+                          display_text:
+                            type: string
+                    min:
+                      type:
+                        - integer
+                        - 'null'
+                    max:
+                      type:
+                        - integer
+                        - 'null'
+                    min_items:
+                      type: integer
+              outputs:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - key
+                    - display_text
+                  properties:
+                    key:
+                      type: string
+                    display_text:
+                      type: string
+    WorkflowVersions:
+      type: object
+      additionalProperties: false
+      required:
+        - versions
+      properties:
+        versions:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - number
+              - active
+              - origin
+              - rollback_of_number
+              - published_by
+              - published_at
+              - change_list
+            properties:
+              number:
+                type: integer
+              active:
+                type: boolean
+              origin:
+                type: string
+                enum:
+                  - seed
+                  - draft
+                  - rollback
+              rollback_of_number:
+                type:
+                  - integer
+                  - 'null'
+              published_by:
+                $ref: '#/components/schemas/ActorName'
+              published_at:
+                type: string
+              change_list:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: false
+                  required:
+                    - step_id
+                    - change
+                    - details
+                  properties:
+                    step_id:
+                      type: string
+                    change:
+                      type: string
+                      enum:
+                        - added
+                        - removed
+                        - changed
+                    details:
+                      type: string
+    DraftSave:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+        - content
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        content:
+          $ref: '#/components/schemas/WorkflowContent'
+    DraftRevision:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+      properties:
+        revision:
+          type: integer
+    DraftPublish:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+    VersionNumber:
+      type: object
+      additionalProperties: false
+      required:
+        - version_number
+      properties:
+        version_number:
+          type: integer
+    EditorReference:
+      type: object
+      additionalProperties: false
+      required:
+        - teams
+        - diagnostics
+        - escalation_levels
+        - services
+        - components
+        - alert_types
+      properties:
+        teams:
+          type: array
+          items:
+            $ref: '#/components/schemas/TeamName'
+        diagnostics:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - diagnostic_key
+              - name
+            properties:
+              diagnostic_key:
+                type: string
+              name:
+                type: string
+        escalation_levels:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - level
+              - teams
+            properties:
+              level:
+                type: integer
+              teams:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TeamName'
+        services:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - service_key
+              - name
+            properties:
+              service_key:
+                type: string
+              name:
+                type: string
+        components:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - component_key
+              - name
+            properties:
+              component_key:
+                type: string
+              name:
+                type: string
+        alert_types:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - alert_type
+              - display_name
+            properties:
+              alert_type:
+                type: string
+              display_name:
+                type: string

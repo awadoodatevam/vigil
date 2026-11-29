@@ -301,6 +301,24 @@ class Identities implements IdentityService {
         .optional();
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public List<TeamView> teams(TenantId tenantId) {
+    required(tenantId, "tenantId");
+    return jdbc.sql(
+            "SELECT id, team_key, name, active FROM identity.team WHERE tenant_id = :tenantId"
+                + " ORDER BY team_key")
+        .param("tenantId", tenantId.value())
+        .query(
+            (rs, row) ->
+                new TeamView(
+                    rs.getObject("id", UUID.class),
+                    new Key(rs.getString("team_key")),
+                    rs.getString("name"),
+                    rs.getBoolean("active")))
+        .list();
+  }
+
   private static Optional<Key> key(String value) {
     try {
       return Optional.of(new Key(value));

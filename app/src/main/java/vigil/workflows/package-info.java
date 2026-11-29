@@ -7,7 +7,9 @@
       "routing :: api",
       "identity :: api",
       "diagnostics :: api",
-      "audit :: api"
+      "audit :: api",
+      "servicemap :: api",
+      "intake :: api"
     })
 package vigil.workflows;
 

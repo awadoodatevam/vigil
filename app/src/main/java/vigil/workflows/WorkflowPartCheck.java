@@ -14,6 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
 import vigil.shared.StepCall.StepType;
+import vigil.workflows.ConditionFields.Field;
 import vigil.workflows.api.StepParameter;
 import vigil.workflows.api.StepParameterType;
 import vigil.workflows.api.StepTypeDefinition;
@@ -30,72 +31,8 @@ final class WorkflowPartCheck {
   private static final String VERSION = "workflow.version_1";
   private static final String OTHERWISE = "otherwise";
   private static final String DURATION_SUFFIX = "_s";
-  private static final List<String> SEVERITIES = List.of("P1", "P2", "P3", "P4");
-  private static final List<String> CRITICALITIES = List.of("critical", "high", "medium", "low");
-  private static final List<String> EQUALITY = List.of("equals", "not_equals", "in", "not_in");
-  private static final List<String> LISTED = List.of("in", "not_in");
-
-  /** The value types of DM-R-26 with their operators (complete list). */
-  private enum ValueType {
-    ORDERED_ENUM(
-        List.of("equals", "not_equals", "in", "not_in", "at_least", "at_most"), FormCheck.VALUE),
-    ENUM(EQUALITY, FormCheck.VALUE),
-    KEY(EQUALITY, FormCheck.KEY),
-    KEY_SET(List.of("contains", "not_contains"), FormCheck.KEY),
-    ENUM_SET(List.of("contains", "not_contains"), FormCheck.VALUE),
-    INTEGER(
-        List.of(
-            "equals",
-            "not_equals",
-            "greater_than",
-            "greater_or_equal",
-            "less_than",
-            "less_or_equal"),
-        FormCheck.INTEGER),
-    BOOLEAN(List.of("is"), FormCheck.BOOLEAN);
-
-    final List<String> operators;
-    final FormCheck form;
-
-    ValueType(List<String> operators, FormCheck form) {
-      this.operators = operators;
-      this.form = form;
-    }
-  }
-
-  private enum FormCheck {
-    VALUE,
-    KEY,
-    INTEGER,
-    BOOLEAN
-  }
-
-  /** A Condition field of DM-R-25: its value type and allowed values (empty for any). */
-  private record Field(ValueType type, List<String> values) {}
-
-  private static final Map<String, Field> FIELDS =
-      Map.ofEntries(
-          Map.entry("severity", new Field(ValueType.ORDERED_ENUM, SEVERITIES)),
-          Map.entry("owner_team", new Field(ValueType.KEY, List.of())),
-          Map.entry("informed_teams", new Field(ValueType.KEY_SET, List.of())),
-          Map.entry("hypothesis_component", new Field(ValueType.KEY, List.of())),
-          Map.entry(
-              "hypothesis_component_kind",
-              new Field(
-                  ValueType.ENUM, List.of("server", "application", "database", "queue", "check"))),
-          Map.entry("hypothesis_criticality", new Field(ValueType.ORDERED_ENUM, CRITICALITIES)),
-          Map.entry("affected_services", new Field(ValueType.KEY_SET, List.of())),
-          Map.entry("affected_service_count", new Field(ValueType.INTEGER, List.of())),
-          Map.entry(
-              "highest_service_criticality", new Field(ValueType.ORDERED_ENUM, CRITICALITIES)),
-          Map.entry("alert_count", new Field(ValueType.INTEGER, List.of())),
-          Map.entry("alert_types", new Field(ValueType.KEY_SET, List.of())),
-          Map.entry(
-              "alert_sources", new Field(ValueType.ENUM_SET, List.of("zabbix", "alertmanager"))),
-          Map.entry("acknowledged", new Field(ValueType.BOOLEAN, List.of())),
-          Map.entry("escalation_level", new Field(ValueType.INTEGER, List.of())),
-          Map.entry("ai_investigation_available", new Field(ValueType.BOOLEAN, List.of())),
-          Map.entry("reopen_count", new Field(ValueType.INTEGER, List.of())));
+  private static final List<String> LISTED = ConditionFields.LISTED;
+  private static final Map<String, Field> FIELDS = ConditionFields.FIELDS;
 
   /** The result: the problems in rule order, or the workflow's name and stored content. */
   record Result(List<String> problems, String name, String contentJson) {}

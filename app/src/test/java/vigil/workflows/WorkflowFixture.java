@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import vigil.engine.EngineFixture;
@@ -15,6 +16,7 @@ import vigil.engine.api.RunMode;
 import vigil.engine.api.RunView;
 import vigil.shared.TenantId;
 import vigil.testsupport.TestSecrets;
+import vigil.testsupport.TestTenants;
 import vigil.testsupport.VigilTestApp;
 import vigil.workflows.api.WorkflowImport;
 import vigil.workflows.api.WorkflowPart;
@@ -43,7 +45,22 @@ public final class WorkflowFixture {
       String address,
       String suffix,
       boolean withWorkflow) {
-    EngineFixture engineFixture = EngineFixture.create(app, secrets, name, host, address, suffix);
+    return create(
+        app, secrets, name, host, address, suffix, withWorkflow, UnaryOperator.identity());
+  }
+
+  /** As the other {@code create}, with the users added by {@code users}. */
+  public static WorkflowFixture create(
+      VigilTestApp app,
+      TestSecrets secrets,
+      String name,
+      String host,
+      String address,
+      String suffix,
+      boolean withWorkflow,
+      UnaryOperator<TestTenants.Builder> users) {
+    EngineFixture engineFixture =
+        EngineFixture.create(app, secrets, name, host, address, suffix, users);
     if (withWorkflow) {
       app.context()
           .getBean(WorkflowImport.class)
