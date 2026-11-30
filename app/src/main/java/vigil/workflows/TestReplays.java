@@ -341,7 +341,10 @@ class TestReplays {
                   row.startedBy(),
                   row.startedAt(),
                   row.finishedAt(),
-                  row.failureReason());
+                  row.failureReason(),
+                  row.validationResultId() == null
+                      ? List.of()
+                      : workflows.violations(tenantId, row.validationResultId()));
             });
   }
 

@@ -829,6 +829,7 @@ test("DC-S06-02 presenter sees Viewing mode only", TAG, async ({ browser }) => {
     "Workflow: Incident handlingActive: version 1",
   );
   await expect(viewer.getByTestId("top-bar").getByRole("button")).toHaveText([
+    "Versions",
     "+",
     "−",
     "Fit",
@@ -926,6 +927,9 @@ test("VD-R-01 the editor's texts", TAG, async () => {
     "Undo",
     "Redo",
     "Auto layout",
+    "Test replay",
+    "Publish",
+    "Versions",
     "+",
     "−",
     "Fit",
@@ -1005,5 +1009,439 @@ test("VD-R-10 nothing scrolls sideways at 1280 px", TAG, async () => {
   await selectStep("s-severity");
   await noHorizontalScroll();
   await selectStep("s-notify");
+  await noHorizontalScroll();
+});
+
+// P-45 (P-45 spec Section 7): the validation display, Publish, the Versions panel and rollback, and the test replay
+// dialog, on the draft P-37's tests saved (SB-D02 step 1). The editor suite has no incident after its reset.
+const RED = "rgb(217, 45, 32)";
+const dialogOpen = () => page.locator("dialog[open]");
+const problems = () => page.getByTestId("problems");
+const versionsPanel = () => page.getByTestId("versions-panel");
+const topButton = (name: string) =>
+  topBar().getByRole("button", { name, exact: true });
+const version = (n: number) => versionsPanel().locator(`[data-version="${n}"]`);
+
+/** "Publish" in the top bar and in its dialog; answers AR-I-45's answer. */
+async function publishDraft() {
+  await topButton("Publish").click();
+  await expect(dialogOpen()).toBeVisible();
+  const answer = page.waitForResponse(
+    (r) =>
+      r.url().endsWith("/api/v1/workflow/draft/publish") &&
+      r.request().method() === "POST",
+  );
+  await dialogOpen().getByRole("button", { name: "Publish" }).click();
+  return answer;
+}
+
+/** Drops a Condition on the empty canvas and saves the draft; answers its step id. */
+async function addUnconnectedCondition(): Promise<string> {
+  await fit();
+  const id = await dropAt("Condition", await emptyPoint());
+  await button("Save draft").click();
+  await expect(topBar()).toContainText("Draft saved");
+  await expect(topBar()).not.toContainText("Unsaved changes");
+  return id;
+}
+
+/** The contrast of every text under the selectors against its background (as P-37's VD-R-05). */
+async function contrastPairs(selectors: string) {
+  return page.evaluate((selector) => {
+    const parse = (c: string) =>
+      c
+        .match(/\d+(\.\d+)?/g)!
+        .slice(0, 3)
+        .map(Number);
+    const lum = (c: string) => {
+      const [r, g, b] = parse(c).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const background = (el: Element): string => {
+      for (let e: Element | null = el; e; e = e.parentElement) {
+        const bg = getComputedStyle(e).backgroundColor;
+        if (bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") {
+          return bg;
+        }
+      }
+      return "rgb(255, 255, 255)";
+    };
+    return [...document.querySelectorAll(selector)]
+      .filter(
+        (el) =>
+          [...el.childNodes].some(
+            (n) =>
+              n.nodeType === Node.TEXT_NODE && n.textContent!.trim() !== "",
+          ) && !(el as HTMLButtonElement).disabled,
+      )
+      .map((el) => {
+        const a = lum(getComputedStyle(el).color);
+        const b = lum(background(el));
+        return {
+          text: el.textContent!.slice(0, 40),
+          ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),
+        };
+      });
+  }, selectors);
+}
+
+let condition = "";
+
+test("SL-WE-08 a draft with a problem is not published", TAG, async () => {
+  await openEditor();
+  condition = await addUnconnectedCondition();
+  const answer = await publishDraft();
+  expect(answer.status()).toBe(422);
+  const violations = (await answer.json()).error.details.violations as {
+    step_id: string | null;
+    output: string | null;
+    message: string;
+  }[];
+  const n = violations.length;
+  expect(n).toBeGreaterThan(0);
+  await expect(
+    page.getByRole("alert").filter({ hasText: "Fix them" }),
+  ).toHaveText(
+    n === 1
+      ? "The draft has 1 problem. Fix them to publish."
+      : `The draft has ${n} problems. Fix them to publish.`,
+  );
+  await expect(problems().getByRole("heading")).toHaveText(`Problems (${n})`);
+  await expect(problems().locator("li")).toHaveCount(n);
+  // The red outline on the Condition with its messages as the card's title, and a red handle on a named output.
+  const card = node(condition).locator("[data-step-id]");
+  await expect(card).toHaveAttribute("data-problem", "true");
+  await expect(card).toHaveCSS(
+    "box-shadow",
+    new RegExp(RED.replace(/[()]/g, "\\$&")),
+  );
+  const mine = violations.filter((v) => v.step_id === condition);
+  await expect(card).toHaveAttribute(
+    "title",
+    mine.map((v) => v.message).join("\n"),
+  );
+  const output = mine.find((v) => v.output !== null)!.output!;
+  await expect(handle(condition, output)).toHaveCSS("background-color", RED);
+  // Nothing is published.
+  const versions = await page.request.get("/api/v1/workflow/versions");
+  expect(
+    ((await versions.json()).versions as { number: number }[]).map(
+      (v) => v.number,
+    ),
+  ).toEqual([1]);
+  await expect(topBar()).toContainText("Active: version 1");
+  // A click on a line of the Condition selects it (the parameter panel opens).
+  const label = (await workflowAnswer()).draft!.content.steps.find(
+    (s) => s.step_id === condition,
+  )!.label;
+  await problems()
+    .getByRole("button", { name: `${label}: ${mine[0].message}` })
+    .first()
+    .click();
+  await expect(node(condition)).toHaveClass(/selected/);
+  await expect(panel()).toBeVisible();
+  await screenshot(page, "editor-problems");
+});
+
+test(
+  "DC-S06-13 with no incident: No incident can be replayed yet. and Start disabled",
+  TAG,
+  async () => {
+    const sent: string[] = [];
+    const onRequest = (r: { url: () => string; method: () => string }) => {
+      if (r.url().endsWith("/api/v1/test-replays") && r.method() === "POST") {
+        sent.push(r.url());
+      }
+    };
+    page.on("request", onRequest);
+    await topButton("Test replay").click();
+    const dialog = dialogOpen();
+    await expect(dialog).toContainText("No incident can be replayed yet.");
+    await expect(dialog.getByRole("button", { name: "Start" })).toBeDisabled();
+    const revision = (await workflowAnswer()).draft!.revision;
+    await expect(dialog.getByLabel("Workflow").locator("option")).toHaveText([
+      `Current draft (revision ${revision})`,
+      "Version 1",
+    ]);
+    await expect(dialog.getByLabel("Workflow")).toHaveValue("draft");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialogOpen()).toHaveCount(0);
+    await topButton("Test replay").click();
+    await expect(dialogOpen()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialogOpen()).toHaveCount(0);
+    page.off("request", onRequest);
+    expect(sent).toEqual([]);
+  },
+);
+
+test("SL-A2-06 SB-D02 steps 4 and 9", TAG, async () => {
+  // Undo back to the draft of step 1 and save it.
+  await button("Undo").click();
+  await expect(node(condition)).toHaveCount(0);
+  await expect(topBar()).toContainText("Unsaved changes");
+  await expect(topButton("Publish")).toBeDisabled();
+  await expect(topBar()).toContainText("PublishSave the draft first.");
+  await button("Save draft").click();
+  await expect(topBar()).not.toContainText("Unsaved changes");
+  await expect(topBar()).not.toContainText("Save the draft first.");
+  // Step 4: publish as version 2.
+  await topButton("Publish").click();
+  await expect(dialogOpen().locator("p")).toHaveText(
+    "Publish the draft as version 2? New incidents will follow version 2. Runs that have started stay on their version.",
+  );
+  await screenshot(page, "editor-publish-dialog");
+  await dialogOpen().getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByText("Version 2 published.")).toBeVisible();
+  // Viewing mode on version 2; the Problems list is cleared.
+  await expect(topBar()).toContainText("Active: version 2");
+  await expect(topButton("Edit draft")).toBeVisible();
+  await expect(page.getByText(BANNER)).toHaveCount(0);
+  await expect(problems()).toHaveCount(0);
+  await expect(palette()).toHaveCount(0);
+  // Step 9: the Versions panel.
+  await topButton("Versions").click();
+  await expect(topButton("Versions")).toHaveAttribute("aria-pressed", "true");
+  await expect(version(2)).toBeVisible();
+  await expect(versionsPanel().locator("[data-version]")).toHaveCount(2);
+  await expect(version(2).locator("li")).toHaveText([
+    "Added 'DB Ops second approval'",
+    "Changed 'Wait for acknowledgement' (timer 600 s → 120 s)",
+    "Changed 'DB Ops approval' (outgoing connections)",
+  ]);
+  await expect(version(2)).toContainText("Version 2Active");
+  await expect(version(2)).toContainText(
+    "Published from a draftPlatform Administrator",
+  );
+  await expect(version(2).locator("p").nth(2)).toHaveText(
+    /^(\d{2}:\d{2}:\d{2}|\d{1,2} [A-Z][a-z]{2} \d{4}, \d{2}:\d{2})$/,
+  );
+  await expect(version(1)).toContainText("Version 1Seed");
+  await expect(version(1)).toContainText("First version");
+  await expect(version(2).getByRole("button")).toHaveCount(0);
+  await screenshot(page, "editor-versions");
+  // Roll back to version 1: version 3.
+  await version(1)
+    .getByRole("button", { name: "Roll back to this version" })
+    .click();
+  await expect(dialogOpen().locator("p")).toHaveText(
+    "Roll back to version 1? This publishes version 3 with the content of version 1.",
+  );
+  await expect(dialogOpen().getByRole("button")).toHaveText([
+    "Cancel",
+    "Roll back",
+  ]);
+  await dialogOpen().getByRole("button", { name: "Roll back" }).click();
+  await expect(
+    page.getByText("Version 3 published (rollback to version 1)."),
+  ).toBeVisible();
+  await expect(version(3)).toContainText("Version 3Active");
+  await expect(version(3)).toContainText("Rollback to version 1");
+  await expect(topBar()).toContainText("Active: version 3");
+  const answer = await workflowAnswer();
+  expect(answer.active_version.number).toBe(3);
+  expect(answer.active_version.content).toEqual(version1);
+});
+
+test(
+  "SL-A4-06 the editor's test replay, versions, publish and rollback",
+  TAG,
+  async () => {
+    await page.goto("/workflow");
+    await expect(topBar().getByRole("button")).toHaveText([
+      "Edit draft",
+      "Test replay",
+      "Versions",
+      "+",
+      "−",
+      "Fit",
+    ]);
+    await topButton("Versions").click();
+    await expect(versionsPanel().locator("[data-version]")).toHaveCount(3);
+    await versionsPanel().getByRole("button", { name: "Close" }).click();
+    await expect(versionsPanel()).toHaveCount(0);
+    await expect(topButton("Versions")).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    await topButton("Test replay").click();
+    await expect(
+      dialogOpen().getByLabel("Workflow").locator("option"),
+    ).toHaveText(["Version 3", "Version 2", "Version 1"]);
+    await expect(dialogOpen().getByLabel("Workflow")).toHaveValue("version-3");
+    await dialogOpen().getByRole("button", { name: "Cancel" }).click();
+    await button("Edit draft").click();
+    await expect(
+      page.getByText(
+        "Draft based on version 3. Version 3 stays active until you publish.",
+      ),
+    ).toBeVisible();
+    await expect(topButton("Publish")).toBeEnabled();
+  },
+);
+
+test(
+  "PM-M24-04 publish and rollback through vigil-workflows",
+  TAG,
+  async () => {
+    const revision = (await workflowAnswer()).draft!.revision;
+    const publishRequest = page.waitForRequest(
+      (r) =>
+        r.url().endsWith("/api/v1/workflow/draft/publish") &&
+        r.method() === "POST",
+    );
+    const published = await publishDraft();
+    const sent = await publishRequest;
+    expect(sent.postDataJSON()).toEqual({ revision });
+    expect(sent.headers()["x-vigil-csrf"]).toBeTruthy();
+    expect(published.status()).toBe(200);
+    expect(await published.json()).toEqual({ version_number: 4 });
+    await expect(page.getByText("Version 4 published.")).toBeVisible();
+    await topButton("Versions").click();
+    const rollback = page.waitForResponse(
+      (r) =>
+        r.url().endsWith("/api/v1/workflow/versions/3/rollback") &&
+        r.request().method() === "POST",
+    );
+    await version(3)
+      .getByRole("button", { name: "Roll back to this version" })
+      .click();
+    await dialogOpen().getByRole("button", { name: "Roll back" }).click();
+    const rolled = await rollback;
+    expect(rolled.status()).toBe(200);
+    expect(await rolled.json()).toEqual({ version_number: 5 });
+    await expect(
+      page.getByText("Version 5 published (rollback to version 3)."),
+    ).toBeVisible();
+    const versions = await page.request.get("/api/v1/workflow/versions");
+    expect(
+      ((await versions.json()).versions as { number: number }[]).map(
+        (v) => v.number,
+      ),
+    ).toEqual([5, 4, 3, 2, 1]);
+  },
+);
+
+test(
+  "VD-L-08 the Problems list, the success notice and the Versions panel in their places",
+  TAG,
+  async () => {
+    // The success notice 16px under the top bar; the Versions panel in the right column (320px).
+    const top = (await topBar().boundingBox())!;
+    const success = (await page
+      .getByText("Version 5 published (rollback to version 3).")
+      .boundingBox())!;
+    expect(Math.round(success.y - (top.y + top.height))).toBe(16);
+    const c = (await canvas().boundingBox())!;
+    const v = (await versionsPanel().boundingBox())!;
+    expect(v.width).toBe(320);
+    expect(Math.round(v.x - (c.x + c.width))).toBe(16);
+    expect(Math.round(c.y - (success.y + success.height))).toBe(16);
+    await expect(page.getByTestId("parameter-panel")).toHaveCount(0);
+    // Selecting a step selects it on the canvas only while the Versions panel is open.
+    await selectStep("s-approve");
+    await expect(node("s-approve")).toHaveClass(/selected/);
+    await expect(page.getByTestId("parameter-panel")).toHaveCount(0);
+    await topButton("Versions").click();
+    await expect(page.getByTestId("parameter-panel")).toBeVisible();
+    // The publish refusal and the Problems list under the top bar, each 16px apart, then the banner.
+    await openEditor();
+    const id = await addUnconnectedCondition();
+    expect((await publishDraft()).status()).toBe(422);
+    await expect(problems()).toBeVisible();
+    const bar = (await topBar().boundingBox())!;
+    const refusal = (await page
+      .getByRole("alert")
+      .filter({ hasText: "Fix them to publish." })
+      .boundingBox())!;
+    const list = (await problems().boundingBox())!;
+    const banner = (await page
+      .getByText(BANNER.replace(/1/g, "5"))
+      .boundingBox())!;
+    expect(Math.round(refusal.y - (bar.y + bar.height))).toBe(16);
+    expect(Math.round(list.y - (refusal.y + refusal.height))).toBe(16);
+    expect(Math.round(banner.y - (list.y + list.height))).toBe(16);
+    await expect(problems()).toHaveCSS(
+      "border-top-color",
+      "rgb(246, 199, 195)",
+    );
+    await expect(problems().getByRole("heading")).toHaveCSS(
+      "color",
+      "rgb(180, 35, 24)",
+    );
+    // Back to the draft without the Condition.
+    await button("Undo").click();
+    await expect(node(id)).toHaveCount(0);
+    await button("Save draft").click();
+    await expect(topBar()).not.toContainText("Unsaved changes");
+  },
+);
+
+test("VD-R-01 the texts of P-45's parts", TAG, async () => {
+  // The Problems list from the last Publish stays until the next validation.
+  await expect(problems().getByRole("heading")).toHaveText(
+    /^Problems \(\d+\)$/,
+  );
+  await expect(topBar().getByRole("button")).toHaveText([
+    "Save draft",
+    "Undo",
+    "Redo",
+    "Auto layout",
+    "Test replay",
+    "Publish",
+    "Versions",
+    "+",
+    "−",
+    "Fit",
+  ]);
+  await topButton("Test replay").click();
+  await expect(dialogOpen()).toHaveText(
+    /^IncidentNo incident can be replayed yet\.WorkflowCurrent draft \(revision \d+\)Version 5Version 4Version 3Version 2Version 1CancelStart$/,
+  );
+  await dialogOpen().getByRole("button", { name: "Cancel" }).click();
+  await topButton("Versions").click();
+  await expect(versionsPanel()).toHaveText(
+    /^CloseVersion 5ActiveRollback to version 3Platform Administrator.+Version 1SeedTechfinity \(automatic\).+First versionRoll back to this version$/,
+  );
+  await topButton("Versions").click();
+  await topButton("Publish").click();
+  await expect(dialogOpen()).toHaveText(
+    "Publish the draft as version 6? New incidents will follow version 6. Runs that have started stay on their version.CancelPublish",
+  );
+  await dialogOpen().getByRole("button", { name: "Cancel" }).click();
+  await expect(dialogOpen()).toHaveCount(0);
+});
+
+test("VD-R-05 the text pairs of P-45's parts", TAG, async () => {
+  await topButton("Versions").click();
+  await expect(versionsPanel()).toBeVisible();
+  const pairs = await contrastPairs(
+    "[data-testid=problems] *, [data-testid=versions-panel] *, [data-testid=top-bar] *, main > p",
+  );
+  expect(pairs.length).toBeGreaterThan(10);
+  for (const pair of pairs) {
+    expect(pair.ratio, pair.text).toBeGreaterThanOrEqual(4.5);
+  }
+  await topButton("Test replay").click();
+  const dialog = await contrastPairs("dialog[open] *");
+  expect(dialog.length).toBeGreaterThan(3);
+  for (const pair of dialog) {
+    expect(pair.ratio, pair.text).toBeGreaterThanOrEqual(4.5);
+  }
+  await dialogOpen().getByRole("button", { name: "Cancel" }).click();
+});
+
+test("VD-R-10 the editor with the Versions panel at 1280 px", TAG, async () => {
+  await expect(versionsPanel()).toBeVisible();
+  await noHorizontalScroll();
+  await topButton("Test replay").click();
+  await noHorizontalScroll();
+  await screenshot(page, "editor-replay-dialog");
+  await dialogOpen().getByRole("button", { name: "Cancel" }).click();
+  await topButton("Versions").click();
+  await selectStep("s-severity");
   await noHorizontalScroll();
 });

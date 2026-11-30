@@ -1,6 +1,7 @@
-// The editor's top bar (DC-S06-03 without "Test replay", "Publish" and "Versions" (P-45), VD-C-30; P-37 spec Section
-// 6.4 item 2): "Workflow: {name}"; "Active: version {n}"; in Editing mode "Draft revision {r}" and "Unsaved changes";
-// then the controls of each mode, with their action-failed lines and the save feedback.
+// The editor's top bar (DC-S06-03, VD-C-30, VD-C-35; P-37 spec Section 6.4 item 2, P-45 spec Section 6.3): "Workflow:
+// {name}"; "Active: version {n}"; in Editing mode "Draft revision {r}" and "Unsaved changes"; then the controls of each
+// mode, with their action-failed lines and the save feedback. "Test replay", "Publish" and "Versions" are shown when
+// their props are given (the viewer's permissions).
 import { Refused } from "./inputs";
 import styles from "./editor.module.css";
 
@@ -30,6 +31,17 @@ export interface TopBarProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
   onFit: () => void;
+  /** `run_test_replay`: "Test replay" (both modes). */
+  onTestReplay?: () => void;
+  /** Editing mode with `publish_workflow`: "Publish", disabled while there are unsaved changes or a publish runs. */
+  publish?: {
+    publishing: boolean;
+    /** The line under "Publish" when it failed. */
+    failure: string | null;
+    onPublish: () => void;
+  };
+  /** "Versions" (both modes), pressed while its panel is open. */
+  versions?: { open: boolean; onToggle: () => void };
 }
 
 export function TopBar(props: TopBarProps) {
@@ -102,6 +114,43 @@ export function TopBar(props: TopBarProps) {
               Auto layout
             </button>
           </>
+        )}
+        {props.onTestReplay && (
+          <button
+            type="button"
+            className={styles.small}
+            onClick={props.onTestReplay}
+          >
+            Test replay
+          </button>
+        )}
+        {editing && props.publish && (
+          <div className={styles.control}>
+            <span className={styles.saveRow}>
+              <button
+                type="button"
+                className={styles.primary}
+                disabled={props.unsaved || props.publish.publishing}
+                onClick={props.publish.onPublish}
+              >
+                Publish
+              </button>
+              {props.unsaved && (
+                <span className={styles.hint}>Save the draft first.</span>
+              )}
+            </span>
+            <Refused message={props.publish.failure} />
+          </div>
+        )}
+        {props.versions && (
+          <button
+            type="button"
+            className={styles.small}
+            aria-pressed={props.versions.open}
+            onClick={props.versions.onToggle}
+          >
+            Versions
+          </button>
         )}
         <button
           type="button"

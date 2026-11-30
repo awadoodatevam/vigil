@@ -1538,3 +1538,200 @@ test("SB-S09 the dashboard after the run", { tag: "@storm" }, async () => {
   }
   await screenshot(page, "dashboard-storm-1280");
 });
+
+// P-45 (P-45 spec Section 7): test replays of the storm incident from the workflow editor, as admin, after the run.
+// The draft of SB-D02 step 1 (DD-F-06 `draft_changes_for_version_2`) is made through AR-I-43 and AR-I-44; until P-38 the
+// routing is the seeded one (informed VAS Service Owners only).
+const ESCALATION_NOTE =
+  /^(Already acknowledged; no escalation\.|(Simulated escalation to level \d+: [^.]+(\(not acknowledged within [\d,]+ s\))?\.|Acknowledged at \+\d+:\d{2}\.)( (Simulated escalation to level \d+: [^.]+(\(not acknowledged within [\d,]+ s\))?\.|Acknowledged at \+\d+:\d{2}\.))*)$/;
+const REPLAY_FOOTER =
+  "Test only. No ticket, message, AI call or command was made.";
+let admin: Page;
+
+interface ReplayContent {
+  steps: {
+    step_id: string;
+    type: string;
+    label: string;
+    position: { x: number; y: number };
+    parameters: Record<string, unknown>;
+  }[];
+  connections: {
+    from_step_id: string;
+    from_output: string;
+    to_step_id: string;
+  }[];
+}
+
+/** Version 1 with `draft_changes_for_version_2` applied (DD-F-06). */
+function version2(content: ReplayContent): ReplayContent {
+  const next = structuredClone(content);
+  next.steps.push({
+    step_id: "s-approve-2",
+    type: "approval",
+    label: "DB Ops second approval",
+    position: { x: 2090, y: 300 },
+    parameters: { eligible_teams: ["db-ops"], expiry: 900 },
+  });
+  next.connections = next.connections.filter(
+    (c) =>
+      !(
+        c.from_step_id === "s-approve" &&
+        c.from_output === "approved" &&
+        c.to_step_id === "s-action"
+      ),
+  );
+  next.connections.push(
+    {
+      from_step_id: "s-approve",
+      from_output: "approved",
+      to_step_id: "s-approve-2",
+    },
+    {
+      from_step_id: "s-approve-2",
+      from_output: "approved",
+      to_step_id: "s-action",
+    },
+    {
+      from_step_id: "s-approve-2",
+      from_output: "rejected",
+      to_step_id: "s-escalate",
+    },
+    {
+      from_step_id: "s-approve-2",
+      from_output: "expired",
+      to_step_id: "s-escalate",
+    },
+  );
+  next.steps.find((s) => s.step_id === "s-wait-ack")!.parameters.timer = 120;
+  return next;
+}
+
+/** Starts a replay of the storm incident from the editor's dialog on the workflow option given. */
+async function replayStorm(workflow: string): Promise<Locator> {
+  await admin.goto("/workflow");
+  await admin
+    .getByTestId("top-bar")
+    .getByRole("button", { name: "Test replay", exact: true })
+    .click();
+  const dialog = admin.locator("dialog[open]");
+  await dialog
+    .getByLabel("Incident")
+    .selectOption({ label: `${stormNumber} ${STORM_TITLE}` });
+  await dialog.getByLabel("Workflow").selectOption({ label: workflow });
+  await dialog.getByRole("button", { name: "Start" }).click();
+  await expect(dialog).toHaveCount(0);
+  const panel = admin.getByTestId("replay-panel");
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("h2 + span")).toHaveText("Completed", {
+    timeout: 2 * MINUTE,
+  });
+  return panel;
+}
+
+/** The cells of each line of the panel: tag, position, label, type, output, time, note. */
+const replayLines = (panel: Locator) =>
+  panel
+    .locator("ol > li")
+    .evaluateAll((items) =>
+      items.map((li) => [...li.children].map((c) => c.textContent ?? "")),
+    );
+
+test(
+  "SL-A2-06 a test replay of the storm incident on the draft of version 2",
+  { tag: "@storm" },
+  async ({ browser }) => {
+    admin = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    await signIn(admin, "admin");
+    if (stormNumber === "") {
+      await incidentId(STORM_TITLE);
+    }
+    const csrf = (await admin.context().cookies()).find(
+      (c) => c.name === "vigil_csrf",
+    )!.value;
+    const opened = await admin.request.post("/api/v1/workflow/draft", {
+      headers: { "X-Vigil-CSRF": csrf },
+    });
+    expect([200, 201]).toContain(opened.status());
+    const draft = (await opened.json()) as {
+      revision: number;
+      content: ReplayContent;
+    };
+    expect(draft.revision).toBe(1);
+    const saved = await admin.request.put("/api/v1/workflow/draft", {
+      headers: { "X-Vigil-CSRF": csrf },
+      data: { revision: 1, content: version2(draft.content) },
+    });
+    expect(saved.status()).toBe(200);
+    expect(await saved.json()).toEqual({ revision: 2 });
+
+    const panel = await replayStorm("Current draft (revision 2)");
+    const tag = panel.locator('[data-kind="test"]');
+    await expect(panel.locator("h2")).toHaveText(
+      `Test replay of ${stormNumber} on draft revision 2`,
+    );
+    expect(stormNumber).toBe("INC-0002");
+    await expect(panel.locator("p").first()).toHaveText(
+      "Routing (dry run, rules revision 1): P1, owner Database Operations, informed VAS Service Owners",
+    );
+    const lines = await replayLines(panel);
+    expect(lines.length).toBeGreaterThan(10);
+    await expect(tag).toHaveCount(1 + lines.length);
+    for (const [index, line] of lines.entries()) {
+      expect(line[0]).toBe("Test");
+      expect(line[1]).toBe(String(index + 1));
+      expect(line[5]).toMatch(/^\+\d+:\d{2}$/);
+    }
+    const byLabel = (label: string) =>
+      lines.filter((line) => line[2] === label);
+    expect(byLabel("Severity")[0][4]).toBe("p1");
+    const notify = lines.find((line) => line[3] === "Notification")!;
+    expect(notify[6]).toBe(
+      "Simulated: would notify Database Operations, NOC L1, VAS Service Owners.",
+    );
+    expect(byLabel("DB Ops approval")[0][6]).toBe(
+      "Simulated approval. Eligible: Database Operations.",
+    );
+    expect(byLabel("DB Ops second approval")[0][6]).toBe(
+      "Simulated approval. Eligible: Database Operations. The approver must differ from the approvers of earlier Approval steps.",
+    );
+    const waitAck = byLabel("Wait for acknowledgement")[0];
+    expect(waitAck[3]).toBe("Escalation");
+    expect(waitAck[6]).toMatch(ESCALATION_NOTE);
+    expect(waitAck[6]).toContain(
+      "Simulated escalation to level 1: NOC Shift Lead (not acknowledged within 120 s).",
+    );
+    await expect(panel.locator("p").last()).toHaveText(REPLAY_FOOTER);
+    await screenshot(admin, "storm-replay-draft");
+  },
+);
+
+test(
+  "DC-S06-13 a version replay of the storm incident shows its path",
+  { tag: "@storm" },
+  async () => {
+    const panel = await replayStorm("Version 1");
+    await expect(panel.locator("h2")).toHaveText(
+      `Test replay of ${stormNumber} on version 1`,
+    );
+    const lines = await replayLines(panel);
+    expect(lines.map((line) => line[2]).slice(0, 2)).toEqual([
+      "Incident created or reopened",
+      "Severity",
+    ]);
+    expect(lines.some((line) => line[2] === "DB Ops second approval")).toBe(
+      false,
+    );
+    const waitAck = lines.find(
+      (line) => line[2] === "Wait for acknowledgement",
+    )!;
+    expect(waitAck[6]).toMatch(ESCALATION_NOTE);
+    expect(lines.at(-1)![2]).toBe("Resolve Jira ticket");
+    await expect(panel.locator('[data-kind="test"]')).toHaveCount(
+      1 + lines.length,
+    );
+    await panel.getByRole("button", { name: "Close" }).click();
+    await expect(panel).toHaveCount(0);
+    await admin.close();
+  },
+);

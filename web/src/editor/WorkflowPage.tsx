@@ -1,8 +1,10 @@
 // DC-S06 Workflow editor, viewing and editing (SL-A4-06, SL-WE-01 to SL-WE-07; P-37 spec Section 6): the route
 // `/workflow` for `view`. Viewing mode shows the active version read-only; Editing mode the open draft with the palette
 // and the editable panel, for `edit_workflow`. Reads AR-I-40, AR-I-41, AR-I-50 and, in Editing mode, AR-I-42, and
-// re-reads on the topic `workflow`; writes through AR-I-43 and AR-I-44 only. No "Refresh" and no live-interrupted line
-// (CTX-D-105 (2)).
+// re-reads on the topic `workflow`; writes through AR-I-43 and AR-I-44. No "Refresh" and no live-interrupted line
+// (CTX-D-105 (2)). P-45 (P-45 spec Sections 6.3 to 6.7): "Test replay" with its dialog (AR-I-47, AR-I-48) and panel
+// (AR-I-49 on the topic `test-replay:{id}`), "Publish" (AR-I-45) with the validation display, "Versions" (AR-I-42) with
+// rollback (AR-I-46), each asking first where DC-U-11 says so.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import {
 import type { RunEdge, StepNode } from "../canvas/graph";
 import { ConfirmDialog } from "../dialog/ConfirmDialog";
 import { SignedInLayout } from "../layout/SignedInLayout";
-import { sessionQuery } from "../session/queries";
+import { sessionQuery, tenantQuery } from "../session/queries";
 import {
   addStep,
   connect,
@@ -45,17 +47,24 @@ import {
   type Selection,
   type Size,
 } from "./EditorCanvas";
-import { EditorView } from "./EditorView";
+import { EditorView, REFUSAL_TEXT } from "./EditorView";
 import { autoLayout } from "./layout";
 import { Panel } from "./Panel";
+import { problemLines, Problems, stepProblems, violationsOf } from "./Problems";
 import {
+  candidatesQuery,
+  editorTopics,
   referenceQuery,
   stepTypesQuery,
-  TOPICS,
+  testReplayQuery,
   versionsQuery,
   workflowQuery,
+  type Violation,
   type Workflow,
 } from "./queries";
+import { ReplayDialog, type ReplaySubject } from "./ReplayDialog";
+import { ReplayPanel } from "./ReplayPanel";
+import { VersionsPanel } from "./VersionsPanel";
 import {
   changed,
   hasUnsavedChanges,
@@ -72,6 +81,25 @@ export const SCREEN_NAME = "Workflow";
 export const LEAVE_QUESTION = "You have unsaved changes. Leave without saving?";
 const SAVED_FOR_MS = 5_000;
 const FORBIDDEN = "You do not have permission to do this.";
+
+/** The question of Publish (DC-U-11): `n` is the active version's number plus one. */
+export function publishQuestion(n: number): string {
+  return `Publish the draft as version ${n}? New incidents will follow version ${n}. Runs that have started stay on their version.`;
+}
+
+/** The question of Roll back (DC-U-11): `k` is the active version's number plus one. */
+export function rollbackQuestion(m: number, k: number): string {
+  return `Roll back to version ${m}? This publishes version ${k} with the content of version ${m}.`;
+}
+
+/** The success notices of DC-S06-14 and DC-S06-15 (VD-C-41). */
+export const publishedText = (n: number) => `Version ${n} published.`;
+export const rolledBackText = (k: number, m: number) =>
+  `Version ${k} published (rollback to version ${m}).`;
+
+/** The state of a read shown in a part: its answer, else its failure, else loading. */
+const partState = (query: { data?: unknown; isError: boolean }) =>
+  query.data !== undefined ? "ready" : query.isError ? "failed" : "loading";
 
 /**
  * The editing session after a read of AR-I-40 (Section 6.7 item 3): a viewer without `edit_workflow` never edits; with
@@ -110,30 +138,67 @@ const isTextInput = (target: EventTarget | null) =>
     target.type !== "radio");
 
 export function WorkflowPage() {
+  // The replay the test replay panel shows: its topic is subscribed while the panel is open (AR-I-04).
+  const [replayId, setReplayId] = useState<string | null>(null);
   return (
     <SignedInLayout
       access="view"
       screen={SCREEN_NAME}
-      topics={TOPICS}
+      topics={editorTopics(replayId)}
       live={false}
     >
       <ReactFlowProvider>
-        <WorkflowScreen />
+        <WorkflowScreen replayId={replayId} onReplay={setReplayId} />
       </ReactFlowProvider>
     </SignedInLayout>
   );
 }
 
-function WorkflowScreen() {
+function WorkflowScreen({
+  replayId,
+  onReplay,
+}: {
+  replayId: string | null;
+  onReplay: (id: string | null) => void;
+}) {
   const client = useQueryClient();
   const flow = useReactFlow<StepNode, RunEdge>();
   const user = useQuery(sessionQuery).data;
   const canEdit = user?.permissions.includes("edit_workflow") ?? false;
+  const canReplay = user?.permissions.includes("run_test_replay") ?? false;
+  const canPublish = user?.permissions.includes("publish_workflow") ?? false;
+  const product = useQuery(tenantQuery).data?.product_display_name ?? "";
   const workflow = useQuery(workflowQuery);
   const stepTypes = useQuery(stepTypesQuery);
   const reference = useQuery(referenceQuery);
   const [session, setSession] = useState<EditingSession | null>(null);
-  const versions = useQuery({ ...versionsQuery, enabled: session !== null });
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const versions = useQuery({
+    ...versionsQuery,
+    enabled: session !== null || versionsOpen || dialogOpen,
+  });
+  const candidates = useQuery({ ...candidatesQuery, enabled: dialogOpen });
+  const replay = useQuery({
+    ...testReplayQuery(replayId ?? ""),
+    enabled: replayId !== null,
+  });
+  // The validation display (Section 6.4 item 3) and the notices under the top bar (items 2 and 4).
+  const [problems, setProblems] = useState<readonly Violation[]>([]);
+  const [publishRefusal, setPublishRefusal] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<
+    { kind: "publish" } | { kind: "rollback"; number: number } | null
+  >(null);
+  const [publishing, setPublishing] = useState(false);
+  const [publishFailure, setPublishFailure] = useState<string | null>(null);
+  const [rollingBack, setRollingBack] = useState(false);
+  const [rollbackFailure, setRollbackFailure] = useState<{
+    number: number;
+    text: string;
+  } | null>(null);
+  const [startingReplay, setStartingReplay] = useState(false);
+  const [startFailure, setStartFailure] = useState<string | null>(null);
   const [selection, setSelection] = useState<Selection>(NO_SELECTION);
   const [refused, setRefused] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -272,6 +337,7 @@ function WorkflowScreen() {
     setSaving(true);
     setSaveFailure(null);
     setSavedRevision(null);
+    setSuccess(null);
     try {
       const answer = await apiPut("/api/v1/workflow/draft", {
         body: {
@@ -294,6 +360,118 @@ function WorkflowScreen() {
       }
     } finally {
       setSaving(false);
+    }
+  }
+
+  const rereadWorkflow = () => {
+    void client.invalidateQueries({ queryKey: workflowQuery.queryKey });
+    void client.invalidateQueries({ queryKey: versionsQuery.queryKey });
+  };
+
+  async function publish() {
+    if (session === null) {
+      return;
+    }
+    setConfirm(null);
+    setPublishing(true);
+    setPublishFailure(null);
+    setSuccess(null);
+    try {
+      const answer = await apiPost("/api/v1/workflow/draft/publish", {
+        body: { revision: session.revision },
+      });
+      setProblems([]);
+      setPublishRefusal(null);
+      setSuccess(publishedText(answer.version_number));
+      rereadWorkflow();
+    } catch (error) {
+      if (error instanceof ApiFailure && error.status === 422) {
+        setPublishRefusal(error.reason);
+        setProblems(violationsOf(error.details));
+      } else if (error instanceof ApiFailure && error.status === 409) {
+        setRefused(true);
+      } else {
+        setPublishFailure(failureText("publish", error));
+      }
+    } finally {
+      setPublishing(false);
+    }
+  }
+
+  async function rollBack(number: number) {
+    setConfirm(null);
+    setRollingBack(true);
+    setRollbackFailure(null);
+    setSuccess(null);
+    try {
+      const answer = await apiPost(
+        "/api/v1/workflow/versions/{number}/rollback",
+        { params: { number: String(number) } },
+      );
+      setSuccess(rolledBackText(answer.version_number, number));
+      rereadWorkflow();
+    } catch (error) {
+      if (
+        error instanceof ApiFailure &&
+        (error.status === 404 || error.status === 409)
+      ) {
+        setRefused(true);
+      } else {
+        setRollbackFailure({ number, text: failureText("roll back", error) });
+      }
+    } finally {
+      setRollingBack(false);
+    }
+  }
+
+  const openDialog = () => {
+    client.removeQueries({ queryKey: candidatesQuery.queryKey, exact: true });
+    setStartFailure(null);
+    setDialogOpen(true);
+  };
+
+  async function startReplay(incidentId: string, subject: ReplaySubject) {
+    setStartingReplay(true);
+    setStartFailure(null);
+    setSuccess(null);
+    let id: string;
+    try {
+      const answer = await apiPost("/api/v1/test-replays", {
+        body:
+          subject.kind === "draft"
+            ? {
+                incident_id: incidentId,
+                subject_kind: "draft",
+                draft_revision: subject.revision,
+              }
+            : {
+                incident_id: incidentId,
+                subject_kind: "version",
+                version_number: subject.number,
+              },
+      });
+      id = answer.test_replay_id;
+    } catch (error) {
+      setStartFailure(
+        error instanceof ApiFailure && error.status === 409
+          ? REFUSAL_TEXT
+          : failureText("start", error),
+      );
+      setStartingReplay(false);
+      return;
+    }
+    setStartingReplay(false);
+    setDialogOpen(false);
+    onReplay(id);
+    if (subject.kind === "draft") {
+      // A draft replay is a validation: its violations replace the validation display (Section 6.5 item 2).
+      try {
+        const result = await client.fetchQuery(testReplayQuery(id));
+        setProblems(result.violations);
+        setPublishRefusal(null);
+      } catch {
+        // The panel shows its own read and its failure.
+      }
     }
   }
 
@@ -332,6 +510,11 @@ function WorkflowScreen() {
       : null;
 
   const data = workflow.data;
+  const activeNumber = data?.active_version.number ?? 0;
+  const shownProblems =
+    session === null || content === null || problems.length === 0
+      ? null
+      : problems;
   return (
     <>
       <EditorView
@@ -382,6 +565,18 @@ function WorkflowScreen() {
                     maxZoom: MAX_ZOOM,
                     duration: moveDuration("fit", reducedMotion()),
                   }),
+                onTestReplay: canReplay ? openDialog : undefined,
+                publish: canPublish
+                  ? {
+                      publishing,
+                      failure: publishFailure,
+                      onPublish: () => setConfirm({ kind: "publish" }),
+                    }
+                  : undefined,
+                versions: {
+                  open: versionsOpen,
+                  onToggle: () => setVersionsOpen((open) => !open),
+                },
               }
         }
         base={
@@ -412,6 +607,49 @@ function WorkflowScreen() {
               }
               onDrop={onDrop}
               onDelete={deleteSelected}
+              problems={
+                shownProblems === null ? undefined : stepProblems(shownProblems)
+              }
+            />
+          )
+        }
+        success={success}
+        publishRefusal={session === null ? null : publishRefusal}
+        problems={
+          shownProblems === null || content === null ? null : (
+            <Problems
+              lines={problemLines(shownProblems, content)}
+              onSelect={(stepId) =>
+                setSelection({ steps: [stepId], connections: [] })
+              }
+            />
+          )
+        }
+        versions={
+          versionsOpen ? (
+            <VersionsPanel
+              state={partState(versions)}
+              failure={versions.isError ? reasonOf(versions.error) : null}
+              onTryAgain={() => void versions.refetch()}
+              versions={versions.data?.versions ?? []}
+              product={product}
+              canRollBack={canPublish}
+              rollingBack={rollingBack}
+              rollbackFailure={rollbackFailure}
+              onRollBack={(number) => setConfirm({ kind: "rollback", number })}
+              onClose={() => setVersionsOpen(false)}
+            />
+          ) : null
+        }
+        replay={
+          replayId === null ? null : (
+            <ReplayPanel
+              id={replayId}
+              state={partState(replay)}
+              failure={replay.isError ? reasonOf(replay.error) : null}
+              onTryAgain={() => void replay.refetch()}
+              result={replay.data ?? null}
+              onClose={() => onReplay(null)}
             />
           )
         }
@@ -442,6 +680,66 @@ function WorkflowScreen() {
             />
           )
         }
+      />
+      {dialogOpen && (
+        <ReplayDialog
+          state={
+            candidates.isError || versions.isError
+              ? "failed"
+              : candidates.data && versions.data
+                ? "ready"
+                : "loading"
+          }
+          failure={
+            candidates.isError
+              ? reasonOf(candidates.error)
+              : versions.isError
+                ? reasonOf(versions.error)
+                : null
+          }
+          onTryAgain={() => {
+            for (const query of [candidates, versions]) {
+              if (query.isError) {
+                void query.refetch();
+              }
+            }
+          }}
+          incidents={candidates.data?.incidents ?? []}
+          draft={
+            data?.draft
+              ? {
+                  revision: session?.revision ?? data.draft.revision,
+                  unsaved,
+                }
+              : null
+          }
+          versions={(versions.data?.versions ?? []).map((v) => v.number)}
+          active={activeNumber}
+          starting={startingReplay}
+          startFailure={startFailure}
+          onStart={(incidentId, subject) =>
+            void startReplay(incidentId, subject)
+          }
+          onCancel={() => setDialogOpen(false)}
+        />
+      )}
+      <ConfirmDialog
+        question={
+          confirm?.kind === "rollback"
+            ? rollbackQuestion(confirm.number, activeNumber + 1)
+            : publishQuestion(activeNumber + 1)
+        }
+        confirmLabel={confirm?.kind === "rollback" ? "Roll back" : "Publish"}
+        tone="primary"
+        open={confirm !== null}
+        onConfirm={() => {
+          if (confirm?.kind === "rollback") {
+            void rollBack(confirm.number);
+          } else {
+            void publish();
+          }
+        }}
+        onCancel={() => setConfirm(null)}
       />
       <ConfirmDialog
         question={LEAVE_QUESTION}

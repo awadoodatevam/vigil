@@ -45,6 +45,10 @@ export interface StepCardData extends Record<string, unknown> {
   followTarget: boolean;
   /** The editor's Editing mode: the handles can be connected (DC-S06-06). */
   connectable?: boolean;
+  /** The editor's validation display (DC-S06-12): the step's messages joined by a line break, its card's title. */
+  problem?: string;
+  /** The named outputs a violation names (a red output handle, VD-C-37). */
+  problemOutputs?: readonly string[];
 }
 
 export type StepNode = Node<StepCardData, ContentStep["type"]>;

@@ -53,7 +53,7 @@ it("AR-I-04 the workspace's topics re-read their parts", () => {
     ["approval-request"],
   ]);
   expect(topicQueries("run:r-1")).toEqual([["incident"]]);
-  expect(topicQueries("test-replay:x")).toEqual([]);
+  expect(topicQueries("test-replay:x")).toEqual([["test-replay", "x"]]);
   expect(queriesOf(["alerts", "sources", "alerts"])).toEqual([
     ["strip"],
     ["incident-alerts"],

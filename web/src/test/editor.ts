@@ -1,7 +1,13 @@
 // Fixtures of the workflow editor's tests (P-37): the step type catalogue of AR-I-41 as P-35 serves it, the editor
 // reference lists of AR-I-50 with demo values, and the workflow of AR-I-40 at version 1.
+import { isValidElement, type ReactNode } from "react";
 import type { EditorReference } from "../editor/fields";
-import type { StepTypeDefinition, Workflow } from "../editor/queries";
+import type {
+  StepTypeDefinition,
+  TestReplay,
+  Workflow,
+  WorkflowVersion,
+} from "../editor/queries";
 import { CONTENT } from "./content";
 
 type Parameter = StepTypeDefinition["parameters"][number];
@@ -226,4 +232,178 @@ export function withDraft(revision = 1, active = 1): Workflow {
       content: CONTENT as unknown as Workflow["active_version"]["content"],
     },
   });
+}
+
+// P-45: the versions of AR-I-42 after SB-D02 steps 4 and 9, a test replay result of AR-I-49 and the buttons of an
+// element tree.
+const ADMIN = {
+  kind: "user" as const,
+  user_id: "00000000-0000-4000-8000-0000000000ad",
+  display_name: "Platform Administrator",
+};
+
+export const VERSIONS: WorkflowVersion[] = [
+  {
+    number: 3,
+    active: true,
+    origin: "rollback",
+    rollback_of_number: 1,
+    published_by: ADMIN,
+    published_at: "2026-10-10T09:30:00.000Z",
+    change_list: [
+      {
+        step_id: "s-approve-2",
+        change: "removed",
+        details: "Removed 'DB Ops second approval'",
+      },
+    ],
+  },
+  {
+    number: 2,
+    active: false,
+    origin: "draft",
+    rollback_of_number: null,
+    published_by: ADMIN,
+    published_at: "2026-10-09T16:20:00.000Z",
+    change_list: [
+      {
+        step_id: "s-approve-2",
+        change: "added",
+        details: "Added 'DB Ops second approval'",
+      },
+      {
+        step_id: "s-wait-ack",
+        change: "changed",
+        details: "Changed 'Wait for acknowledgement' (timer 600 s → 120 s)",
+      },
+      {
+        step_id: "s-approve",
+        change: "changed",
+        details: "Changed 'DB Ops approval' (outgoing connections)",
+      },
+    ],
+  },
+  {
+    number: 1,
+    active: false,
+    origin: "seed",
+    rollback_of_number: null,
+    published_by: { kind: "module", user_id: null, display_name: null },
+    published_at: "2026-10-01T08:00:00.000Z",
+    change_list: [],
+  },
+];
+
+const DB_OPS_NAME = { team_key: "db-ops", name: "Database Operations" };
+
+export function replayResult(over: Partial<TestReplay> = {}): TestReplay {
+  return {
+    test_replay_id: "00000000-0000-4000-8000-000000000045",
+    incident_id: "00000000-0000-4000-8000-000000000002",
+    incident_number: 2,
+    subject_kind: "draft",
+    version_number: null,
+    draft_revision: 2,
+    state: "completed",
+    failure_reason: null,
+    routing: {
+      rule_set_revision: 1,
+      severity: "P1",
+      owner_team: DB_OPS_NAME,
+      informed_teams: [
+        { team_key: "vas-service-owners", name: "VAS Service Owners" },
+      ],
+    },
+    path: [
+      {
+        position: 1,
+        step_id: "s-trigger",
+        label: "Incident created or reopened",
+        step_type: "trigger",
+        step_type_display_name: "Trigger",
+        named_output: "next",
+        named_output_display_text: "next",
+        simulated_at: "2026-10-10T09:00:00.000Z",
+        offset_s: 0,
+        note: null,
+      },
+      {
+        position: 7,
+        step_id: "s-notify",
+        label: "Notify teams",
+        step_type: "notification",
+        step_type_display_name: "Notification",
+        named_output: "sent",
+        named_output_display_text: "sent",
+        simulated_at: "2026-10-10T09:00:00.000Z",
+        offset_s: 0,
+        note: "Simulated: would notify Database Operations, NOC L1, VAS Service Owners.",
+      },
+      {
+        position: 8,
+        step_id: "s-wait-ack",
+        label: "Wait for acknowledgement",
+        step_type: "escalation",
+        step_type_display_name: "Escalation",
+        named_output: "next",
+        named_output_display_text: "next",
+        simulated_at: "2026-10-10T09:00:00.000Z",
+        offset_s: 0,
+        note: "Simulated escalation to level 1: NOC Shift Lead (not acknowledged within 120 s). Acknowledged at +3:20.",
+      },
+      {
+        position: 10,
+        step_id: "s-approve",
+        label: "DB Ops approval",
+        step_type: "approval",
+        step_type_display_name: "Approval",
+        named_output: "approved",
+        named_output_display_text: "approved",
+        simulated_at: "2026-10-10T09:03:25.000Z",
+        offset_s: 205,
+        note: "Simulated approval. Eligible: Database Operations.",
+      },
+      {
+        position: 11,
+        step_id: "s-approve-2",
+        label: "DB Ops second approval",
+        step_type: "approval",
+        step_type_display_name: "Approval",
+        named_output: "approved",
+        named_output_display_text: "approved",
+        simulated_at: "2026-10-10T09:03:25.000Z",
+        offset_s: 205,
+        note: "Simulated approval. Eligible: Database Operations. The approver must differ from the approvers of earlier Approval steps.",
+      },
+    ],
+    started_by: ADMIN,
+    started_at: "2026-10-10T10:00:00.000Z",
+    finished_at: "2026-10-10T10:00:05.000Z",
+    violations: [],
+    ...over,
+  };
+}
+
+/** The buttons of an element tree of host elements (a component without hooks, called as a function). */
+export function elementButtons(
+  node: ReactNode,
+): { text: string; onClick: () => void }[] {
+  const text = (n: ReactNode): string =>
+    typeof n === "string" || typeof n === "number"
+      ? String(n)
+      : Array.isArray(n)
+        ? n.map(text).join("")
+        : isValidElement<{ children?: ReactNode }>(n)
+          ? text(n.props.children)
+          : "";
+  if (Array.isArray(node)) {
+    return node.flatMap(elementButtons);
+  }
+  if (!isValidElement<{ children?: ReactNode; onClick?: () => void }>(node)) {
+    return [];
+  }
+  if (node.type === "button") {
+    return [{ text: text(node.props.children), onClick: node.props.onClick! }];
+  }
+  return elementButtons(node.props.children);
 }

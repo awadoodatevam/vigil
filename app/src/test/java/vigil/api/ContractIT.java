@@ -1067,6 +1067,11 @@ class ContractIT {
   /** The test replay of the P-36 scenarios, once its 201 scenario created it. */
   private static UUID testReplay;
 
+  /**
+   * The replay of a draft with a violation (P-45 spec Section 6.2), once its scenario created it.
+   */
+  private static UUID draftReplay;
+
   /** A {@code forming} incident of the demo tenant, as vigil-correlation creates one. */
   private static UUID formingDemoIncident() {
     TenantId tenant = new TenantId(UUID.fromString(readyTenant));
@@ -1146,6 +1151,31 @@ class ContractIT {
                   UUID.fromString(JSON.readTree(answer.body()).get("test_replay_id").stringValue());
               return answer;
             }));
+    ObjectNode invalid = DemoContents.version2();
+    ((ObjectNode) DemoContents.step(invalid, "s-approve-2").get("parameters")).remove("expiry");
+    scenarios.add(
+        new Scenario(
+            start,
+            "replay of a draft with a violation (failed)",
+            () -> {
+              asSeeded("admin", client.post("/api/v1/workflow/draft")).send();
+              asSeeded(
+                      "admin",
+                      client.request("PUT", "/api/v1/workflow/draft").json(draftBody(1, invalid)))
+                  .send();
+              Answer answer =
+                  answer(
+                      asSeeded(
+                          "admin",
+                          client
+                              .post(startPath)
+                              .json(
+                                  replayBody(
+                                      formingDemoIncident(), "draft", "draft_revision", 2))));
+              draftReplay =
+                  UUID.fromString(JSON.readTree(answer.body()).get("test_replay_id").stringValue());
+              return answer;
+            }));
     scenarios.add(
         new Scenario(
             start,
@@ -1186,6 +1216,16 @@ class ContractIT {
             result,
             "result as presenter",
             () -> answer(asSeeded("presenter", client.get("/api/v1/test-replays/" + testReplay)))));
+    scenarios.add(
+        new Scenario(
+            result,
+            "draft result with its violations",
+            () -> {
+              Answer answer =
+                  answer(asSeeded("presenter", client.get("/api/v1/test-replays/" + draftReplay)));
+              assertThat(JSON.readTree(answer.body()).get("violations").size()).isEqualTo(1);
+              return answer;
+            }));
     scenarios.add(
         new Scenario(
             result,

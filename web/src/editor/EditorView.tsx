@@ -1,6 +1,8 @@
 // The editor's content (DC-S06-01 to DC-S06-11, VD-L-07, VD-S-10; P-37 spec Sections 6.4 to 6.7): the page heading,
 // the top bar, the banner and the refusal, then the editor row (palette in Editing mode, canvas, panel while exactly one
-// step is selected); Loading in a card while the first reads run, PageError when one fails.
+// step is selected); Loading in a card while the first reads run, PageError when one fails. P-45 (VD-L-08): under the top
+// bar the success notice, the publish refusal and the Problems list before the banner; the Versions panel in the right
+// column in place of the parameter panel; the test replay panel under the editor row.
 import type { ReactNode } from "react";
 import type { StepType } from "../api/types";
 import { stepTypeName } from "../format/names";
@@ -31,6 +33,16 @@ export interface EditorViewProps {
   typeNames: ReadonlyMap<string, string>;
   canvas: ReactNode;
   panel: ReactNode | null;
+  /** "Version {n} published." or the rollback's (VD-C-41). */
+  success?: string | null;
+  /** The message of a Publish refused for violations, a warning notice. */
+  publishRefusal?: string | null;
+  /** The Problems list (VD-C-36), when there are problems. */
+  problems?: ReactNode | null;
+  /** The Versions panel (VD-C-40), shown in place of the parameter panel while it is open. */
+  versions?: ReactNode | null;
+  /** The test replay panel (VD-C-39). */
+  replay?: ReactNode | null;
 }
 
 export function Palette({ names }: { names: ReadonlyMap<string, string> }) {
@@ -74,11 +86,23 @@ export function EditorView(props: EditorViewProps) {
     );
   }
   const editing = props.base !== null;
-  const panel = props.panel !== null;
+  const right = props.versions ?? props.panel;
+  const panel = right !== null;
   return (
     <>
       <h1>Workflow</h1>
       <TopBar {...props.bar} />
+      {props.success && (
+        <p className={styles.success} role="status">
+          {props.success}
+        </p>
+      )}
+      {props.publishRefusal && (
+        <p className={styles.refusal} role="alert">
+          {props.publishRefusal}
+        </p>
+      )}
+      {props.problems}
       {editing && (
         <p className={styles.banner}>
           {bannerText(props.base!, props.bar.activeNumber)}
@@ -96,8 +120,9 @@ export function EditorView(props: EditorViewProps) {
       >
         {editing && <Palette names={props.typeNames} />}
         {props.canvas}
-        {props.panel}
+        {right}
       </div>
+      {props.replay}
     </>
   );
 }
