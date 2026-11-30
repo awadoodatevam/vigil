@@ -1,7 +1,11 @@
 // Helpers of the Playwright tests of P-28: the seed passwords of the e2e secrets folder and the sign-in; P-44: the
-// screenshots of the screens for the review.
+// screenshots of the screens for the review; P-38: the reset through the demo control panel of the suites editor and
+// setup.
 import { mkdirSync, readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Browser, type Page } from "@playwright/test";
+
+const CONTROL =
+  process.env.VIGIL_CONTROL_URL ?? "http://control.vigil.test:8090";
 
 export const SECRETS = "/run/secrets/vigil";
 export const LABEL = "Demo environment — fictional data";
@@ -39,4 +43,32 @@ export const SCREENS = "/e2e/run/screens";
 export async function screenshot(page: Page, name: string): Promise<void> {
   mkdirSync(SCREENS, { recursive: true });
   await page.screenshot({ path: `${SCREENS}/${name}.png`, fullPage: true });
+}
+
+/** Resets through the demo control panel as control.spec.ts does (DC-S12-02). */
+export async function reset(browser: Browser): Promise<void> {
+  const control = await browser.newPage({ baseURL: CONTROL });
+  await control.goto("/");
+  await control.getByLabel("Username").fill("operator");
+  await control
+    .getByLabel("Password")
+    .fill(readFileSync(`${SECRETS}/control-password`, "utf8"));
+  await control.getByRole("button", { name: "Sign in" }).click();
+  await expect(control.locator("#panel")).toBeVisible();
+  await control
+    .locator("#buttons")
+    .getByRole("button", { name: "Reset", exact: true })
+    .click();
+  await control
+    .locator("dialog#confirm")
+    .getByRole("button", { name: "Reset" })
+    .click();
+  await expect(control.locator("#status")).toHaveText(/^Resetting… /, {
+    timeout: 10_000,
+  });
+  await expect(control.locator("#status")).toHaveText(
+    /^Reset completed in \d+ s$/,
+    { timeout: 120_000 },
+  );
+  await control.close();
 }

@@ -90,6 +90,8 @@ export interface RequestOptions<Q, B> {
   params?: Record<string, string>;
   query?: Q;
   body?: B;
+  /** A multipart form body (AR-I-74); the browser sets its Content-Type. */
+  form?: FormData;
   signal?: AbortSignal;
   deps?: ClientDeps;
 }
@@ -179,7 +181,10 @@ async function send(
         headers,
         credentials: "same-origin",
         body:
-          options.body === undefined ? undefined : JSON.stringify(options.body),
+          options.form ??
+          (options.body === undefined
+            ? undefined
+            : JSON.stringify(options.body)),
         signal: controller.signal,
       });
     } catch (error) {
@@ -223,6 +228,15 @@ export function apiPost<P extends PathsWith<"post">>(
   options: RequestOptions<Query<P, "post">, Body<P, "post">> = {},
 ): Promise<Answer<P, "post">> {
   return send("post", path, options) as Promise<Answer<P, "post">>;
+}
+
+/** A POST of a multipart form (AR-I-74). */
+export function apiPostForm<P extends PathsWith<"post">>(
+  path: P,
+  form: FormData,
+  options: RequestOptions<Query<P, "post">, never> = {},
+): Promise<Answer<P, "post">> {
+  return send("post", path, { ...options, form }) as Promise<Answer<P, "post">>;
 }
 
 export function apiPut<P extends PathsWith<"put">>(

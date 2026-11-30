@@ -3,6 +3,7 @@ package vigil.connectors.api;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import vigil.shared.Actor;
 import vigil.shared.TenantId;
 
 /** The requests of other modules to vigil-connectors (PM-M04). */
@@ -32,4 +33,12 @@ public interface ConnectorService {
    * <p>external call: not inside a transaction
    */
   ConnectionTestResult testConnection(TenantId tenantId, UUID instanceId);
+
+  /**
+   * Changes the instance's {@code address} in the caller's transaction and returns the changed
+   * instance (DC-S07-02); {@code NOT_FOUND} for an instance the tenant does not have. Writes no
+   * audit event: the caller's {@code configuration_changed} event covers the change.
+   */
+  ConnectorInstanceView changeAddress(
+      TenantId tenantId, UUID instanceId, String address, Actor updatedBy);
 }

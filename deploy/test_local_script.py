@@ -160,7 +160,7 @@ def test_e2e_stops_the_ai_fakes(local):
     result, calls = local("e2e", STUB_LIST="  [chromium] › a.spec.ts:3:1 › x @ai-down\nTotal: 1 test in 1 file")
     assert result.returncode == 0, result.stdout + result.stderr
     assert playwright_runs(calls) == [
-        ["--grep-invert", "@ai-down|@storm|@control|@live|@editor"],
+        ["--grep-invert", "@ai-down|@storm|@control|@live|@editor|@setup"],
         ["--list", "--grep", "@ai-down"],
         ["--grep", "@ai-down"],
     ]
@@ -191,7 +191,7 @@ def test_e2e_without_ai_down_tests(local):
     result, calls = local("e2e", STUB_LIST="Error: No tests found")
     assert result.returncode == 0, result.stdout + result.stderr
     assert playwright_runs(calls) == [
-        ["--grep-invert", "@ai-down|@storm|@control|@live|@editor"],
+        ["--grep-invert", "@ai-down|@storm|@control|@live|@editor|@setup"],
         ["--list", "--grep", "@ai-down"],
     ]
     assert stop_start(calls) == []
@@ -286,7 +286,7 @@ def test_e2e_control_suite(local):
     """BP-W-02 e2e leaves out @control unless asked; e2e control runs the tests tagged @control (P-31)."""
     result, calls = local("e2e", STUB_LIST="Error: No tests found")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert playwright_runs(calls)[0] == ["--grep-invert", "@ai-down|@storm|@control|@live|@editor"]
+    assert playwright_runs(calls)[0] == ["--grep-invert", "@ai-down|@storm|@control|@live|@editor|@setup"]
     result, calls = local("e2e", "control", STUB_LIST="Error: No tests found")
     assert result.returncode == 0, result.stdout + result.stderr
     assert playwright_runs(calls) == [

@@ -48,9 +48,14 @@ public final class DemoWorkflowFixture implements AutoCloseable {
 
   /** As the other constructor, with the bean classes added to the application. */
   public DemoWorkflowFixture(String host, Class<?>... beans) {
+    this(host, Map.of(), beans);
+  }
+
+  /** As the other constructors, with {@code moreSecrets} in the secrets folder (P-38). */
+  public DemoWorkflowFixture(String host, Map<String, String> moreSecrets, Class<?>... beans) {
     this.host = host;
     VigilDatabase database = VigilDatabase.fresh();
-    Map<String, String> values = new LinkedHashMap<>();
+    Map<String, String> values = new LinkedHashMap<>(moreSecrets);
     values.put("installation-token", TestSecrets.randomToken());
     USERS.forEach(user -> values.put("seed-password-" + user, TestTenants.randomPassword()));
     secrets = TestSecrets.create(database, values);

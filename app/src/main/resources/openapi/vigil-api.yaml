@@ -1387,6 +1387,320 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/routing/rules:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The current routing rule set revision (AR-I-55)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutingRuleSet'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no rule set) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    put:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoutingRulesSave'
+      responses:
+        '200':
+          description: The new revision (AR-I-56)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoutingRuleSet'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "conflict: base_revision is not the current revision"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid; details.problems and details.places (DC-TX-11)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/setup/sources:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The active monitoring sources by name (AR-I-70)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SetupSources'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/setup/sources/{source_key}/connection-tests:
+    post:
+      security:
+        - session: []
+      parameters:
+        - name: source_key
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The connection test result (AR-I-71)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConnectionTest'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no active source with that key) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/setup/sources/{source_key}/address:
+    put:
+      security:
+        - session: []
+      parameters:
+        - name: source_key
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceAddress'
+      responses:
+        '200':
+          description: The saved address (AR-I-72)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceAddress'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no active source with that key) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid (DC-S07-02)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/setup/service-map:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The current service map generation (AR-I-73)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceMapGeneration'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no generation) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  contentMediaType: application/yaml
+      responses:
+        '201':
+          description: The new generation (AR-I-74)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceMapGeneration'
+        '400':
+          description: bad_request (no file or no file name)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: too_large
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid; details.problems (DC-TX-11)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/setup/readiness-gaps:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The readiness gaps (AR-I-75)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessGaps'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   securitySchemes:
     session:
@@ -3742,4 +4056,311 @@ components:
                   - string
                   - 'null'
               message:
+                type: string
+    RoutingRuleSet:
+      type: object
+      additionalProperties: false
+      required:
+        - revision
+        - saved_by
+        - saved_at
+        - rules
+      properties:
+        revision:
+          type: integer
+          minimum: 1
+        saved_by:
+          $ref: '#/components/schemas/ActorName'
+        saved_at:
+          type: string
+          format: date-time
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutingRule'
+    RoutingRule:
+      type: object
+      additionalProperties: false
+      required:
+        - rule_key
+        - name
+        - conditions
+        - severity
+        - owner_mode
+        - owner_team_key
+        - informed_team_keys
+        - inform_affected_service_owners
+      properties:
+        rule_key:
+          type: string
+        name:
+          type: string
+        conditions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutingCondition'
+        severity:
+          type: string
+          enum:
+            - P1
+            - P2
+            - P3
+            - P4
+        owner_mode:
+          type: string
+          enum:
+            - fixed_team
+            - hypothesis_component_owner
+        owner_team_key:
+          type: string
+        informed_team_keys:
+          type: array
+          items:
+            type: string
+        inform_affected_service_owners:
+          type: boolean
+    RoutingCondition:
+      type: object
+      additionalProperties: false
+      required:
+        - field
+        - operator
+        - values
+      properties:
+        field:
+          type: string
+        operator:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+    RoutingRulesSave:
+      type: object
+      required:
+        - base_revision
+        - rules
+      properties:
+        base_revision:
+          type: integer
+        rules:
+          type: array
+          items:
+            type: object
+            required:
+              - rule_key
+              - name
+              - conditions
+              - severity
+              - owner_mode
+              - owner_team_key
+              - informed_team_keys
+              - inform_affected_service_owners
+            properties:
+              rule_key:
+                type:
+                  - string
+                  - 'null'
+              name:
+                type:
+                  - string
+                  - 'null'
+              conditions:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    field:
+                      type:
+                        - string
+                        - 'null'
+                    operator:
+                      type:
+                        - string
+                        - 'null'
+                    values:
+                      type:
+                        - array
+                        - 'null'
+                      items:
+                        type: string
+              severity:
+                type: string
+              owner_mode:
+                type: string
+              owner_team_key:
+                type:
+                  - string
+                  - 'null'
+              informed_team_keys:
+                type: array
+                items:
+                  type: string
+              inform_affected_service_owners:
+                type: boolean
+    SetupSources:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SetupSource'
+    SetupSource:
+      type: object
+      additionalProperties: false
+      required:
+        - source_key
+        - name
+        - source_kind
+        - address
+        - health
+        - last_contact_at
+        - last_test_at
+        - last_test_outcome
+        - last_test_reason
+        - stale_after_s
+        - disconnected_after_s
+        - health_check_interval_s
+      properties:
+        source_key:
+          type: string
+        name:
+          type: string
+        source_kind:
+          type: string
+          enum:
+            - zabbix
+            - alertmanager
+        address:
+          type: string
+        health:
+          type: string
+          enum:
+            - healthy
+            - stale
+            - disconnected
+        last_contact_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_test_at:
+          type:
+            - string
+            - 'null'
+          format: date-time
+        last_test_outcome:
+          type:
+            - string
+            - 'null'
+          enum:
+            - passed
+            - failed
+            - null
+        last_test_reason:
+          type:
+            - string
+            - 'null'
+        stale_after_s:
+          type: integer
+        disconnected_after_s:
+          type: integer
+        health_check_interval_s:
+          type: integer
+    ConnectionTest:
+      type: object
+      additionalProperties: false
+      required:
+        - outcome
+        - reason
+        - health
+      properties:
+        outcome:
+          type: string
+          enum:
+            - passed
+            - failed
+        reason:
+          type:
+            - string
+            - 'null'
+        health:
+          type: string
+          enum:
+            - healthy
+            - stale
+            - disconnected
+    SourceAddress:
+      type: object
+      additionalProperties: false
+      required:
+        - address
+      properties:
+        address:
+          type: string
+    ServiceMapGeneration:
+      type: object
+      additionalProperties: false
+      required:
+        - generation
+        - file_name
+        - imported_by
+        - imported_at
+        - counts
+      properties:
+        generation:
+          type: integer
+          minimum: 1
+        file_name:
+          type: string
+        imported_by:
+          $ref: '#/components/schemas/ActorName'
+        imported_at:
+          type: string
+          format: date-time
+        counts:
+          type: object
+          additionalProperties: false
+          required:
+            - services
+            - components
+            - identity_keys
+            - dependencies
+          properties:
+            services:
+              type: integer
+            components:
+              type: integer
+            identity_keys:
+              type: integer
+            dependencies:
+              type: integer
+    ReadinessGaps:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - gap_type
+              - key
+              - name
+            properties:
+              gap_type:
+                type: string
+                enum:
+                  - server_without_owner
+                  - service_without_criticality
+                  - source_not_healthy
+              key:
+                type: string
+              name:
                 type: string

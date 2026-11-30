@@ -356,6 +356,34 @@ class ExternalCallGuardIT {
   }
 
   @Test
+  @DisplayName("AR-Q-04 the connection test operation AR-I-71 refuses to run inside a transaction")
+  void connectionTestOperation() throws Exception {
+    Object controller = app.context().getBean("setupController");
+    java.lang.reflect.Method handler =
+        org.springframework.util.ClassUtils.getUserClass(controller)
+            .getDeclaredMethod("test", TenantId.class, String.class);
+    handler.setAccessible(true);
+    wiremock.resetRequests();
+    assertThatThrownBy(
+            () ->
+                transaction.execute(
+                    status -> {
+                      try {
+                        return handler.invoke(controller, tenantA, "zabbix-ok");
+                      } catch (java.lang.reflect.InvocationTargetException e) {
+                        throw (RuntimeException) e.getCause();
+                      } catch (IllegalAccessException e) {
+                        throw new IllegalStateException(e);
+                      }
+                    }))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("external call inside a transaction");
+    wiremock.verify(0, anyRequestedFor(anyUrl()));
+    assertThatThrownBy(() -> handler.invoke(controller, tenantA, "zabbix-ok"))
+        .hasCauseInstanceOf(vigil.shared.VigilError.class);
+  }
+
+  @Test
   @DisplayName("AR-R-09 parse is not an external call and does not read the content type")
   void parseIsNotGuarded() {
     byte[] body = Recordings.bytes(Recordings.body("0001-zabbix-lab.json"));

@@ -37,6 +37,8 @@ export interface IncidentsViewProps {
   onTryAgainRows: () => void;
   onShowMore: () => void;
   onOpen: (incidentId: string) => void;
+  /** Opens the setup screen (DC-S02-02 item (3)'s link). */
+  onOpenSetup?: () => void;
   now?: Date;
   zone?: string;
 }
@@ -66,7 +68,12 @@ export function IncidentsView(props: IncidentsViewProps) {
       ) : strip.data === undefined ? (
         <PartLoading />
       ) : (
-        <Strip strip={strip.data} now={props.now} zone={props.zone} />
+        <Strip
+          strip={strip.data}
+          now={props.now}
+          zone={props.zone}
+          onOpenSetup={props.onOpenSetup}
+        />
       )}
       <RowsPart {...props} />
     </>

@@ -70,6 +70,10 @@ class ContractIT {
   private static final String HOOKS = "hooks.test";
   private static final String API_HOST = "api.contract.test";
 
+  /** The demo service map file (DD-F-02). */
+  private static final java.nio.file.Path SERVICE_MAP_FILE =
+      java.nio.file.Path.of("../docs/31-demo-data/02-service-map.yaml");
+
   private static VigilTestApp app;
   private static ApiClient client;
   private static TestSecrets secrets;
@@ -537,6 +541,8 @@ class ContractIT {
     scenarios.addAll(approvalScenarios());
     scenarios.addAll(workflowScenarios());
     scenarios.addAll(testReplayScenarios());
+    scenarios.addAll(routingScenarios());
+    scenarios.addAll(setupScenarios());
     return scenarios;
   }
 
@@ -1249,6 +1255,189 @@ class ContractIT {
             result,
             "result nowhere.test",
             () -> answer(client.get("/api/v1/test-replays/" + testReplay).host("nowhere.test"))));
+    return scenarios;
+  }
+
+  /** 200 as presenter, 403 as noc-l1, 401 without a session and 404 {@code unknown_host}. */
+  private static void readAccess(List<Scenario> scenarios, String path) {
+    Operation operation = new Operation("get", path);
+    scenarios.add(
+        new Scenario(
+            operation,
+            path + " as presenter",
+            () -> answer(asSeeded("presenter", client.get(path)))));
+    scenarios.add(
+        new Scenario(
+            operation, path + " as noc-l1", () -> answer(asSeeded("noc-l1", client.get(path)))));
+    scenarios.add(
+        new Scenario(operation, path + " without session", send(client.get(path).host(HOOKS))));
+    scenarios.add(
+        new Scenario(
+            operation, path + " nowhere.test", send(client.get(path).host("nowhere.test"))));
+  }
+
+  /** The current routing rules of the demo tenant as AR-I-56's body with {@code base}. */
+  private static String rulesBody(Long base, boolean noRules) {
+    JsonNode current =
+        JSON.readTree(asSeeded("presenter", client.get("/api/v1/routing/rules")).send().body());
+    ObjectNode body = JSON.createObjectNode();
+    body.put("base_revision", base == null ? current.get("revision").longValue() : base);
+    if (noRules) {
+      body.putArray("rules");
+    } else {
+      body.set("rules", current.get("rules"));
+    }
+    return JSON.writeValueAsString(body);
+  }
+
+  /** The P-38 routing operations on the demo tenant: every response of each. */
+  private static List<Scenario> routingScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    String path = "/api/v1/routing/rules";
+    readAccess(scenarios, path);
+    Operation save = new Operation("put", path);
+    scenarios.add(
+        new Scenario(
+            save,
+            "save the current rules",
+            () ->
+                answer(
+                    asSeeded("admin", client.request("PUT", path).json(rulesBody(null, false))))));
+    scenarios.add(
+        new Scenario(
+            save,
+            "save an old revision",
+            () ->
+                answer(asSeeded("admin", client.request("PUT", path).json(rulesBody(0L, false))))));
+    scenarios.add(
+        new Scenario(
+            save,
+            "save no rules",
+            () ->
+                answer(
+                    asSeeded("admin", client.request("PUT", path).json(rulesBody(null, true))))));
+    scenarios.add(
+        new Scenario(
+            save,
+            "save {}",
+            () -> answer(asSeeded("admin", client.request("PUT", path).json("{}")))));
+    writeAccess(scenarios, save, "PUT", path, "{\"base_revision\":1,\"rules\":[]}");
+    return scenarios;
+  }
+
+  private static Request serviceMapUpload(String field, String fileName, byte[] content) {
+    MultipartBody form = SeedBundles.form(field, fileName, content);
+    return client
+        .post("/api/v1/setup/service-map")
+        .header("Content-Type", form.contentType())
+        .body(form.content());
+  }
+
+  /** The P-38 setup operations on the demo tenant: every response of each. */
+  private static List<Scenario> setupScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    readAccess(scenarios, "/api/v1/setup/sources");
+    readAccess(scenarios, "/api/v1/setup/service-map");
+    readAccess(scenarios, "/api/v1/setup/readiness-gaps");
+    String addressPath = "/api/v1/setup/sources/zabbix-lab/address";
+    Operation address = new Operation("put", "/api/v1/setup/sources/{source_key}/address");
+    String closed = "{\"address\":\"" + KnowledgeFixture.closedAddress() + "\"}";
+    scenarios.add(
+        new Scenario(
+            address,
+            "address to a closed port",
+            () -> answer(asSeeded("admin", client.request("PUT", addressPath).json(closed)))));
+    scenarios.add(
+        new Scenario(
+            address,
+            "address ftp://x",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client.request("PUT", addressPath).json("{\"address\":\"ftp://x\"}")))));
+    scenarios.add(
+        new Scenario(
+            address,
+            "address {}",
+            () -> answer(asSeeded("admin", client.request("PUT", addressPath).json("{}")))));
+    scenarios.add(
+        new Scenario(
+            address,
+            "address of an unknown source",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client
+                            .request("PUT", "/api/v1/setup/sources/no-such-source/address")
+                            .json(closed)))));
+    writeAccess(scenarios, address, "PUT", addressPath, closed);
+    String testPath = "/api/v1/setup/sources/zabbix-lab/connection-tests";
+    Operation test = new Operation("post", "/api/v1/setup/sources/{source_key}/connection-tests");
+    scenarios.add(
+        new Scenario(
+            test, "connection test", () -> answer(asSeeded("admin", client.post(testPath)))));
+    scenarios.add(
+        new Scenario(
+            test,
+            "connection test of an unknown source",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client.post("/api/v1/setup/sources/no-such-source/connection-tests")))));
+    writeAccess(scenarios, test, "POST", testPath, null);
+    Operation upload = new Operation("post", "/api/v1/setup/service-map");
+    byte[] data;
+    try {
+      data = java.nio.file.Files.readAllBytes(SERVICE_MAP_FILE);
+    } catch (IOException e) {
+      throw new java.io.UncheckedIOException(e);
+    }
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import",
+            () ->
+                answer(asSeeded("admin", serviceMapUpload("file", "02-service-map.yaml", data)))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import with a problem",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        serviceMapUpload(
+                            "file", "x.yaml", "a: [".getBytes(StandardCharsets.UTF_8))))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import without a file",
+            () -> answer(asSeeded("admin", serviceMapUpload("other", "x.yaml", data)))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import too large",
+            () ->
+                answer(
+                    asSeeded("admin", serviceMapUpload("file", "x.yaml", new byte[10_485_761])))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import as presenter",
+            () -> answer(asSeeded("presenter", serviceMapUpload("file", "x.yaml", data)))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import without session",
+            send(serviceMapUpload("file", "x.yaml", data).host(HOOKS))));
+    scenarios.add(
+        new Scenario(
+            upload,
+            "service map import nowhere.test",
+            send(serviceMapUpload("file", "x.yaml", data).host("nowhere.test"))));
     return scenarios;
   }
 

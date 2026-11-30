@@ -226,6 +226,28 @@ class ServiceMapFileTest {
   }
 
   @Test
+  @DisplayName(
+      "AR-B-06 a file nested more than 10 levels is refused with BP-A-39's message, also 100,000"
+          + " '['")
+  void nestingLimit() {
+    String ten = "services: [[[[[[[[[x]]]]]]]]]\n";
+    assertThat(problems(ten + "components: []\nidentity_keys: []\ndependencies: []\n"))
+        .isEqualTo(unreadable("services: each entry must be a mapping (line 1)"));
+    assertThat(problems("# a comment\nservices: [[[[[[[[[[x]]]]]]]]]]\n"))
+        .isEqualTo(unreadable("collections are nested more than 10 levels deep (line 2)"));
+    assertThat(problems(insertAfter(9, "  - {a: {b: {c: {d: {e: {f: {g: {h: {i: x}}}}}}}}}")))
+        .isEqualTo(unreadable("collections are nested more than 10 levels deep (line 10)"));
+    String deep = "[".repeat(100_000) + "]".repeat(100_000) + "\n";
+    assertThat(problems(deep))
+        .isEqualTo(unreadable("collections are nested more than 10 levels deep (line 1)"));
+    assertThat(problems("a: &x [" + "[".repeat(20) + "]".repeat(20) + "]\n"))
+        .isEqualTo(unreadable("collections are nested more than 10 levels deep (line 1)"));
+    assertThat(problems("a: [" + "[".repeat(20)))
+        .isEqualTo(
+            unreadable("expected the node content, but found '<stream end>' (line 1, column 25)"));
+  }
+
+  @Test
   @DisplayName("DM-R-55 every import rule refuses the file with its text")
   void importRules() {
     assertImportRuleTexts();

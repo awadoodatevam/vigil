@@ -1540,8 +1540,8 @@ test("SB-S09 the dashboard after the run", { tag: "@storm" }, async () => {
 });
 
 // P-45 (P-45 spec Section 7): test replays of the storm incident from the workflow editor, as admin, after the run.
-// The draft of SB-D02 step 1 (DD-F-06 `draft_changes_for_version_2`) is made through AR-I-43 and AR-I-44; until P-38 the
-// routing is the seeded one (informed VAS Service Owners only).
+// The draft of SB-D02 step 1 (DD-F-06 `draft_changes_for_version_2`) is made through AR-I-43 and AR-I-44; P-38: the
+// routing change of SB-D02 step 2 is saved on the routing rules screen first, so the replays use rules revision 2.
 const ESCALATION_NOTE =
   /^(Already acknowledged; no escalation\.|(Simulated escalation to level \d+: [^.]+(\(not acknowledged within [\d,]+ s\))?\.|Acknowledged at \+\d+:\d{2}\.)( (Simulated escalation to level \d+: [^.]+(\(not acknowledged within [\d,]+ s\))?\.|Acknowledged at \+\d+:\d{2}\.))*)$/;
 const REPLAY_FOOTER =
@@ -1638,11 +1638,45 @@ const replayLines = (panel: Locator) =>
     );
 
 test(
-  "SL-A2-06 a test replay of the storm incident on the draft of version 2",
+  "SL-A2-06 SB-D02 step 2 on the routing rules screen",
   { tag: "@storm" },
   async ({ browser }) => {
     admin = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     await signIn(admin, "admin");
+    await admin.goto("/routing");
+    await admin
+      .getByRole("button", { name: "Edit rules", exact: true })
+      .click();
+    const first = admin.getByTestId("rule-form").first();
+    await expect(first.getByLabel("Name")).toHaveValue(
+      "Critical service affected",
+    );
+    await first.getByLabel("Customer Care", { exact: true }).check();
+    await admin.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(admin.getByText("Saved as revision 2.")).toBeVisible();
+    const card = admin.getByTestId("rule-card").first();
+    await expect(card.locator("p").last()).toHaveText(
+      "Informed: Customer Care and the owners of affected services",
+    );
+    // DD-K-05: the storm incident keeps its severity and owner.
+    if (stormId === "") {
+      stormId = await incidentId(STORM_TITLE);
+    }
+    await admin.goto(`/incidents/${stormId}`);
+    await expect(async () => {
+      const values = await headerValues(admin);
+      expect(values.slice(1, 3)).toEqual([
+        "Severity: P1",
+        "Owner: Database Operations",
+      ]);
+    }).toPass({ timeout: MINUTE });
+  },
+);
+
+test(
+  "SL-A2-06 a test replay of the storm incident on the draft of version 2",
+  { tag: "@storm" },
+  async () => {
     if (stormNumber === "") {
       await incidentId(STORM_TITLE);
     }
@@ -1672,7 +1706,7 @@ test(
     );
     expect(stormNumber).toBe("INC-0002");
     await expect(panel.locator("p").first()).toHaveText(
-      "Routing (dry run, rules revision 1): P1, owner Database Operations, informed VAS Service Owners",
+      "Routing (dry run, rules revision 2): P1, owner Database Operations, informed Customer Care, VAS Service Owners",
     );
     const lines = await replayLines(panel);
     expect(lines.length).toBeGreaterThan(10);
@@ -1687,7 +1721,7 @@ test(
     expect(byLabel("Severity")[0][4]).toBe("p1");
     const notify = lines.find((line) => line[3] === "Notification")!;
     expect(notify[6]).toBe(
-      "Simulated: would notify Database Operations, NOC L1, VAS Service Owners.",
+      "Simulated: would notify Customer Care, Database Operations, NOC L1, VAS Service Owners.",
     );
     expect(byLabel("DB Ops approval")[0][6]).toBe(
       "Simulated approval. Eligible: Database Operations.",

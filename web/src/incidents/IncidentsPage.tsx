@@ -43,6 +43,7 @@ function Incidents() {
       onTryAgainRows={() => void rows.refetch()}
       onShowMore={() => void rows.fetchNextPage()}
       onOpen={(incidentId) => void navigate(`/incidents/${incidentId}`)}
+      onOpenSetup={() => void navigate("/setup")}
     />
   );
 }

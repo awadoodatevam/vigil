@@ -13,10 +13,13 @@ export function Strip({
   strip,
   now,
   zone,
+  onOpenSetup,
 }: {
   strip: AlertStrip;
   now?: Date;
   zone?: string;
+  /** Opens the setup screen without a page load (item (3)'s link, CTX-D-085 (7)). */
+  onOpenSetup?: () => void;
 }) {
   const { sources } = strip;
   const received = strip.received_last_10_minutes;
@@ -54,7 +57,18 @@ export function Strip({
         <span className={styles.label}>{"Monitoring: "}</span>
         <span className={styles.health}>
           <span className={styles.dot} aria-hidden="true" />
-          {sources.healthy} of {sources.total} sources healthy
+          <a
+            href="/setup"
+            className={styles.setupLink}
+            onClick={(event) => {
+              if (onOpenSetup !== undefined) {
+                event.preventDefault();
+                onOpenSetup();
+              }
+            }}
+          >
+            {sources.healthy} of {sources.total} sources healthy
+          </a>
         </span>
         {sources.not_healthy.map((source) => (
           <span key={source.source_key} className={styles.source}>

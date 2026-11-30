@@ -1,18 +1,10 @@
 // The suite editor (P-37 spec Sections 6.9 and 7): the workflow editor DC-S06 for viewing and editing, run by
 // deploy/local.sh e2e editor, never in the run without a suite. It starts with a reset through the demo control panel
 // (as control.spec.ts), so the tenant is at version 1 with no draft, then signs in as admin (and presenter where named).
-import { mkdirSync, readFileSync } from "node:fs";
-import {
-  expect,
-  test,
-  type Browser,
-  type Locator,
-  type Page,
-} from "@playwright/test";
-import { SCREENS, screenshot, signIn } from "./helpers";
+import { mkdirSync } from "node:fs";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { reset, SCREENS, screenshot, signIn } from "./helpers";
 
-const CONTROL =
-  process.env.VIGIL_CONTROL_URL ?? "http://control.vigil.test:8090";
 const TAG = { tag: "@editor" };
 const ACCENT = "rgb(47, 111, 237)";
 const PALETTE = [
@@ -66,34 +58,6 @@ let page: Page;
 let version1: Content;
 /** The step id of "DB Ops second approval". */
 let secondApproval = "";
-
-/** Resets through the demo control panel as control.spec.ts does (DC-S12-02). */
-async function reset(browser: Browser): Promise<void> {
-  const control = await browser.newPage({ baseURL: CONTROL });
-  await control.goto("/");
-  await control.getByLabel("Username").fill("operator");
-  await control
-    .getByLabel("Password")
-    .fill(readFileSync("/run/secrets/vigil/control-password", "utf8"));
-  await control.getByRole("button", { name: "Sign in" }).click();
-  await expect(control.locator("#panel")).toBeVisible();
-  await control
-    .locator("#buttons")
-    .getByRole("button", { name: "Reset", exact: true })
-    .click();
-  await control
-    .locator("dialog#confirm")
-    .getByRole("button", { name: "Reset" })
-    .click();
-  await expect(control.locator("#status")).toHaveText(/^Resetting… /, {
-    timeout: 10_000,
-  });
-  await expect(control.locator("#status")).toHaveText(
-    /^Reset completed in \d+ s$/,
-    { timeout: 120_000 },
-  );
-  await control.close();
-}
 
 async function workflowAnswer(): Promise<WorkflowAnswer> {
   const answer = await page.request.get("/api/v1/workflow");

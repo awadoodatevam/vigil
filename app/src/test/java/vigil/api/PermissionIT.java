@@ -119,4 +119,32 @@ class PermissionIT {
       assertThat(response.json().get("error").get("message").stringValue()).isEqualTo(FORBIDDEN);
     }
   }
+
+  @Test
+  @DisplayName(
+      "AR-I-55 to AR-I-75 the P-38 operations refuse a user without their permission before"
+          + " running")
+  void p38Operations() {
+    for (String path :
+        List.of(
+            "/api/v1/routing/rules",
+            "/api/v1/setup/sources",
+            "/api/v1/setup/service-map",
+            "/api/v1/setup/readiness-gaps")) {
+      assertThat(refused(as("nobody", client.get(path)), 403).json().get("error").get("code"))
+          .hasToString("\"forbidden\"");
+      refused(client.get(path).host("a.test"), 401);
+    }
+    List<Request> writes =
+        List.of(
+            client.request("PUT", "/api/v1/routing/rules").json("{}"),
+            client.post("/api/v1/setup/sources/zabbix-lab/connection-tests"),
+            client.request("PUT", "/api/v1/setup/sources/zabbix-lab/address").json("{}"),
+            client.post("/api/v1/setup/service-map"));
+    for (Request write : writes) {
+      refused(as("viewer", write), 403);
+    }
+    refused(client.request("PUT", "/api/v1/routing/rules").host("a.test").json("{}"), 401);
+    refused(client.post("/api/v1/setup/service-map").host("a.test"), 401);
+  }
 }

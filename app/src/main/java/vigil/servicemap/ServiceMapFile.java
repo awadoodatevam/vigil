@@ -23,6 +23,7 @@ import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.api.lowlevel.Compose;
 import org.snakeyaml.engine.v2.api.lowlevel.Parse;
 import org.snakeyaml.engine.v2.events.AliasEvent;
+import org.snakeyaml.engine.v2.events.CollectionEndEvent;
 import org.snakeyaml.engine.v2.events.CollectionStartEvent;
 import org.snakeyaml.engine.v2.events.Event;
 import org.snakeyaml.engine.v2.events.NodeEvent;
@@ -47,6 +48,7 @@ import vigil.servicemap.api.SourceKind;
 final class ServiceMapFile {
 
   static final int MAX_BYTES = 1_048_576;
+  static final int MAX_DEPTH = 10;
   static final List<String> SECTIONS =
       List.of("services", "components", "identity_keys", "dependencies");
   private static final Map<String, List<String>> FIELDS =
@@ -160,6 +162,7 @@ final class ServiceMapFile {
     List<Node> documents = new ArrayList<>();
     try {
       new Parse(settings).parseString(text).forEach(events::add);
+      checkNesting(events);
       for (Event event : events) {
         if (event instanceof AliasEvent
             || (event instanceof NodeEvent node && node.getAnchor().isPresent())
@@ -183,6 +186,29 @@ final class ServiceMapFile {
     checkKeys(root);
     Map<String, SequenceNode> sections = sections(root);
     return content(sections);
+  }
+
+  /**
+   * BP-A-39: refuses a file whose collections are nested more than {@link #MAX_DEPTH} levels deep,
+   * at the first collection that starts at depth {@code MAX_DEPTH + 1}, so it is never composed.
+   */
+  private static void checkNesting(List<Event> events) {
+    int depth = 0;
+    for (Event event : events) {
+      if (event instanceof CollectionStartEvent) {
+        depth++;
+        if (depth > MAX_DEPTH) {
+          throw new Unreadable(
+              "collections are nested more than "
+                  + MAX_DEPTH
+                  + " levels deep (line "
+                  + (event.getStartMark().orElseThrow().getLine() + 1)
+                  + ")");
+        }
+      } else if (event instanceof CollectionEndEvent) {
+        depth--;
+      }
+    }
   }
 
   private static String parserMessage(YamlEngineException e) {
