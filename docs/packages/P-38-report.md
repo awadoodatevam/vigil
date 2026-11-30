@@ -35,7 +35,7 @@
 | `web/src/routing/rules.test.tsx` (new, 7) and `web/src/setup/setup.test.tsx` (new, 8): the names of spec Section 7. | DC-S08-01 to DC-S08-04, DC-TX-06, VD-C-46, DC-S07-01 to DC-S07-04, DC-TX-11, DC-U-16, AR-I-05, VD-C-44 |
 | `web/src/layout/header.test.tsx` (adds "DC-U-04 the navigation lists Routing rules and Setup after Workflow"), `incidents/strip.test.tsx` (adds "DC-S02-02 item 3 links to the setup screen"), `app/routes.test.ts` (adds "AR-W-01 /routing and /setup"). | DC-U-04, DC-S02-02, AR-W-01 |
 | `tools/test_e2e_fixtures.py` (new). | spec 6.10 |
-| `tests/e2e/setup.spec.ts` (new, `@setup`, serial, 19, after a reset): the tests of spec Section 7 plus "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen" (see deviation 6). | SL-A2-01, SL-A4-07, SL-A4-08, PM-M07-01, DC-S07-01 to DC-S07-04, DC-S08-01, DC-S08-03, DC-S08-04, DC-U-15, DC-TX-11, VD-L-09, VD-L-10, VD-C-46, VD-R-01, VD-R-05, VD-R-10 |
+| `tests/e2e/setup.spec.ts` (new, `@setup`, serial, 16, after a reset): the tests of spec Section 7 plus "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen" (see deviation 6). | SL-A2-01, SL-A4-07, SL-A4-08, PM-M07-01, DC-S07-01 to DC-S07-04, DC-S08-01, DC-S08-03, DC-S08-04, DC-U-15, DC-TX-11, VD-L-09, VD-L-10, VD-C-46, VD-R-01, VD-R-05, VD-R-10 |
 | `tests/e2e/incidents.spec.ts` (adds 2): "DC-S02-02 item 3 opens the setup screen"; "VD-C-05 item 3's link keeps the strip's colours". `tests/e2e/storm.spec.ts`: "SL-A2-06 SB-D02 step 2 on the routing rules screen" before P-45's replay tests, which now expect rules revision 2 with Customer Care. | DC-S02-02, VD-C-05, SL-A2-06 |
 
 Test support: `vigil.setup.SetupFixture` (the demo tenant with the monitoring secrets and a WireMock server that passes both connection tests); `DemoWorkflowFixture` gains a constructor with extra secrets.
@@ -43,17 +43,20 @@ Test support: `vigil.setup.SetupFixture` (the demo tenant with the monitoring se
 ## 3. Deviations from the spec
 
 1. **`ConnectorService.changeAddress` takes a fourth parameter `Actor updatedBy`** (spec 6.4 item 3 names three): DM-E-10's `updated_by` is required and `connector_instance` has `updated_by_kind` with a check; the change is the user's, so the instance records the user, as the audit event does.
-2. **Earlier tests changed beyond additions** (spec Section 8 item 4): they asserted the old navigation, routes and strip. `web/src/layout/header.test.tsx` and `web/src/app/content.test.tsx` (the header texts with "Routing rules" and "Setup"; the navigation lists); `web/src/app/routes.test.ts` (the route table; `/routing` and `/setup` left the not-found list; `/workflow` is now followed by `/routing`); `web/src/incidents/strip.test.tsx` (its text helper removes the link's tags as it removes spans; "no href" became "only `/setup`"; VD-C-05's expected markup has the link); `tests/e2e/dashboard.spec.ts`, `incidents.spec.ts` (the header texts); `deploy/test_local_script.py` (the exclusion list with `@setup`).
+2. **Earlier tests changed beyond additions** (spec Section 8 item 4): they asserted the old navigation, routes and strip. `web/src/layout/header.test.tsx` and `web/src/app/content.test.tsx` (the header texts with "Routing rules" and "Setup"; the navigation lists); `web/src/app/routes.test.ts` (the route table; `/routing` and `/setup` left the not-found list; `/workflow` is now followed by `/routing`); `web/src/incidents/strip.test.tsx` (its text helper removes the link's tags as it removes spans; "no href" became "only `/setup`"; VD-C-05's expected markup has the link); `tests/e2e/dashboard.spec.ts`, `incidents.spec.ts` (the header texts); `tests/e2e/login.spec.ts` (its example of a screen not built yet was `/setup`, now `/audit`); `deploy/test_local_script.py` (the exclusion list with `@setup`).
 3. **Item (3)'s link** is an `<a href="/setup">` whose click calls the router's `navigate` (passed down as `onOpenSetup`), not React Router's `Link`, so the strip still renders without a router in its tests; it opens the screen without a page load.
 4. **Controls disabled while their request runs**: "Save" of the routing rules and of the address and "Import" (spec: "Import" while an import runs, "Test connection" while testing); this keeps a double click from sending twice.
 5. **`tests/e2e/.prettierignore`** leaves out `fixtures/`: Prettier would rewrite the YAML copy, which must stay byte-for-byte equal to `02-service-map.yaml`.
 6. **Two more Playwright tests**, "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen": spec Section 7 proves SL-A4-07 and SL-A4-08 with the suite's other tests, but `tools/trace.py --check` needs a test whose name starts with each ID; for the same reason `SourceAddressIT`'s first test is three (DM-C-07, DC-TX-10, PM-M22-01).
 7. **`ExternalCallGuardIT`** calls AR-I-71's handler method by reflection (the controller is package-private in `vigil.api`): inside a transaction it throws "external call inside a transaction" with no request made; outside it reaches `vigil-intake` (`NOT_FOUND` for the test tenant without sources).
-8. **AR-I-74's request** is in the OpenAPI file as `multipart/form-data` with `file` of `contentMediaType` `application/yaml`.
+8. **The source cards' grid is `repeat(auto-fit, minmax(380px, 1fr))`**, not VD-L-09's `auto-fill`: with `auto-fill` the 1,232 px content holds three 400 px tracks and the two cards stand at 400 px with an empty third track; `auto-fit` gives VD-L-09's stated result, two cards side by side, about 608 px each (document feedback 2).
+9. **AR-I-74's request** is in the OpenAPI file as `multipart/form-data` with `file` of `contentMediaType` `application/yaml`.
 
 ## 4. Document feedback
 
 1. Spec 6.4 item 3's signature of `changeAddress` leaves out the actor that DM-E-10's `updated_by` needs (deviation 1).
+2. **VD-L-09**: `grid-template-columns: repeat(auto-fill, minmax(380px, 1fr))` makes three tracks at 1,232 px, so the two cards are 400 px wide, not "about 608px each"; built with `auto-fit` (deviation 8). VD-L-09 could read `auto-fit`.
+3. **VD-C-47**: the "Owner" select is 240 px wide, so the browser's closed select shows "Owner of the hypothesis comp…" cut (the option text itself is unchanged; VD-R-03 forbids cutting text by styling). The screenshot `routing-form-problems.png` shows it. A width of about 280 px would fit it; built as VD-C-47 says.
 
 ## 5. Blocking questions
 
@@ -71,7 +74,16 @@ None (spec Section 9). The screenshots are in `docs/packages/P-38-screens/` (rev
 
 None (no owner-run step). Done-check item 3 ran in this session (lab profile `test`):
 
-RESULTS_TABLE
+| Step | Result |
+| --- | --- |
+| `deploy/local.sh up --profile test` | Tenant ready at `demo.vigil.test` (the second `up` of the session built the final application code). |
+| `deploy/local.sh reset`, then `deploy/local.sh e2e` | **56 passed**, exit 0 (every suite but `@storm`, `@control`, `@live`, `@editor`, `@setup`, then `@ai-down`). The first run of this step found `login.spec.ts`'s use of `/setup` as a screen not built yet (deviation 2), 55 passed, 1 failed; fixed, then the reset and this run. |
+| `deploy/local.sh e2e editor` | **31 passed** (1.5 min), exit 0: P-37's and P-45's tests with the reset now in `helpers.ts`. |
+| `deploy/local.sh e2e setup` | **16 passed** (39 s), exit 0. The first runs found VD-L-09's grid (deviation 8) and two assumptions of the new tests about the rule count after the save test; fixed, then this run. |
+| `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | Exit 0: the driver in mode `immediate` with 33 `PASS` lines and no `FAIL`, result file `storm-immediate-20261130T191055Z.json`; the suite `storm` **36 passed** (3.6 min), with "SL-A2-06 SB-D02 step 2 on the routing rules screen" ("Saved as revision 2.", "Informed: Customer Care and the owners of affected services", the storm incident still P1 with owner Database Operations) and P-45's replays with "Routing (dry run, rules revision 2): P1, owner Database Operations, informed Customer Care, VAS Service Owners" and "Simulated: would notify Customer Care, Database Operations, NOC L1, VAS Service Owners." |
+| `deploy/local.sh down --volumes` | Exit 0. |
+
+Screenshots of the `setup` suite (1280 px wide, full page, in `docs/packages/P-38-screens/`, 4 files, 91 to 195 kB each): `setup-source-not-healthy.png` (SB-D01 step 3: Alertmanager at `:9094`, "Failed", "Disconnected" in the warning colour, its readiness gap), `setup-import.png` (SB-D01 steps 4 and 5: generation 2 imported by Platform Administrator, the success notice, the two gaps), `routing-cards.png` (the seeded rule cards), `routing-form-problems.png` (the rule forms with the refusals of DC-TX-11 under their fields).
 
 ## 9. Lines of production code
 

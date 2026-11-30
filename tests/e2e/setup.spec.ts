@@ -303,6 +303,7 @@ test("DC-S08-04 the refusals of DC-TX-11", TAG, async () => {
     forms.nth(1).getByLabel("Name").locator("xpath=following-sibling::p[1]"),
   ).toHaveText("Rule '2': a name is needed.");
   await expect(page.locator('main [role="alert"]')).toHaveCount(3);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await screenshot(page, "routing-form-problems");
   await button(page, "Cancel").click();
   await expect(page.getByTestId("rule-card")).toHaveCount(3);
