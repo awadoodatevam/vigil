@@ -169,6 +169,36 @@ test("SL-A2-01 SB-D01 steps 1 to 5", TAG, async () => {
   }).toPass({ timeout: 5_000 });
 });
 
+test("SL-A4-07 the setup screen", TAG, async () => {
+  await openSetup();
+  await expect(page.locator("main h2")).toHaveText([
+    "Monitoring sources",
+    "Service map",
+    "Readiness gaps",
+  ]);
+  await expect(card(ZABBIX).getByRole("button")).toHaveText([
+    "Test connection",
+    "Edit address",
+  ]);
+  await expect(
+    page.getByTestId("service-map").getByLabel("Import service map file"),
+  ).toBeVisible();
+  await expect(async () => {
+    expect(await gaps()).toEqual(SB_D01_GAPS);
+  }).toPass({ timeout: 5_000 });
+});
+
+test("SL-A4-08 the routing rules screen", TAG, async () => {
+  await openRouting();
+  await expect(
+    page.getByTestId("routing-header").locator("p").first(),
+  ).toHaveText(EXPLANATION);
+  await button(page, "Edit rules").click();
+  await expect(page.getByTestId("rule-form")).toHaveCount(3);
+  await button(page, "Cancel").click();
+  await expect(page.getByTestId("rule-card")).toHaveCount(3);
+});
+
 test("DC-S07-03 a file with problems is not imported", TAG, async () => {
   await openSetup();
   const serviceMap = page.getByTestId("service-map");

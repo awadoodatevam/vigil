@@ -9,7 +9,10 @@ import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vigil.connectors.api.ConnectorService;
@@ -22,6 +25,7 @@ import vigil.setup.api.SetupService;
 import vigil.shared.TenantId;
 import vigil.shared.VigilError;
 
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class SourceAddressIT {
 
   private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -76,10 +80,9 @@ class SourceAddressIT {
   }
 
   @Test
+  @Order(1)
   @DisplayName(
-      "DM-C-07 an address change writes one configuration_changed event with before and after;"
-          + " DC-TX-10 the summary Monitoring source 'Alertmanager — Jazz lab': address changed.;"
-          + " PM-M22-01 the next connection test uses the new address")
+      "DM-C-07 an address change writes one configuration_changed event with before and after")
   void addressChange() {
     int before = sourceEvents().size();
     String passing = fixture.passing();
@@ -93,8 +96,6 @@ class SourceAddressIT {
     assertThat(event.get("actor_user_id")).isEqualTo(admin);
     assertThat(event.get("subject_type")).isEqualTo("ConnectorInstance");
     assertThat(event.get("subject_id")).isEqualTo(source("alertmanager-lab").connectorInstanceId());
-    assertThat(event.get("summary"))
-        .isEqualTo("Monitoring source 'Alertmanager — Jazz lab': address changed.");
     JsonNode details = JSON.readTree((String) event.get("details"));
     assertThat(details)
         .isEqualTo(
@@ -103,7 +104,22 @@ class SourceAddressIT {
                     + "\"after\":{\"address\":\""
                     + passing
                     + "\"}}"));
+  }
 
+  @Test
+  @Order(2)
+  @DisplayName("DC-TX-10 the summary Monitoring source 'Alertmanager — Jazz lab': address changed.")
+  void summary() {
+    assertThat(sourceEvents().getLast().get("summary"))
+        .isEqualTo("Monitoring source 'Alertmanager — Jazz lab': address changed.");
+  }
+
+  @Test
+  @Order(3)
+  @DisplayName("PM-M22-01 the next connection test uses the new address")
+  void nextTestUsesTheNewAddress() {
+    int before = sourceEvents().size();
+    fixture.setup.changeSourceAddress(tenant, admin, SetupFixture.ALERTMANAGER, fixture.passing());
     SourceTestResult passed = fixture.intake.testSource(tenant, SetupFixture.ALERTMANAGER);
     assertThat(passed).isEqualTo(new SourceTestResult(TestOutcome.PASSED, null, Health.HEALTHY));
 
@@ -117,10 +133,11 @@ class SourceAddressIT {
     assertThat(failed.reason())
         .isEqualTo("Could not connect to 127.0.0.1:" + closed.substring(17) + ".");
     assertThat(failed.health()).isEqualTo(Health.DISCONNECTED);
-    assertThat(sourceEvents()).hasSize(before + 2);
+    assertThat(sourceEvents()).hasSize(before + 1);
   }
 
   @Test
+  @Order(4)
   @DisplayName("DM-C-07 an unchanged address writes no event")
   void unchanged() {
     String current = address(SetupFixture.ZABBIX);
@@ -131,6 +148,7 @@ class SourceAddressIT {
   }
 
   @Test
+  @Order(5)
   @DisplayName("DC-S07-02 FORBIDDEN, NOT_FOUND and INVALID")
   void refusals() {
     int before = sourceEvents().size();
