@@ -263,17 +263,34 @@ async function fit() {
   await page.waitForTimeout(500);
 }
 
+/**
+ * Keeps the canvas where it is on the screen (P-45): "Unsaved changes" and "Save the draft first." wrap the top bar to
+ * two rows at 1280 px, which would move the canvas 32 px down; the page is scrolled by the top bar's change of height.
+ */
+async function keepCanvasInPlace() {
+  await page.evaluate(() => {
+    const bar = document.querySelector("[data-testid=top-bar]")!;
+    let height = bar.getBoundingClientRect().height;
+    new ResizeObserver(() => {
+      const now = bar.getBoundingClientRect().height;
+      window.scrollBy(0, now - height);
+      height = now;
+    }).observe(bar);
+  });
+}
+
 /** Opens the editor fresh (accepting the browser's leave warning) in Editing mode. */
-async function openEditor(): Promise<void> {
+async function openEditor(banner = BANNER): Promise<void> {
   await page.goto("/workflow");
   await expect(topBar()).toBeVisible();
   await expect(topBar().getByRole("button").first()).toBeVisible();
   if (await button("Edit draft").isVisible()) {
     await button("Edit draft").click();
   }
-  await expect(page.getByText(BANNER)).toBeVisible();
+  await expect(page.getByText(banner)).toBeVisible();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.waitForTimeout(300);
+  await keepCanvasInPlace();
 }
 
 async function setField(label: string, value: string) {
@@ -331,6 +348,7 @@ test(
     // "Edit draft" starts the draft from version 1.
     await button("Edit draft").click();
     await expect(page.getByText(BANNER)).toBeVisible();
+    await keepCanvasInPlace();
     await expect(topBar()).toContainText("Draft revision 1");
     await expect(palette()).toBeVisible();
 
@@ -692,8 +710,11 @@ test("SL-WE-06 zoom, pan, Fit and Auto layout", TAG, async () => {
   await expect(topBar()).not.toContainText("Unsaved changes", {
     timeout: 10_000,
   });
-  const back = (await node("s-severity").boundingBox())!;
-  expect(Math.abs(back.y - laid.y)).toBeLessThan(1);
+  await expect
+    .poll(async () =>
+      Math.abs((await node("s-severity").boundingBox())!.y - laid.y),
+    )
+    .toBeLessThan(1);
   await button("Undo").click();
   await expect(topBar()).toContainText("Unsaved changes");
   await button("Redo").click();
@@ -1143,6 +1164,7 @@ test("SL-WE-08 a draft with a problem is not published", TAG, async () => {
     .click();
   await expect(node(condition)).toHaveClass(/selected/);
   await expect(panel()).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   await screenshot(page, "editor-problems");
 });
 
@@ -1348,7 +1370,8 @@ test(
     await topButton("Versions").click();
     await expect(page.getByTestId("parameter-panel")).toBeVisible();
     // The publish refusal and the Problems list under the top bar, each 16px apart, then the banner.
-    await openEditor();
+    const v5 = BANNER.replace(/1/g, "5");
+    await openEditor(v5);
     const id = await addUnconnectedCondition();
     expect((await publishDraft()).status()).toBe(422);
     await expect(problems()).toBeVisible();
@@ -1358,9 +1381,7 @@ test(
       .filter({ hasText: "Fix them to publish." })
       .boundingBox())!;
     const list = (await problems().boundingBox())!;
-    const banner = (await page
-      .getByText(BANNER.replace(/1/g, "5"))
-      .boundingBox())!;
+    const banner = (await page.getByText(v5).boundingBox())!;
     expect(Math.round(refusal.y - (bar.y + bar.height))).toBe(16);
     expect(Math.round(list.y - (refusal.y + refusal.height))).toBe(16);
     expect(Math.round(banner.y - (list.y + list.height))).toBe(16);
