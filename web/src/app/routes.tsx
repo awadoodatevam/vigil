@@ -1,7 +1,7 @@
-// The routes of P-28, the incident workspace of P-29, the mobile pages of P-30 and the dashboard of P-33 (AR-W-01,
-// complete list): every other path, the paths of AR-W-01 not built yet included, shows the not-found state
-// (CTX-D-085 (1)). The workspace and the mobile pages load as lazy screens, so a mobile page loads only the code it
-// needs (AR-W-07, CTX-D-091 (3)); the dashboard is not lazy.
+// The routes of P-28, the incident workspace of P-29, the mobile pages of P-30, the dashboard of P-33 and the workflow
+// editor of P-37 (AR-W-01, complete list): every other path, the paths of AR-W-01 not built yet included, shows the
+// not-found state (CTX-D-085 (1)). The workspace, the mobile pages and the workflow editor load as lazy screens, so a
+// mobile page loads only the code it needs (AR-W-07, CTX-D-091 (3)); the dashboard is not lazy.
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, type RouteObject } from "react-router";
 import type { TenantSettings } from "../api/types";
@@ -20,6 +20,7 @@ export type Screen =
   | "acknowledge"
   | "approve"
   | "dashboard"
+  | "workflow"
   | "to-incidents"
   | "not-found";
 
@@ -32,12 +33,18 @@ export const ROUTE_TABLE: readonly { path: string; screen: Screen }[] = [
   { path: "/m/acknowledge/:incidentId", screen: "acknowledge" },
   { path: "/m/approve/:requestId", screen: "approve" },
   { path: "/dashboard", screen: "dashboard" },
+  { path: "/workflow", screen: "workflow" },
   { path: "/", screen: "to-incidents" },
   { path: "*", screen: "not-found" },
 ];
 
 /** The screens loaded with React.lazy (complete list). */
-export const LAZY_SCREENS = ["workspace", "acknowledge", "approve"] as const;
+export const LAZY_SCREENS = [
+  "workspace",
+  "acknowledge",
+  "approve",
+  "workflow",
+] as const;
 
 const WorkspacePage = lazy(() =>
   import("../workspace/WorkspacePage").then((m) => ({
@@ -51,6 +58,10 @@ const AcknowledgePage = lazy(() =>
 );
 const ApprovalPage = lazy(() =>
   import("../mobile/ApprovalPage").then((m) => ({ default: m.ApprovalPage })),
+);
+
+const WorkflowPage = lazy(() =>
+  import("../editor/WorkflowPage").then((m) => ({ default: m.WorkflowPage })),
 );
 
 function Lazy({ children }: { children: ReactNode }) {
@@ -85,6 +96,12 @@ function element(screen: Screen, branding: TenantSettings) {
       );
     case "dashboard":
       return <DashboardPage />;
+    case "workflow":
+      return (
+        <Lazy>
+          <WorkflowPage />
+        </Lazy>
+      );
     case "to-incidents":
       return <Navigate to="/incidents" replace />;
     case "not-found":

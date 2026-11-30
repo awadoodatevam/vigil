@@ -92,7 +92,7 @@ test("PM-M24-02 the banner and the customer are on every screen of P-28", async 
   await expect(
     page.getByRole("banner").getByText("Jazz", { exact: true }),
   ).toBeVisible();
-  await page.goto("/workflow");
+  await page.goto("/setup");
   await expect(
     page.getByText("Could not load this page. Not found."),
   ).toBeVisible();

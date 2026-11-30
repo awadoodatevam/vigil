@@ -38,7 +38,7 @@ const text = (html: string) =>
 
 it("DC-U-03 the header items from left to right", () => {
   expect(text(render())).toBe(
-    "|Techfinity|Jazz|Incidents|Dashboard|Times in UTC+05:00|Demo Presenter|Sign out|",
+    "|Techfinity|Jazz|Incidents|Dashboard|Workflow|Times in UTC+05:00|Demo Presenter|Sign out|",
   );
 });
 
@@ -46,7 +46,7 @@ it("DC-U-03 the customer logo when the tenant has one, with the customer name as
   const html = render({ settings: { ...SETTINGS, has_logo: true } });
   expect(html).toContain('src="/api/v1/public/logo" alt="Jazz"');
   expect(text(html)).toBe(
-    "|Techfinity|Incidents|Dashboard|Times in UTC+05:00|Demo Presenter|Sign out|",
+    "|Techfinity|Incidents|Dashboard|Workflow|Times in UTC+05:00|Demo Presenter|Sign out|",
   );
 });
 
@@ -88,6 +88,7 @@ it("DC-U-04 the navigation lists Incidents and Dashboard in this order", () => {
   expect(links).toEqual([
     ["Incidents", "/incidents"],
     ["Dashboard", "/dashboard"],
+    ["Workflow", "/workflow"],
   ]);
 });
 
@@ -95,6 +96,29 @@ it("BP-R-22 only the built screens are navigation items", () => {
   expect(NAVIGATION.map((item) => item.label)).toEqual([
     "Incidents",
     "Dashboard",
+    "Workflow",
+  ]);
+});
+
+it("DC-U-04 the navigation lists Incidents, Dashboard and Workflow", () => {
+  expect(NAVIGATION).toEqual([
+    { label: "Incidents", path: "/incidents" },
+    { label: "Dashboard", path: "/dashboard" },
+    { label: "Workflow", path: "/workflow" },
+  ]);
+  const html = render({}, "/workflow");
+  const links = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
+  const marked = links.filter((match) =>
+    match[1].includes('aria-current="page"'),
+  );
+  expect(marked.map((match) => match[2])).toEqual(["Workflow"]);
+});
+
+it("BP-R-22 the navigation lists only the built screens", () => {
+  expect(NAVIGATION.map((item) => item.path)).toEqual([
+    "/incidents",
+    "/dashboard",
+    "/workflow",
   ]);
 });
 

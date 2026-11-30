@@ -18,6 +18,8 @@ export function topicQueries(topic: string): QueryKey[] {
       return [["strip"], ["incident-alerts"]];
     case "sources":
       return [["strip"]];
+    case "workflow":
+      return [["workflow"], ["workflow-versions"]];
   }
   if (topic.startsWith("incident:")) {
     const id = topic.slice("incident:".length);

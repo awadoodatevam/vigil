@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.40 |
+| Version | 1.41 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
@@ -600,7 +600,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M (estimate about 1,200, CTX-D-103 (1)); P-35; none |
+| Size; depends on; owner tasks | M (`tools/loc.sh` 1,977, CTX-D-104 (1)); P-35; none |
 | Builds | `vigil-engine` test mode (DM-R-46 to DM-R-49, DM-R-59) with the notes of DC-TX-09, on the run executors of live runs, with `routing_result` and `simulated_at` (BP-A-36); `vigil-workflows` test replay (DM-E-49, DM-R-68, AR-I-47 to AR-I-49) and `TestReplayFinished` (AR-E-15, BP-A-36); the topic `test-replay`. |
 | Requirements built | PM-M11-08, PM-M11-04 (before a test replay), PM-M12-09; DM-E-49 with DM-E49-R2; DM-SM-16 (test replay result); DM-E-50, DM-E-51 (test mode); DM-R-46 to DM-R-49, DM-R-59, DM-R-68; DM-C-09; DC-TX-09, DC-TX-11 (test replay failure reasons), DC-A-15; DC-U-14; AR-I-04 (`test-replay`), AR-I-47 to AR-I-49, AR-E-10 (test mode), AR-E-15; SL-A2-06 (test replay). |
 | Tests | Replay of the storm incident on the draft of version 2 with the routing change gives SB-D02 step 3's path, notes and dry run; no step handler, connector, runner, AI call or audit event during a replay; an invalid draft gives a failed result with its reason; every failure reason of DC-TX-11; the step limit. |
@@ -610,17 +610,27 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | L; P-36; none |
-| Builds | DC-S06 complete: modes, top bar, palette, cards, connecting, selection, parameter panel with entry checks, undo and redo (AR-W-05), zoom, pan, Fit, Auto layout (AR-W-04), save, problems list, test replay dialog and panel, publish and rollback with their confirmations (DC-U-11), versions panel, leave warning. |
-| Requirements built | SL-A4-06; SL-WE-01 to SL-WE-09; PM-M24-04; DC-S06-01 to DC-S06-16; DC-TX-05; DC-U-11 (Publish, Roll back); AR-W-03 (editing), AR-W-04, AR-W-05; SL-A2-06 (editor). |
-| Tests | Playwright: every editor action of SB-D02 step 1 in order, then save, replay, publish and the versions panel lines of SB-D02 step 9; undo of 50 changes. |
+| Size; depends on; owner tasks | L (estimate about 2,400, CTX-D-105 (1)); P-36; none |
+| Builds | DC-S06 viewing and editing: the route and navigation item, modes and banner, top bar (without "Test replay", "Publish" and "Versions"), palette, step cards, connecting, selection, parameter panel with the inputs, defaults and notes of DC-TX-05 and the entry checks of DC-TX-07, undo and redo (AR-W-05), zoom, pan, Fit, Auto layout (AR-W-04, `elkjs`), save, leave warning; the look of `45-visual-design` v1.5; the Playwright suite `editor`. |
+| Requirements built | SL-A4-06 (editor); SL-WE-01 to SL-WE-07; PM-M24-04 (canvas, save); DC-S06-01 to DC-S06-11 (without P-45's parts); DC-TX-05; DC-TX-07 (entry messages, BP-A-37); DC-U-04, DC-U-15 (Workflow); AR-W-01 (`/workflow`), AR-W-02, AR-W-03 (editing), AR-W-04, AR-W-05; SL-A2-06 (editor); VD-L-07, VD-C-30 to VD-C-34, VD-S-10. |
+| Tests | Playwright (suite `editor`, after a reset): every editor action of SB-D02 step 1 in order and the save, the saved draft equal to version 1 with `draft_changes_for_version_2` (step id and positions aside); 50 changes undone and redone; the leave warning; Viewing mode for `presenter`; the editor at 1280 × 720. Vitest: defaults and step ids, the undo stack, entry checks, auto layout, the panel. |
+| Runs in | BP-E-01, BP-E-02 |
+
+#### P-45 Workflow test replay, publish and versions screens
+
+| Item | Content |
+| --- | --- |
+| Size; depends on; owner tasks | M (estimate about 1,100, CTX-D-105 (1)); P-37; none |
+| Builds | The rest of DC-S06: "Test replay", "Publish" and "Versions" in the top bar; the validation display (red outlines, the Problems list) on a replay and on Publish (DC-S06-12); the test replay dialog and panel with the topic `test-replay:{id}` (DC-S06-13); Publish with its confirmation (DC-S06-14, DC-U-11); the Versions panel with rollback and its confirmation (DC-S06-15, DC-U-11); the look its spec adds to `45-visual-design` (VD-R-13). |
+| Requirements built | SL-A4-06 (test replay, versions, publish, rollback); SL-WE-08, SL-WE-09 (display); PM-M24-04 (validation, test replay, publish, versions, rollback); DC-S06-01, DC-S06-03, DC-S06-05 (P-45's parts), DC-S06-12 to DC-S06-15; DC-U-10 ("Test"); DC-U-11 (Publish, Roll back); DC-TX-08, DC-TX-09, DC-TX-11 on the screen; DM-E49-R1; AR-I-04 (`test-replay`); SL-A2-06 (replay, publish, versions). |
+| Tests | Playwright: SB-D02 step 3 (a replay of the storm incident's draft, with the routing as it is before P-38), step 4 (publish "Version 2 published.") and step 9 (the versions panel lines in order and the rollback "Version 3 published (rollback to version 1)."); a draft with problems: the Problems list, the red outlines and "The draft has {n} {problem or problems}. Fix them to publish.". |
 | Runs in | BP-E-01, BP-E-02 |
 
 #### P-38 Routing rules and setup screens
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M; P-37; none |
+| Size; depends on; owner tasks | M; P-45; none |
 | Builds | DC-S08 with AR-I-55 and AR-I-56; DC-S07 with AR-I-70 to AR-I-75: source cards, address edit through `vigil-setup` and `vigil-connectors` with its audit, connection test, service map import, readiness gaps (DM-E-81) and `vigil-setup`'s reactions to AR-E-03 and AR-E-04; the "Saved." feedback (DC-U-16); the link of DC-S02-02 item (3) to DC-S07 (CTX-D-085 (7)). |
 | Requirements built | SL-A2-01, SL-A4-07, SL-A4-08; PM-M10-01 (screen), PM-M22-01, PM-M22-02; DM-E-81; DC-S07-01 to DC-S07-05, DC-S08-01 to DC-S08-05; DC-TX-06, DC-TX-11 (routing and gaps); DC-U-16; AR-I-55, AR-I-56, AR-I-70 to AR-I-75; SL-A2-06 (routing change). |
 | Tests | Playwright: SB-D01 steps 2 to 5 with their exact values; SB-D02 step 2 and the card text; refusals of DC-TX-11. |
@@ -656,7 +666,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 ### 7.7 Size summary
 
-8 packages S, 19 packages M, 17 packages L, 44 packages in all (P-34 became S in v1.38, from its estimate; P-31 became L in v1.36, from its line count, and P-32 S, from its estimate; P-44 added in v1.32; P-27 became S in v1.30, from its estimate; P-43 became M in v1.29, from its line count, and P-26 from its estimate; P-25 became M in v1.28, from its line count; P-25 was split into P-25 (L) and P-43 (L) in v1.27, and the S and M counts corrected to the entries; P-42 added in v1.22; P-23 became L in v1.25, from its estimate; P-21 became L in v1.24, from its line count; P-05 became L in v1.7, P-13 in v1.12; P-15 became M in v1.14 and L in v1.15, from its line count; P-16 became L in v1.15; P-17 was split into P-17 and P-41 in v1.16; P-18 became L in v1.17; P-19 became L in v1.20, from its line count). With one cloud session for S, one to two for M and two to three for L, the estimate is about 66 cloud sessions, plus review time and owner-run steps. This is an effort estimate for planning, not a date (CTX-C-05).
+8 packages S, 20 packages M, 17 packages L, 45 packages in all (P-37 was split into P-37 (L) and P-45 (M) in v1.41, CTX-D-105 (1); P-34 became S in v1.38, from its estimate; P-31 became L in v1.36, from its line count, and P-32 S, from its estimate; P-44 added in v1.32; P-27 became S in v1.30, from its estimate; P-43 became M in v1.29, from its line count, and P-26 from its estimate; P-25 became M in v1.28, from its line count; P-25 was split into P-25 (L) and P-43 (L) in v1.27, and the S and M counts corrected to the entries; P-42 added in v1.22; P-23 became L in v1.25, from its estimate; P-21 became L in v1.24, from its line count; P-05 became L in v1.7, P-13 in v1.12; P-15 became M in v1.14 and L in v1.15, from its line count; P-16 became L in v1.15; P-17 was split into P-17 and P-41 in v1.16; P-18 became L in v1.17; P-19 became L in v1.20, from its line count). With one cloud session for S, one to two for M and two to three for L, the estimate is about 67 cloud sessions, plus review time and owner-run steps. This is an effort estimate for planning, not a date (CTX-C-05).
 
 ## 8. Phases, order and checkpoints
 
@@ -668,7 +678,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 | B Product core | P-08 to P-17, P-41, P-18 to P-25, P-43, P-26, P-27 | P-27 merged: the storm runs headless from intake to a resolved incident on the local installation | Starts when P-02 is merged. One product package at a time, in order (PM-R-03; P-41 comes after P-17 and before P-18; P-43 after P-25 and before P-26); P-10 and P-26 also wait for P-04, P-18 for P-03, P-19 and P-21 for P-06, P-22 for P-07 (BP-R-19, BP-R-20). |
 | C Screens and demo operations | P-28, P-44, P-29 to P-32 | SL-CP-1 | P-44 after P-28 and before P-29 (CTX-D-087); P-31 alongside P-28, P-44, P-29 and P-30. |
 | D Primary demo complete | P-33, P-34 | SL-CP-2 | None. |
-| E Deep dives | P-35 to P-40 | SL-CP-3 | None. |
+| E Deep dives | P-35 to P-37, P-45, P-38 to P-40 | SL-CP-3 | P-45 after P-37 and before P-38 (CTX-D-105 (1)). |
 
 ### 8.2 SL-CP-1 content (resolves SL-O-19)
 
@@ -725,7 +735,7 @@ Every workflow pins its actions by commit SHA, cancels an earlier run of the sam
 | ID | Workflow | Trigger | Steps (complete list) |
 | --- | --- | --- | --- |
 | BP-W-01 | `ci.yml`, summary job `gate` (from P-42, CTX-D-067) | Every pull request to `main`; manual run | A job `scope` chooses the light or the full gate. Light, when every file the pull request changes is a data path of CTX-D-067 (4) (`docs/` except `docs/31-demo-data/`, `spikes/results/`, `tests/acceptance/results/`, `dev/fakes/recordings/`; never a `.py`, `.sh`, `Dockerfile` or `compose.yaml` file), or when every file that differs between the last commit of the pull request whose `gate` passed and the merge commit the run checks out is a data path: `check_data.py` and `trace.py --check`. Full otherwise, and for a manual run: in parallel, job `java` (Temurin 25, Node.js 22, cached Maven and npm, `tools/check-all.sh --part java`) and job `rest` (Python 3.12, the pinned tools as BP-R-01, `shellcheck`, `tools/check-all.sh --part rest`); step (1) is skipped outside cloud sessions. In both: job `secrets`, `gitleaks` on the pull request's commits. The job `gate` passes only when the chosen jobs passed. |
-| BP-W-02 | `e2e.yml` | Pull requests labelled `e2e`; manual run; the specs of P-26 to P-40 and P-44 tell the owner to add the label | Build the local installation's images; `deploy/local.sh up` (dev fakes, `test` profile); the Playwright suites; the storm driver in mode `immediate` with the Playwright suite `@storm` alongside it (`tests/acceptance/storm/with-playwright.sh`, from P-28, CTX-D-085 (9); from P-30 the pages acknowledge and approve, CTX-D-091 (7)); from P-31 the suite `control` (`deploy/local.sh e2e control`, CTX-D-093 (11)); upload logs, Playwright traces, the driver's result and the dev fakes' calls as artifacts on failure only. |
+| BP-W-02 | `e2e.yml` | Pull requests labelled `e2e`; manual run; the specs of P-26 to P-40, P-44 and P-45 tell the owner to add the label | Build the local installation's images; `deploy/local.sh up` (dev fakes, `test` profile); the Playwright suites; the storm driver in mode `immediate` with the Playwright suite `@storm` alongside it (`tests/acceptance/storm/with-playwright.sh`, from P-28, CTX-D-085 (9); from P-30 the pages acknowledge and approve, CTX-D-091 (7)); from P-31 the suite `control` (`deploy/local.sh e2e control`, CTX-D-093 (11)); upload logs, Playwright traces, the driver's result and the dev fakes' calls as artifacts on failure only. |
 | BP-W-03 | `release.yml` | Manual run on `main` with a release name | Java and Node.js set up as in `ci.yml`'s `java` job (from P-32); `deploy/build.sh {release}`: build the JARs, then the product and demo-only images (and, for SB-T-01, the recorder and the storm spike, CTX-D-095 (1)) for `linux/amd64`, and push them to the installation's ECR repositories, tagged with the release name (immutable tags), with the GitHub OIDC role (amendment BP-A-06). Nothing is committed. |
 
 ### 10.2 Minutes budget
@@ -827,7 +837,7 @@ The placeholders of AR-B-07 as amended by BP-A-01, with these values in `deploy/
 | SL-A2-03 | P-22, P-29 |
 | SL-A2-04 | P-22, P-23, P-24; tested P-40 |
 | SL-A2-05 | P-19, P-20, P-31, P-39 |
-| SL-A2-06 | P-35, P-36, P-37, P-38 |
+| SL-A2-06 | P-35, P-36, P-37, P-45, P-38 |
 | SL-A2-07 | P-20, P-39 |
 | SL-A2-08 | P-08, P-39 |
 | SL-A3-01 | P-03, P-04 |
@@ -841,14 +851,14 @@ The placeholders of AR-B-07 as amended by BP-A-01, with these values in `deploy/
 | SL-A4-01, SL-A4-02 | P-28 |
 | SL-A4-03 | P-29, P-39 |
 | SL-A4-04, SL-A4-05 | P-30 |
-| SL-A4-06 | P-37 |
+| SL-A4-06 | P-37, P-45 |
 | SL-A4-07, SL-A4-08 | P-38 |
 | SL-A4-09, SL-A4-11 | P-39 |
 | SL-A4-10 | P-33 |
 | SL-A4-12 | P-31 |
 | SL-T-1, SL-T-2, SL-T-3 | P-19, P-20 |
 | SL-WE-01, SL-WE-02, SL-WE-03, SL-WE-04, SL-WE-05, SL-WE-06 | P-37 |
-| SL-WE-07, SL-WE-08, SL-WE-09 | P-35, P-37 |
+| SL-WE-07, SL-WE-08, SL-WE-09 | P-35, P-37, P-45 |
 | SL-WE-10 | P-29 |
 | SL-B-01 | P-02, P-08 |
 | SL-B-02 | P-02, P-13 |
@@ -907,7 +917,7 @@ The placeholders of AR-B-07 as amended by BP-A-01, with these values in `deploy/
 | `vigil-reporting` | P-23; screen P-33 |
 | `vigil-setup` | P-11, P-38 |
 | `vigil-api` | P-09, P-11, P-13, P-25, P-43, P-35, P-36, P-38, P-39 |
-| `vigil-web` | P-01 (skeleton), P-28, P-44, P-29, P-30, P-33, P-37 to P-39 |
+| `vigil-web` | P-01 (skeleton), P-28, P-44, P-29, P-30, P-33, P-37, P-45, P-38, P-39 |
 | `demo-lab` | P-03 |
 | `demo-monitoring` | P-04 |
 | `demo-faults` | P-04, P-31 |
@@ -1019,6 +1029,7 @@ Written into the named documents at the close of this round, 12 Oct 2026: `00-co
 | BP-A-34 | `30-jazz-storyboard` SB-SET-08; `10-product-map` PM-DC-06 and its trace row; `40-demo-cut` DC-M-43 and its trace row; `50-architecture` the trace row of SL-A3-08 | Owner decision CTX-D-099 (15) (29 Nov 2026, at SL-CP-2): SL-A3-08 is removed from list A (`01-scope-lock` v1.11). SB-SET-08 reads "Removed: no backup video is made; the demo is shown live only." PM-DC-06 and DC-M-43 are removed. The trace rows of SL-A3-08 read "Removed (CTX-D-099 (15))". |
 | BP-A-35 | `40-demo-cut` DC-TX-07 | CTX-D-102 (4) (30 Nov 2026), from the P-35 report's document feedback 1. In the `parameter_valid` problem "'{value}' is not a valid value for {field display name}", a comparison without a value names 'none' (DC-TX-00: an empty list is "none"). |
 | BP-A-36 | `20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15 (new), AR-I-04 | CTX-D-103 (3), (4) (30 Nov 2026, for P-36). DM-E-50 adds `routing_result`: Routing result (DM-V-09), Req N, "Test mode only: the dry-run result given at the start (DM-R-46); Condition and Notification steps read it." DM-E-51 adds `simulated_at`: Timestamp, Req N, "Test mode: the simulated clock when the step started (DM-R-47); copied into the test replay result's `path`." AR-E-15 (new): `TestReplayFinished`, producer `vigil-workflows`, payload the test replay id, consumer `vigil-api` (topic `test-replay`), published when a test replay result reaches `completed` or `failed`. AR-I-04's topic `test-replay:{test replay id}` reads "(AR-E-10 of that test-mode run and AR-E-15 of that test replay, DM-R-59)". |
+| BP-A-37 | `40-demo-cut` DC-TX-07 | CTX-D-105 (6) (30 Nov 2026, for P-37; carried by CTX-D-102 (6)): DC-TX-07 adds the row "Branch name" with the message "Branch name: must be 1 to 64 letters, digits, '.', '_' or '-'.", shown when a branch name that is not a Key (DM-V-04) is entered in the parameter panel (DC-S06-08). |
 
 ### 17.3 Assumptions (complete list)
 
@@ -1110,3 +1121,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.38 | 26 Nov 2026 | From the P-33 report (BP-L-8, CTX-D-098): the P-33 entry records `tools/loc.sh` 236 (S). For the P-34 spec (BP-L-1, CTX-D-099): the P-34 entry's size (S, estimate), builds (the compression, the control panel's look, the series and rehearsal tooling, fix rounds), requirements, tests and environments; Section 7.7; amendment BP-A-33 (`50-architecture` v1.12, AR-W-01). |
 | 1.39 | 29 Nov 2026 | The owner's SL-CP-2 decisions made on P-34's branch (CTX-D-099 (15)): the P-34 and P-40 entries, BP-CR-08, Section 9's SB-T-08 row, BP-OT-12, the trace row of SL-A3-08, amendment BP-A-34. From the P-34 report (BP-L-8, CTX-D-100): the P-34 entry records `tools/loc.sh` 30 (S). For the P-35 spec (BP-L-1, CTX-D-101): the P-35 entry's size (estimate), builds, requirements and tests. No behaviour of Vigil changes. |
 | 1.40 | 30 Nov 2026 | From the P-35 report (BP-L-8, CTX-D-102): the P-35 entry records `tools/loc.sh` 1,919 (M); amendment BP-A-35 (`40-demo-cut` DC-TX-07, a comparison without a value); BP-A-34 written into `10-product-map` v1.4, `20-domain-model` v1.7 (trace row), `30-jazz-storyboard` v1.5, `40-demo-cut` v1.4 and `50-architecture` v1.13. For the P-36 spec (BP-L-1, CTX-D-103): the P-36 entry's size (estimate), builds, requirements and tests; amendment BP-A-36 (`20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15, AR-I-04). No behaviour of Vigil changes. |
+| 1.41 | 30 Nov 2026 | From the P-36 report (BP-L-8, CTX-D-104): the P-36 entry records `tools/loc.sh` 1,977 (M). The owner's decision (CTX-D-105 (1)): P-37 is split into P-37 Workflow editor screen (L) and the new package P-45 Workflow test replay, publish and versions screens (M), after P-37 and before P-38; the P-37 and P-38 entries, the new P-45 entry, Sections 7.7, 8.1, 10.1 (BP-W-02) and 13. For the P-37 spec (BP-L-1, CTX-D-105): the P-37 entry; amendment BP-A-37 (`40-demo-cut` DC-TX-07, the "Branch name" message). No behaviour of Vigil changes. |

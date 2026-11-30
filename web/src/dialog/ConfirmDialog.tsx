@@ -7,6 +7,8 @@ import styles from "./dialog.module.css";
 export interface ConfirmDialogProps {
   question: string;
   confirmLabel: string;
+  /** The cancelling button's label; "Cancel" when not given (P-37 spec Section 6.7 item 2). */
+  cancelLabel?: string;
   tone: "primary" | "destructive";
   open: boolean;
   onConfirm: () => void;
@@ -52,7 +54,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           className={styles.cancel}
           onClick={props.onCancel}
         >
-          Cancel
+          {props.cancelLabel ?? "Cancel"}
         </button>
         <button
           type="button"

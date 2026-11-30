@@ -221,3 +221,37 @@
   outline: 2px solid var(--vd-accent-500);
   box-shadow: var(--vd-focus-ring);
 }
+
+/* The editing canvas of the workflow editor (VD-C-32, P-37): the same cards and connections, filling its column; the
+   additions of VD-C-32 (complete list). The run band above is unchanged. */
+.editing {
+  height: 100%;
+}
+
+.editing :global(.react-flow__node.selected) > .card {
+  outline: 2px solid var(--vd-accent-500);
+  outline-offset: 1px;
+}
+
+.editing :global(.react-flow__edge.selected .react-flow__edge-path) {
+  stroke: var(--vd-accent-500);
+  stroke-width: 2px;
+}
+
+.editing[data-mode="editing"] :global(.react-flow__handle) {
+  cursor: crosshair;
+}
+
+.editing[data-mode="editing"] :global(.react-flow__handle):hover {
+  border-color: var(--vd-accent-500);
+}
+
+.editing :global(.react-flow__connection-path) {
+  fill: none;
+  stroke: var(--vd-accent-500);
+  stroke-width: 1.5px;
+}
+
+.editing :global(.react-flow__node.dragging) {
+  cursor: grabbing;
+}

@@ -3,7 +3,9 @@ import { expect, it } from "vitest";
 import type { Answer } from "../api/client";
 import { apiGet } from "../api/client";
 import type { components } from "../api/generated/vigil-api";
+import { SCREEN_NAME } from "../editor/WorkflowPage";
 import { LAZY_SCREENS, ROUTE_TABLE, routes } from "./routes";
+import { titleOf } from "./title";
 
 const BRANDING = {
   product_display_name: "Techfinity",
@@ -26,6 +28,7 @@ it("AR-W-01 the route table of P-28", () => {
     "/m/acknowledge/:incidentId",
     "/m/approve/:requestId",
     "/dashboard",
+    "/workflow",
     "/",
     "*",
   ]);
@@ -37,7 +40,6 @@ it("AR-W-01 the route table of P-28", () => {
 
 it("AR-W-01 every other path, the paths not built yet included, shows the not-found state", () => {
   for (const path of [
-    "/workflow",
     "/setup",
     "/routing",
     "/ai",
@@ -97,7 +99,7 @@ it("AR-W-01 /dashboard follows /m/approve/:requestId and is not lazy", () => {
   expect(paths.indexOf("/dashboard")).toBe(
     paths.indexOf("/m/approve/:requestId") + 1,
   );
-  expect(paths.indexOf("/dashboard")).toBe(paths.indexOf("/") - 1);
+  expect(paths.indexOf("/dashboard")).toBe(paths.indexOf("/workflow") - 1);
   expect(ROUTE_TABLE).toContainEqual({
     path: "/dashboard",
     screen: "dashboard",
@@ -106,6 +108,14 @@ it("AR-W-01 /dashboard follows /m/approve/:requestId and is not lazy", () => {
   const route = routes(BRANDING).find((r) => r.id === "dashboard")!;
   const element = route.element as { type?: { name?: string } };
   expect(element.type?.name).toBe("DashboardPage");
+});
+
+it("AR-W-01 /workflow is the workflow editor", () => {
+  expect(screenOf("/workflow")).toBe("workflow");
+  expect(screenOf("/workflow/more")).toBe("not-found");
+  const paths = ROUTE_TABLE.map((route) => route.path);
+  expect(paths.indexOf("/workflow")).toBe(paths.indexOf("/") - 1);
+  expect(LAZY_SCREENS as readonly string[]).toContain("workflow");
 });
 
 it("SL-A4-04 /m/acknowledge/{id} is the Acknowledge page", () => {
@@ -127,7 +137,12 @@ it("AR-I-102 the Approval address takes a request id", () => {
 });
 
 it("AR-W-07 the workspace and the mobile pages are the lazy screens", () => {
-  expect([...LAZY_SCREENS]).toEqual(["workspace", "acknowledge", "approve"]);
+  expect([...LAZY_SCREENS]).toEqual([
+    "workspace",
+    "acknowledge",
+    "approve",
+    "workflow",
+  ]);
   for (const route of routes(BRANDING)) {
     const lazy = (LAZY_SCREENS as readonly string[]).includes(route.id!);
     const element = route.element as {
@@ -164,4 +179,9 @@ it("BP-R-13 the API client uses the generated types", () => {
     true,
     true,
   ]);
+});
+
+it("DC-U-15 the tab title Workflow — {product}", () => {
+  expect(SCREEN_NAME).toBe("Workflow");
+  expect(titleOf(SCREEN_NAME, "Techfinity")).toBe("Workflow — Techfinity");
 });
