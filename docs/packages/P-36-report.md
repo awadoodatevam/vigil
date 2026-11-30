@@ -6,7 +6,7 @@
 | Branch | `p-36-test-replay` |
 | Pin date (BP-R-08) | 30 November 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | GATE_STATE |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): `deploy/local.sh up`, `deploy/local.sh e2e`, `with-playwright.sh` and `deploy/local.sh down --volumes` all passed (Section 8). `tools/loc.sh` 1,977 (size M). No owner-run steps. |
 
 ## 1. What was built
 
@@ -78,15 +78,20 @@ None (spec Section 9).
 
 None (no owner-run steps). Done-check item 3, run in this session:
 
-DONECHECK3
+- `deploy/local.sh up --profile test`: exit 0 ("Tenant … is ready at demo.vigil.test.").
+- `deploy/local.sh e2e`: **54 passed** (21.2 s), exit 0.
+- `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` (mode `immediate`): exit 0; the storm driver passed 33 of 33 checks (result file `storm-immediate-20261130T045508Z.json`), "AR-Q-07 passed: no secret of the installation in the log of this run.", and the 33 `@storm` Playwright tests passed (3.3 min): live runs are unchanged.
+- `deploy/local.sh down --volumes`: exit 0.
 
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
-LOC_LINE
+1,977 (size M: at most 2,000, BP-R-05). By file: `TestModeSteps` about 490, `TestReplays` about 370, `TestReplayController` 238, `TestReplayRecords` 205, `TestRuns` 141, `Engine` 108, the rest (records, events, `EngineRecords`, `RunSteps`, `ActionGuard`, `LiveProducers`, `StepExecutionView`) under 100 each. Migrations, the OpenAPI file and tests are not counted.
 
 ## 10. Gate command result
 
-GATE_LINE
+`CLAUDE_CODE_REMOTE=true tools/check-all.sh`: **all checks passed**, exit 0 (commit `a0ee3ea` plus this report). Step (2) `./mvnw -B verify` BUILD SUCCESS in 23:41 min: Surefire 218 tests, Failsafe 839 tests, 0 failures, 0 errors (with the web build and its tests); step (3) ruff clean, pytest 584 passed, 1 skipped, 42 deselected (the lab tests are skipped: no change to the lab, BP-R-12 step (3)); steps (4) to (7) passed (shellcheck, data checks, compose validation, traceability).
+
+Earlier runs in this session: the first gate run failed in Surefire on `TestReplayApiIT` (Section 3 item 14); the second failed in Failsafe on `EngineReadsIT` (2) and `WorkspaceIT` (1) because of the stricter `routing_result` check (Section 3 item 15). Both were fixed before the passing run.
 
 ## 11. Follow-up items for later packages
 
