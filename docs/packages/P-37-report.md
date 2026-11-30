@@ -6,7 +6,7 @@
 | Branch | `p-37-workflow-editor` |
 | Pin date (BP-R-08) | 30 November 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | RESULT_STATE |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): `deploy/local.sh up`, `deploy/local.sh e2e`, `deploy/local.sh e2e editor`, `with-playwright.sh` and `deploy/local.sh down --volumes` all passed (Section 8). `tools/loc.sh` 2,999 (size L). No owner-run steps; the owner looks at the editor on the Mac before merging (spec Section 10 item 2). |
 
 ## 1. What was built
 
@@ -102,10 +102,22 @@ Screenshots of the `editor` suite (1280 × 720, in `docs/packages/P-37-screens/`
 
 ## 10. Gate command result
 
-RESULT_GATE
+`tools/check-all.sh` in this session, at the branch's last code commit: **all checks passed** (exit 0). Step (2) `./mvnw -B verify`: BUILD SUCCESS (Java unit tests 218, integration tests 839 + 13 + 37, no failure; web: lint, Prettier, `tsc --noEmit`, Vitest 64 files with 251 tests, build). Step (3): `ruff` clean; pytest 620 passed, 1 skipped, 6 deselected, with the tests marked `lab` (the branch changes `deploy/local.sh`, document feedback 5). Steps (4) to (7): shellcheck clean, the data checks 49 of 49, compose validation, traceability.
+
+The first gate run failed in step (3): three tests of `deploy/test_local_script.py` named the old exclusion list of `deploy/local.sh e2e`; they now include `@editor` (deviation 1), and the second run passed.
 
 ## 11. Follow-up items for later packages
 
 - P-45: "Test replay", "Publish" and "Versions" in the top bar (DC-S06-03), the red outline and the Problems list (DC-S06-05, DC-S06-12), the test replay dialog and panel (DC-S06-13) with the topic `test-replay:{id}` (add it to `topicQueries`), Publish and the Versions panel with rollback (DC-S06-14, DC-S06-15). `EditorView` takes the new top bar items and panels; the editing session (`session.ts`) tells whether there are unsaved changes ("Publish" and the draft replay are disabled with "Save the draft first.").
 - Document feedback 1 (set fields) and 3 (Fit at the zoom limit) for the owner.
 - P-38 (routing rules screen) can reuse `editor/fields.ts` (DC-TX-06 fields, operators and value lists) and the comparison row of `Branches.tsx`.
+
+## 12. Pull request text
+
+Title: `P-37: Workflow editor screen`
+
+Builds DC-S06 for viewing and editing: the route `/workflow` and the navigation item "Workflow"; Viewing and Editing modes; the top bar (without P-45's "Test replay", "Publish" and "Versions"); the palette of the eleven step types; the editing canvas on the run canvas's step cards (connect, select, move, delete, wheel and button zoom, pan, Fit); Auto layout with `elkjs` 0.12.2 (AR-W-04); the parameter panel with the inputs, defaults and notes of DC-TX-05 and the entry checks of DC-TX-07 (BP-A-37); undo and redo of the latest 100 changes; "Save draft"; the leave warning. The Playwright suite `editor` (`deploy/local.sh e2e editor`) runs SB-D02 step 1 in a browser and checks that the saved draft is version 1 with `draft_changes_for_version_2`.
+
+Requirement IDs built: SL-A4-06, SL-WE-01 to SL-WE-07, PM-M24-04, SL-A2-06, DC-S06-01 to DC-S06-11 (without P-45's parts), DC-TX-05, DC-TX-07, DC-U-04, DC-U-05, DC-U-09, DC-U-15, AR-W-01 to AR-W-05, BP-R-22, VD-R-01, VD-R-05, VD-R-10, VD-R-13, VD-L-07, VD-C-30 to VD-C-34, VD-S-10.
+
+Report: `docs/packages/P-37-report.md` (deviations in Section 3; document feedback 1, set fields with `includes`, needs the owner's decision). Screenshots: `docs/packages/P-37-screens/`.
