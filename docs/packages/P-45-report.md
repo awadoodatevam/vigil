@@ -72,10 +72,10 @@ None (no owner-run step). Done-check item 3 ran in this session (lab profile `te
 | `deploy/local.sh up --profile test` | Exit 0; tenant ready at `demo.vigil.test`. |
 | `deploy/local.sh e2e` | **54 passed**, exit 0 (every suite but `@storm`, `@control`, `@live`, `@editor`, then `@ai-down`). |
 | `deploy/local.sh e2e editor` | **30 passed** (1.4 min), exit 0: P-37's 21 and P-45's 9. (The first run failed in P-37's first test: the top bar wrap of deviation 1; fixed, then this run.) |
-| `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | STORM_RESULT_PLACEHOLDER |
-| `deploy/local.sh down --volumes` | DOWN_RESULT_PLACEHOLDER |
+| `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | Exit 0: the driver in mode `immediate` with 33 `PASS` lines and no `FAIL` (SB-S01 to SB-S09, SB-TL-05, SB-R-06; AR-Q-07 "no secret of the installation in the log of this run"), result file `storm-immediate-20261130T110309Z.json`; the suite `storm` **35 passed** (3.5 min), with the two replay tests of Section 2 (the storm incident is INC-0002; the draft replay: "Completed", the routing line "Routing (dry run, rules revision 1): P1, owner Database Operations, informed VAS Service Owners", 14 lines each with "Test", the notes of DC-TX-09). (The first run had 34 of 35: the draft replay test also expected a simulated escalation, deviation 4; that expectation was removed, then this run.) |
+| `deploy/local.sh down --volumes` | Exit 0. |
 
-Screenshots in `docs/packages/P-45-screens/` (1280 × 720 full pages): SCREENS_PLACEHOLDER
+Screenshots in `docs/packages/P-45-screens/` (1280 × 720 full pages): `editor-problems.png` (a refused Publish: the warning notice, "Problems (5)" and the red ring on the new Condition with its panel), `editor-publish-dialog.png` (the Publish question for version 2), `editor-versions.png` ("Version 2 published." and the Versions panel with version 2's change list), `editor-replay-dialog.png` (the test replay dialog without an incident, over the Problems list and the Versions panel), `storm-replay-draft.png` (the test replay panel of INC-0002 on draft revision 2 after the storm run); 94 to 227 kB each.
 
 ## 9. Lines of production code
 
