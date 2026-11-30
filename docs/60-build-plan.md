@@ -3,7 +3,7 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.41 |
+| Version | 1.42 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
@@ -610,7 +610,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | L (estimate about 2,400, CTX-D-105 (1)); P-36; none |
+| Size; depends on; owner tasks | L (`tools/loc.sh` 2,999, CTX-D-106 (1)); P-36; none |
 | Builds | DC-S06 viewing and editing: the route and navigation item, modes and banner, top bar (without "Test replay", "Publish" and "Versions"), palette, step cards, connecting, selection, parameter panel with the inputs, defaults and notes of DC-TX-05 and the entry checks of DC-TX-07, undo and redo (AR-W-05), zoom, pan, Fit, Auto layout (AR-W-04, `elkjs`), save, leave warning; the look of `45-visual-design` v1.5; the Playwright suite `editor`. |
 | Requirements built | SL-A4-06 (editor); SL-WE-01 to SL-WE-07; PM-M24-04 (canvas, save); DC-S06-01 to DC-S06-11 (without P-45's parts); DC-TX-05; DC-TX-07 (entry messages, BP-A-37); DC-U-04, DC-U-15 (Workflow); AR-W-01 (`/workflow`), AR-W-02, AR-W-03 (editing), AR-W-04, AR-W-05; SL-A2-06 (editor); VD-L-07, VD-C-30 to VD-C-34, VD-S-10. |
 | Tests | Playwright (suite `editor`, after a reset): every editor action of SB-D02 step 1 in order and the save, the saved draft equal to version 1 with `draft_changes_for_version_2` (step id and positions aside); 50 changes undone and redone; the leave warning; Viewing mode for `presenter`; the editor at 1280 × 720. Vitest: defaults and step ids, the undo stack, entry checks, auto layout, the panel. |
@@ -620,9 +620,9 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M (estimate about 1,100, CTX-D-105 (1)); P-37; none |
+| Size; depends on; owner tasks | M (estimate about 1,150, CTX-D-107 (1)); P-37; none |
 | Builds | The rest of DC-S06: "Test replay", "Publish" and "Versions" in the top bar; the validation display (red outlines, the Problems list) on a replay and on Publish (DC-S06-12); the test replay dialog and panel with the topic `test-replay:{id}` (DC-S06-13); Publish with its confirmation (DC-S06-14, DC-U-11); the Versions panel with rollback and its confirmation (DC-S06-15, DC-U-11); the look its spec adds to `45-visual-design` (VD-R-13). |
-| Requirements built | SL-A4-06 (test replay, versions, publish, rollback); SL-WE-08, SL-WE-09 (display); PM-M24-04 (validation, test replay, publish, versions, rollback); DC-S06-01, DC-S06-03, DC-S06-05 (P-45's parts), DC-S06-12 to DC-S06-15; DC-U-10 ("Test"); DC-U-11 (Publish, Roll back); DC-TX-08, DC-TX-09, DC-TX-11 on the screen; DM-E49-R1; AR-I-04 (`test-replay`); SL-A2-06 (replay, publish, versions). |
+| Requirements built | SL-A4-06 (test replay, versions, publish, rollback); SL-WE-08, SL-WE-09 (display); PM-M24-04 (validation, test replay, publish, versions, rollback); DC-S06-01, DC-S06-03, DC-S06-05 (P-45's parts), DC-S06-12 to DC-S06-15; DC-U-10 ("Test"); DC-U-11 (Publish, Roll back); DC-TX-08, DC-TX-09, DC-TX-11 on the screen; DM-E49-R1; AR-I-04 (`test-replay`); AR-I-49 (the draft's violations, CTX-D-107 (2)); SL-A2-06 (replay, publish, versions); VD-L-08, VD-C-35 to VD-C-41. |
 | Tests | Playwright: SB-D02 step 3 (a replay of the storm incident's draft, with the routing as it is before P-38), step 4 (publish "Version 2 published.") and step 9 (the versions panel lines in order and the rollback "Version 3 published (rollback to version 1)."); a draft with problems: the Problems list, the red outlines and "The draft has {n} {problem or problems}. Fix them to publish.". |
 | Runs in | BP-E-01, BP-E-02 |
 
@@ -1030,6 +1030,7 @@ Written into the named documents at the close of this round, 12 Oct 2026: `00-co
 | BP-A-35 | `40-demo-cut` DC-TX-07 | CTX-D-102 (4) (30 Nov 2026), from the P-35 report's document feedback 1. In the `parameter_valid` problem "'{value}' is not a valid value for {field display name}", a comparison without a value names 'none' (DC-TX-00: an empty list is "none"). |
 | BP-A-36 | `20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15 (new), AR-I-04 | CTX-D-103 (3), (4) (30 Nov 2026, for P-36). DM-E-50 adds `routing_result`: Routing result (DM-V-09), Req N, "Test mode only: the dry-run result given at the start (DM-R-46); Condition and Notification steps read it." DM-E-51 adds `simulated_at`: Timestamp, Req N, "Test mode: the simulated clock when the step started (DM-R-47); copied into the test replay result's `path`." AR-E-15 (new): `TestReplayFinished`, producer `vigil-workflows`, payload the test replay id, consumer `vigil-api` (topic `test-replay`), published when a test replay result reaches `completed` or `failed`. AR-I-04's topic `test-replay:{test replay id}` reads "(AR-E-10 of that test-mode run and AR-E-15 of that test replay, DM-R-59)". |
 | BP-A-37 | `40-demo-cut` DC-TX-07 | CTX-D-105 (6) (30 Nov 2026, for P-37; carried by CTX-D-102 (6)): DC-TX-07 adds the row "Branch name" with the message "Branch name: must be 1 to 64 letters, digits, '.', '_' or '-'.", shown when a branch name that is not a Key (DM-V-04) is entered in the parameter panel (DC-S06-08). |
+| BP-A-38 | `40-demo-cut` DC-TX-06 | CTX-D-106 (3) (30 Nov 2026), from the P-37 report's document feedback 1: in DC-TX-06's "Value inputs", "`in`, `not_in` and set fields offer a choice of several" becomes "`in` and `not_in` offer a choice of several, and a set field with "includes" or "does not include" a choice of one" (DM-V-03: one value, or a list for `in` and `not_in`). |
 
 ### 17.3 Assumptions (complete list)
 
@@ -1122,3 +1123,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.39 | 29 Nov 2026 | The owner's SL-CP-2 decisions made on P-34's branch (CTX-D-099 (15)): the P-34 and P-40 entries, BP-CR-08, Section 9's SB-T-08 row, BP-OT-12, the trace row of SL-A3-08, amendment BP-A-34. From the P-34 report (BP-L-8, CTX-D-100): the P-34 entry records `tools/loc.sh` 30 (S). For the P-35 spec (BP-L-1, CTX-D-101): the P-35 entry's size (estimate), builds, requirements and tests. No behaviour of Vigil changes. |
 | 1.40 | 30 Nov 2026 | From the P-35 report (BP-L-8, CTX-D-102): the P-35 entry records `tools/loc.sh` 1,919 (M); amendment BP-A-35 (`40-demo-cut` DC-TX-07, a comparison without a value); BP-A-34 written into `10-product-map` v1.4, `20-domain-model` v1.7 (trace row), `30-jazz-storyboard` v1.5, `40-demo-cut` v1.4 and `50-architecture` v1.13. For the P-36 spec (BP-L-1, CTX-D-103): the P-36 entry's size (estimate), builds, requirements and tests; amendment BP-A-36 (`20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15, AR-I-04). No behaviour of Vigil changes. |
 | 1.41 | 30 Nov 2026 | From the P-36 report (BP-L-8, CTX-D-104): the P-36 entry records `tools/loc.sh` 1,977 (M). The owner's decision (CTX-D-105 (1)): P-37 is split into P-37 Workflow editor screen (L) and the new package P-45 Workflow test replay, publish and versions screens (M), after P-37 and before P-38; the P-37 and P-38 entries, the new P-45 entry, Sections 7.7, 8.1, 10.1 (BP-W-02) and 13. For the P-37 spec (BP-L-1, CTX-D-105): the P-37 entry; amendment BP-A-37 (`40-demo-cut` DC-TX-07, the "Branch name" message). No behaviour of Vigil changes. |
+| 1.42 | 30 Nov 2026 | From the P-37 report (BP-L-8, CTX-D-106): the P-37 entry records `tools/loc.sh` 2,999 (L); amendment BP-A-38 (`40-demo-cut` DC-TX-06, set fields take one value). For the P-45 spec (BP-L-1, CTX-D-107): the P-45 entry's size (estimate) and requirements. No behaviour of Vigil changes. |
