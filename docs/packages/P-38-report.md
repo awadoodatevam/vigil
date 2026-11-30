@@ -101,6 +101,16 @@ Earlier runs of this session failed twice: Prettier of `tests/e2e/` rewrote the 
 - P-39: DC-S11 shows the address change's `configuration_changed` event (area `sources`, before and after) and the routing rule changes.
 - `e2e.yml` does not run the suite `setup` (as the suite `editor`, spec 6.10); the owner runs `deploy/local.sh e2e setup` on the Mac before merging (BP-L-7).
 
+## 12. Pull request text
+
+Title: `P-38: Routing rules and setup screens`
+
+Builds the routing rules screen DC-S08 (`/routing`) and the setup screen DC-S07 (`/setup`) with their operations AR-I-55, AR-I-56 and AR-I-70 to AR-I-75: the rule cards and forms with the save and its refusals under their places; the source cards with the connection test and the address change (through `vigil-setup` and `vigil-connectors`, with its `configuration_changed` event); the service map import with the nesting limit of BP-A-39; the readiness gaps derived on every read; the navigation items "Routing rules" and "Setup"; the link of the strip's item (3) to the setup screen; the look of `45-visual-design` v1.8; the Playwright suite `setup`, and SB-D02 step 2 in the suite `storm`.
+
+Requirements: SL-A2-01, SL-A2-06, SL-A4-07, SL-A4-08, PM-M07-01, PM-M10-01, PM-M22-01, PM-M22-02, DM-E-81, DM-C-07, DC-S07-01 to DC-S07-04, DC-S08-01 to DC-S08-04, DC-S02-02, DC-U-04, DC-U-15, DC-U-16, DC-TX-06, DC-TX-10, DC-TX-11, AR-I-05, AR-I-55, AR-I-56, AR-I-70 to AR-I-75, AR-B-06, AR-W-01, VD-R-01, VD-R-05, VD-R-10, VD-R-13, VD-L-09, VD-L-10, VD-C-05, VD-C-42 to VD-C-47.
+
+Report: `docs/packages/P-38-report.md`.
+
 ## 13. Fix round 1
 
 From the Claude project review; the branch's commit `b5dea63` changes `45-visual-design` to v1.9 (VD-L-09, VD-C-47), built to here.
@@ -121,13 +131,3 @@ Results (this session, lab profile `test`):
 | `deploy/local.sh e2e` | **56 passed**, exit 0. |
 | `deploy/local.sh e2e setup` | **17 passed**, exit 0 (with the new VD-C-47 test). |
 | `deploy/local.sh down --volumes` | Exit 0. |
-
-## 12. Pull request text
-
-Title: `P-38: Routing rules and setup screens`
-
-Builds the routing rules screen DC-S08 (`/routing`) and the setup screen DC-S07 (`/setup`) with their operations AR-I-55, AR-I-56 and AR-I-70 to AR-I-75: the rule cards and forms with the save and its refusals under their places; the source cards with the connection test and the address change (through `vigil-setup` and `vigil-connectors`, with its `configuration_changed` event); the service map import with the nesting limit of BP-A-39; the readiness gaps derived on every read; the navigation items "Routing rules" and "Setup"; the link of the strip's item (3) to the setup screen; the look of `45-visual-design` v1.8; the Playwright suite `setup`, and SB-D02 step 2 in the suite `storm`.
-
-Requirements: SL-A2-01, SL-A2-06, SL-A4-07, SL-A4-08, PM-M07-01, PM-M10-01, PM-M22-01, PM-M22-02, DM-E-81, DM-C-07, DC-S07-01 to DC-S07-04, DC-S08-01 to DC-S08-04, DC-S02-02, DC-U-04, DC-U-15, DC-U-16, DC-TX-06, DC-TX-10, DC-TX-11, AR-I-05, AR-I-55, AR-I-56, AR-I-70 to AR-I-75, AR-B-06, AR-W-01, VD-R-01, VD-R-05, VD-R-10, VD-R-13, VD-L-09, VD-L-10, VD-C-05, VD-C-42 to VD-C-47.
-
-Report: `docs/packages/P-38-report.md`.
