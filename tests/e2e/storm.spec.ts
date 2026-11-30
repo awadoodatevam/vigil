@@ -1699,6 +1699,16 @@ test(
     expect(waitAck[3]).toBe("Escalation");
     expect(waitAck[6]).toMatch(ESCALATION_NOTE);
     await expect(panel.locator("p").last()).toHaveText(REPLAY_FOOTER);
+    // One grid for all the lines (VD-C-39 v1.7): the output chips of all lines start at the same x.
+    const chips = await panel
+      .locator("ol > li")
+      .evaluateAll((items) =>
+        items.map(
+          (li) => li.children[4].firstElementChild!.getBoundingClientRect().x,
+        ),
+      );
+    expect(chips).toHaveLength(lines.length);
+    expect(new Set(chips).size).toBe(1);
     await screenshot(admin, "storm-replay-draft");
   },
 );

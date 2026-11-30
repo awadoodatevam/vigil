@@ -349,8 +349,12 @@ it("VD-C-39 the panel's parts", () => {
   expect(body(".replayHeader")).toContain(
     "gap: var(--vd-space-2) var(--vd-space-3);",
   );
+  // One grid for all the lines; each line a subgrid row (v1.7).
+  expect(body(".replayLines")).toBe(
+    "display: grid; grid-template-columns: auto 32px minmax(140px, 1.2fr) minmax(100px, 0.8fr) auto 56px minmax(200px, 2fr); column-gap: 10px; margin: var(--vd-space-3) 0 0; padding: 0; list-style: none;",
+  );
   expect(body(".replayLine")).toBe(
-    "display: grid; grid-template-columns: auto 32px minmax(140px, 1.2fr) minmax(100px, 0.8fr) auto 56px minmax(200px, 2fr); column-gap: 10px; align-items: start; padding: var(--vd-space-2) 0;",
+    "display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: start; padding: var(--vd-space-2) 0;",
   );
   expect(body(".replayLine + .replayLine")).toBe(
     "border-top: 1px solid var(--vd-border-2);",

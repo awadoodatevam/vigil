@@ -264,19 +264,11 @@ async function fit() {
 }
 
 /**
- * Keeps the canvas where it is on the screen (P-45): "Unsaved changes" and "Save the draft first." wrap the top bar to
- * two rows at 1280 px, which would move the canvas 32 px down; the page is scrolled by the top bar's change of height.
+ * Scrolls the page by 32 px (P-45, VD-C-30 v1.7): in Editing mode the top bar's controls stand on a second row of their
+ * own, so the editor row is 32 px lower than P-37's tests were written for; the scroll puts the canvas where it was.
  */
-async function keepCanvasInPlace() {
-  await page.evaluate(() => {
-    const bar = document.querySelector("[data-testid=top-bar]")!;
-    let height = bar.getBoundingClientRect().height;
-    new ResizeObserver(() => {
-      const now = bar.getBoundingClientRect().height;
-      window.scrollBy(0, now - height);
-      height = now;
-    }).observe(bar);
-  });
+async function keepP37Position() {
+  await page.evaluate(() => window.scrollTo(0, 32));
 }
 
 /** Opens the editor fresh (accepting the browser's leave warning) in Editing mode. */
@@ -290,7 +282,7 @@ async function openEditor(banner = BANNER): Promise<void> {
   await expect(page.getByText(banner)).toBeVisible();
   await expect(page.locator(".react-flow__node").first()).toBeVisible();
   await page.waitForTimeout(300);
-  await keepCanvasInPlace();
+  await keepP37Position();
 }
 
 async function setField(label: string, value: string) {
@@ -348,7 +340,7 @@ test(
     // "Edit draft" starts the draft from version 1.
     await button("Edit draft").click();
     await expect(page.getByText(BANNER)).toBeVisible();
-    await keepCanvasInPlace();
+    await keepP37Position();
     await expect(topBar()).toContainText("Draft revision 1");
     await expect(palette()).toBeVisible();
 
@@ -710,11 +702,8 @@ test("SL-WE-06 zoom, pan, Fit and Auto layout", TAG, async () => {
   await expect(topBar()).not.toContainText("Unsaved changes", {
     timeout: 10_000,
   });
-  await expect
-    .poll(async () =>
-      Math.abs((await node("s-severity").boundingBox())!.y - laid.y),
-    )
-    .toBeLessThan(1);
+  const back = (await node("s-severity").boundingBox())!;
+  expect(Math.abs(back.y - laid.y)).toBeLessThan(1);
   await button("Undo").click();
   await expect(topBar()).toContainText("Unsaved changes");
   await button("Redo").click();
@@ -1111,6 +1100,27 @@ async function contrastPairs(selectors: string) {
 
 let condition = "";
 
+test(
+  "VD-C-30 the canvas does not move when Unsaved changes and Save the draft first appear",
+  TAG,
+  async () => {
+    await openEditor();
+    await expect(topBar()).not.toContainText("Unsaved changes");
+    const before = (await canvas().boundingBox())!;
+    const bar = (await topBar().boundingBox())!;
+    // The first change of the editing session.
+    await fit();
+    await dragStep("s-resolve-2", 0, 40);
+    await expect(topBar()).toContainText("Unsaved changes");
+    await expect(topBar()).toContainText("Save the draft first.");
+    expect(await canvas().boundingBox()).toEqual(before);
+    expect((await topBar().boundingBox())!.height).toBe(bar.height);
+    await button("Undo").click();
+    await expect(topBar()).not.toContainText("Unsaved changes");
+    expect(await canvas().boundingBox()).toEqual(before);
+  },
+);
+
 test("SL-WE-08 a draft with a problem is not published", TAG, async () => {
   await openEditor();
   condition = await addUnconnectedCondition();
@@ -1447,6 +1457,7 @@ test("VD-R-05 the text pairs of P-45's parts", TAG, async () => {
     expect(pair.ratio, pair.text).toBeGreaterThanOrEqual(4.5);
   }
   await topButton("Test replay").click();
+  await expect(dialogOpen().getByLabel("Workflow")).toBeVisible();
   const dialog = await contrastPairs("dialog[open] *");
   expect(dialog.length).toBeGreaterThan(3);
   for (const pair of dialog) {

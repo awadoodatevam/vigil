@@ -83,6 +83,12 @@
   margin-left: auto;
 }
 
+/* VD-C-30 v1.7: in Editing mode the controls stand on a second row of their own. */
+.controls[data-own-row="true"] {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+
 .control {
   display: flex;
   flex-direction: column;
@@ -508,7 +514,13 @@ dialog.replayDialog button:disabled {
   color: var(--vd-text);
 }
 
+/* One grid for all the lines, each line a subgrid row, so every column lines up from line to line (VD-C-39 v1.7). */
 .replayLines {
+  display: grid;
+  grid-template-columns:
+    auto 32px minmax(140px, 1.2fr) minmax(100px, 0.8fr) auto 56px
+    minmax(200px, 2fr);
+  column-gap: 10px;
   margin: var(--vd-space-3) 0 0;
   padding: 0;
   list-style: none;
@@ -516,10 +528,8 @@ dialog.replayDialog button:disabled {
 
 .replayLine {
   display: grid;
-  grid-template-columns:
-    auto 32px minmax(140px, 1.2fr) minmax(100px, 0.8fr) auto 56px
-    minmax(200px, 2fr);
-  column-gap: 10px;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
   align-items: start;
   padding: var(--vd-space-2) 0;
 }

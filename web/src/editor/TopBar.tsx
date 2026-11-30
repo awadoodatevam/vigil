@@ -1,7 +1,8 @@
 // The editor's top bar (DC-S06-03, VD-C-30, VD-C-35; P-37 spec Section 6.4 item 2, P-45 spec Section 6.3): "Workflow:
 // {name}"; "Active: version {n}"; in Editing mode "Draft revision {r}" and "Unsaved changes"; then the controls of each
 // mode, with their action-failed lines and the save feedback. "Test replay", "Publish" and "Versions" are shown when
-// their props are given (the viewer's permissions).
+// their props are given (the viewer's permissions). In Editing mode the controls stand on a second row of their own
+// (VD-C-30 v1.7), so the bar keeps one height while the texts of the first row come and go.
 import { Refused } from "./inputs";
 import styles from "./editor.module.css";
 
@@ -56,7 +57,10 @@ export function TopBar(props: TopBarProps) {
       {editing && props.unsaved && (
         <span className={styles.unsaved}>Unsaved changes</span>
       )}
-      <div className={styles.controls}>
+      <div
+        className={styles.controls}
+        data-own-row={editing ? "true" : undefined}
+      >
         {!editing && props.canEdit && (
           <div className={styles.control}>
             <button
