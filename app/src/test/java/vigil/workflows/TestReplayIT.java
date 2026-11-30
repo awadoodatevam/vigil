@@ -321,8 +321,7 @@ class TestReplayIT {
    */
   private UUID[] failedRun(boolean publish) {
     JdbcClient app = f.demo.app.context().getBean(JdbcClient.class);
-    ApplicationEventPublisher events =
-        f.demo.app.context().getBean(ApplicationEventPublisher.class);
+    ApplicationEventPublisher events = f.demo.app.context();
     return f.tx.execute(
         status -> {
           UUID id = f.replay(storm, TestReplaySubject.VERSION, 1);
@@ -450,7 +449,9 @@ class TestReplayIT {
       String name = table.get("table_schema") + "." + table.get("table_name");
       String sql =
           "SELECT count(*)::text"
-              + (Boolean.TRUE.equals(table.get("updated")) ? " || ' ' || max(updated_at)" : "")
+              + (Boolean.TRUE.equals(table.get("updated"))
+                  ? " || ' ' || coalesce(max(updated_at)::text, '')"
+                  : "")
               + " FROM "
               + name;
       records.put(name, List.of(postgres.sql(sql).query(String.class).single()));

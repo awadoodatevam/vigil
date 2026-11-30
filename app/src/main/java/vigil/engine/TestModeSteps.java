@@ -97,20 +97,17 @@ final class TestModeSteps {
 
   private TestModeSteps() {}
 
+  private static Outcome of(String output, String note, Instant endsAt) {
+    return new Outcome(output, note, endsAt, null, null, null);
+  }
+
   /** The outcome of the step in test mode. */
   static Outcome step(RunContent.Step step, Context context) {
     JsonNode parameters = step.parameters();
     Instant now = context.now();
     return switch (step.type()) {
-      case TRIGGER -> new Outcome(NEXT, null, now, null, null, null);
-      case CONDITION ->
-          new Outcome(
-              Conditions.output(conditionIncident(context), parameters),
-              null,
-              now,
-              null,
-              null,
-              null);
+      case TRIGGER -> of(NEXT, null, now);
+      case CONDITION -> of(Conditions.output(conditionIncident(context), parameters), null, now);
       case DIAGNOSTIC -> stored(step, context, "failed");
       case AI_TASK ->
           stored(
@@ -121,18 +118,8 @@ final class TestModeSteps {
       case APPROVAL -> approval(step, context);
       case ACTION -> action(step, context);
       case ESCALATION -> escalation(step, context);
-      case NOTIFICATION ->
-          new Outcome(
-              "sent",
-              cut(
-                  "Simulated: would notify "
-                      + teamNames(recipients(parameters, context), context)
-                      + "."),
-              now,
-              null,
-              null,
-              null);
-      case TICKET -> new Outcome("done", "Simulated: no ticket change.", now, null, null, null);
+      case NOTIFICATION -> of("sent", notifyNote(parameters, context), now);
+      case TICKET -> of("done", "Simulated: no ticket change.", now);
       case WAIT -> waitStep(parameters, context);
     };
   }
@@ -194,7 +181,7 @@ final class TestModeSteps {
   private static Outcome stored(RunContent.Step step, Context context, String withoutOutput) {
     Optional<StepExecutionView> found = nextStored(step, context);
     if (found.isEmpty()) {
-      return new Outcome(withoutOutput, NO_STORED, context.now(), null, null, null);
+      return of(withoutOutput, NO_STORED, context.now());
     }
     StepExecutionView stored = found.get();
     Duration took = Duration.between(stored.startedAt(), stored.finishedAt());
@@ -402,6 +389,11 @@ final class TestModeSteps {
 
   // Notification.
 
+  private static String notifyNote(JsonNode parameters, Context context) {
+    return cut(
+        "Simulated: would notify " + teamNames(recipients(parameters, context), context) + ".");
+  }
+
   private static List<String> recipients(JsonNode parameters, Context context) {
     List<String> keys = new ArrayList<>();
     for (JsonNode recipient : parameters.path("recipients")) {
@@ -426,33 +418,16 @@ final class TestModeSteps {
     Instant now = context.now();
     if (!"until_event".equals(parameters.path("mode").asString(""))) {
       long duration = parameters.path("duration").asLong(0);
-      return new Outcome(
-          "timed_out",
-          "Simulated wait of " + seconds(duration) + ".",
-          now.plusSeconds(duration),
-          null,
-          null,
-          null);
+      return of(
+          "timed_out", "Simulated wait of " + seconds(duration) + ".", now.plusSeconds(duration));
     }
     long timeout = parameters.path("timeout").asLong(0);
     Instant acknowledged = context.incident().acknowledgedAt();
     if (acknowledged != null && !acknowledged.isAfter(now.plusSeconds(timeout))) {
       Instant at = acknowledged.isAfter(now) ? acknowledged : now;
-      return new Outcome(
-          "event_received",
-          "Acknowledged at " + offset(acknowledged, context) + ".",
-          at,
-          null,
-          null,
-          null);
+      return of("event_received", "Acknowledged at " + offset(acknowledged, context) + ".", at);
     }
-    return new Outcome(
-        "timed_out",
-        "Timed out after " + seconds(timeout) + ".",
-        now.plusSeconds(timeout),
-        null,
-        null,
-        null);
+    return of("timed_out", "Timed out after " + seconds(timeout) + ".", now.plusSeconds(timeout));
   }
 
   // Texts (DC-TX-09, DC-U-07 (3)).

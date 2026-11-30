@@ -117,10 +117,17 @@ class TestReplays {
     return engine.runs(tenantId, incidentId).stream().anyMatch(run -> run.mode() == RunMode.LIVE);
   }
 
+  /** The subject of a replay: the version or the draft with its validation result. */
+  private record Subject(WorkflowVersionView version, WorkflowDraftView draft, UUID validationId) {
+
+    String contentJson() {
+      return version == null ? draft.contentJson() : version.contentJson();
+    }
+  }
+
   /** PM-M11-08 with DM-R-68, in one transaction that locks the workflow row. */
-  UUID start(
-      TenantId tenantId, UUID userId, UUID incidentId, TestReplaySubject subject, long number) {
-    Workflows.require(tenantId, userId, incidentId, subject);
+  UUID start(TenantId tenantId, UUID userId, UUID incidentId, TestReplaySubject kind, long number) {
+    Workflows.require(tenantId, userId, incidentId, kind);
     if (!identity.hasPermission(tenantId, userId, Permission.RUN_TEST_REPLAY)) {
       throw new VigilError(VigilError.Code.FORBIDDEN);
     }
@@ -131,7 +138,7 @@ class TestReplays {
               .orElseThrow(() -> new VigilError(VigilError.Code.NOT_FOUND));
           WorkflowVersionView version = null;
           WorkflowDraftView draft = null;
-          if (subject == TestReplaySubject.VERSION) {
+          if (kind == TestReplaySubject.VERSION) {
             version =
                 workflows
                     .versionByNumber(tenantId, number)
@@ -148,10 +155,9 @@ class TestReplays {
                   .incident(tenantId, incidentId)
                   .orElseThrow(() -> new VigilError(VigilError.Code.NOT_FOUND));
           Instant now = Timestamps.now(clock);
-          UUID id = Ids.newId();
-          UUID validationId = null;
+          Start row = new Start(Ids.newId(), incidentId, userId, now, null);
           if (draft != null) {
-            validationId = Ids.newId();
+            UUID validationId = Ids.newId();
             List<Validation.Violation> violations =
                 Validation.of(draft.contentJson(), editing.references(tenantId));
             workflows.insertValidationResult(
@@ -163,130 +169,78 @@ class TestReplays {
                 WorkflowPartCheck.JSON.writeValueAsString(
                     WorkflowEditing.violationMaps(violations)),
                 now);
-            if (!violations.isEmpty()) {
-              int n = violations.size();
+            row = row.with(new Subject(null, draft, validationId));
+            int n = violations.size();
+            if (n > 0) {
               return failed(
-                  tenantId,
-                  id,
-                  incidentId,
-                  null,
-                  draft,
-                  validationId,
-                  userId,
-                  "The draft has " + n + (n == 1 ? " problem." : " problems."),
-                  now);
+                  tenantId, row, "The draft has " + n + (n == 1 ? " problem." : " problems."));
             }
+          } else {
+            row = row.with(new Subject(version, null, null));
           }
           if (incident.state() == IncidentState.FORMING
               || incident.state() == IncidentState.MERGED) {
-            return failed(
-                tenantId,
-                id,
-                incidentId,
-                version,
-                draft,
-                validationId,
-                userId,
-                FORMING_OR_MERGED,
-                now);
+            return failed(tenantId, row, FORMING_OR_MERGED);
           }
           if (!hasLiveRun(tenantId, incidentId)) {
-            return failed(
-                tenantId, id, incidentId, version, draft, validationId, userId, NO_RUN, now);
+            return failed(tenantId, row, NO_RUN);
           }
           EvaluationView evaluation =
               routing.evaluate(tenantId, WORKFLOWS, incidentId, RequestedBy.TEST_REPLAY);
-          records.insert(
-              tenantId,
-              row(
-                  id,
-                  incidentId,
-                  version,
-                  draft,
-                  validationId,
-                  evaluation.id(),
-                  userId,
-                  TestReplayState.RUNNING,
-                  now,
-                  null,
-                  null),
-              now);
+          records.insert(tenantId, row.row(TestReplayState.RUNNING, evaluation.id(), null), now);
+          Subject subject = row.subject();
           UUID run =
               engine.startTestRun(
                   tenantId,
                   WORKFLOWS,
                   incidentId,
-                  id,
-                  version == null ? null : version.id(),
-                  draft == null ? null : draft.id(),
-                  draft == null ? null : draft.revision(),
-                  version == null ? draft.contentJson() : version.contentJson(),
+                  row.id(),
+                  subject.version() == null ? null : subject.version().id(),
+                  subject.draft() == null ? null : subject.draft().id(),
+                  subject.draft() == null ? null : subject.draft().revision(),
+                  subject.contentJson(),
                   evaluation.result());
-          records.setTestRun(tenantId, id, run, now);
-          LOG.info("test replay {} of incident {} started", id, incidentId);
-          return id;
+          records.setTestRun(tenantId, row.id(), run, now);
+          LOG.info("test replay {} of incident {} started", row.id(), incidentId);
+          return row.id();
         });
   }
 
   /** A result created {@code failed}: finished when started, announced at once. */
-  private UUID failed(
-      TenantId tenantId,
-      UUID id,
-      UUID incidentId,
-      WorkflowVersionView version,
-      WorkflowDraftView draft,
-      UUID validationId,
-      UUID userId,
-      String reason,
-      Instant now) {
-    records.insert(
-        tenantId,
-        row(
-            id,
-            incidentId,
-            version,
-            draft,
-            validationId,
-            null,
-            userId,
-            TestReplayState.FAILED,
-            now,
-            now,
-            reason),
-        now);
-    events.publishEvent(new TestReplayFinished(tenantId, id));
-    LOG.info("test replay {} of incident {} failed at its start", id, incidentId);
-    return id;
+  private UUID failed(TenantId tenantId, Start start, String reason) {
+    records.insert(tenantId, start.row(TestReplayState.FAILED, null, reason), start.now());
+    events.publishEvent(new TestReplayFinished(tenantId, start.id()));
+    LOG.info("test replay {} of incident {} failed at its start", start.id(), start.incidentId());
+    return start.id();
   }
 
-  private static Row row(
-      UUID id,
-      UUID incidentId,
-      WorkflowVersionView version,
-      WorkflowDraftView draft,
-      UUID validationId,
-      UUID evaluationId,
-      UUID userId,
-      TestReplayState state,
-      Instant startedAt,
-      Instant finishedAt,
-      String reason) {
-    return new Row(
-        id,
-        incidentId,
-        draft == null ? TestReplaySubject.VERSION : TestReplaySubject.DRAFT,
-        version == null ? null : version.id(),
-        draft == null ? null : draft.id(),
-        draft == null ? null : draft.revision(),
-        validationId,
-        evaluationId,
-        null,
-        state,
-        List.of(),
-        Actor.user(userId),
-        startedAt,
-        finishedAt,
-        reason);
+  /** A replay being started: its id, incident, user, start time and subject. */
+  private record Start(UUID id, UUID incidentId, UUID userId, Instant now, Subject subject) {
+
+    Start with(Subject chosen) {
+      return new Start(id, incidentId, userId, now, chosen);
+    }
+
+    /** The result to insert; finished at its start unless {@code running}. */
+    Row row(TestReplayState state, UUID evaluationId, String reason) {
+      WorkflowDraftView draft = subject.draft();
+      return new Row(
+          id,
+          incidentId,
+          draft == null ? TestReplaySubject.VERSION : TestReplaySubject.DRAFT,
+          subject.version() == null ? null : subject.version().id(),
+          draft == null ? null : draft.id(),
+          draft == null ? null : draft.revision(),
+          subject.validationId(),
+          evaluationId,
+          null,
+          state,
+          List.of(),
+          Actor.user(userId),
+          now,
+          state == TestReplayState.RUNNING ? null : now,
+          reason);
+    }
   }
 
   /**
