@@ -60,8 +60,20 @@ class RunSteps {
       String wakeReason,
       boolean reconcile) {}
 
-  /** The outcome of part (2): an answer (with a guard refusal reason) or a failed call. */
-  private record Result(StepAnswer answer, String refusalReason, boolean failed) {}
+  /**
+   * The outcome of part (2): an answer (with a guard refusal reason), a test-mode outcome, or a
+   * failed call.
+   */
+  private record Result(
+      StepAnswer answer, String refusalReason, boolean failed, TestModeSteps.Outcome test) {
+
+    Result(StepAnswer answer, String refusalReason, boolean failed) {
+      this(answer, refusalReason, failed, null);
+    }
+  }
+
+  /** DM-R-47: a test-mode run ends after this many step executions. */
+  static final long STEP_LIMIT = 1000;
 
   private final EngineRecords records;
   private final Runs runs;
@@ -69,6 +81,7 @@ class RunSteps {
   private final HandOffs handOffs;
   private final ActiveTenants activeTenants;
   private final IncidentService incidents;
+  private final TestRuns testRuns;
   private final TransactionTemplate tx;
   private final Clock clock;
 
@@ -79,6 +92,7 @@ class RunSteps {
       HandOffs handOffs,
       ActiveTenants activeTenants,
       IncidentService incidents,
+      TestRuns testRuns,
       PlatformTransactionManager transactionManager,
       Clock clock) {
     this.records = records;
@@ -87,6 +101,7 @@ class RunSteps {
     this.handOffs = handOffs;
     this.activeTenants = activeTenants;
     this.incidents = incidents;
+    this.testRuns = testRuns;
     this.tx = new TransactionTemplate(transactionManager);
     this.clock = clock;
   }
@@ -143,7 +158,8 @@ class RunSteps {
     if (step.retryDueAt != null) {
       return step.retryDueAt.isAfter(now) ? null : reevaluate(run, step, "retry", false, now);
     }
-    boolean reconcile = step.stepType == StepType.ACTION && step.namedOutput == null;
+    boolean reconcile =
+        run.mode == RunMode.LIVE && step.stepType == StepType.ACTION && step.namedOutput == null;
     return reevaluate(run, step, "resume", reconcile, now);
   }
 
@@ -189,6 +205,9 @@ class RunSteps {
     step.state = StepExecutionState.RUNNING;
     step.startedAt = now;
     step.evaluationCount = 1;
+    if (run.mode == RunMode.TEST) {
+      step.simulatedAt = run.simulatedNow;
+    }
     records.insertStep(run.tenantId, step, now);
     run.currentStepExecutionId = step.id;
     run.nextStepId = null;
@@ -218,6 +237,10 @@ class RunSteps {
   private Result invoke(Call call) {
     try {
       StepType type = call.step().stepType;
+      if (call.run().mode == RunMode.TEST) {
+        return new Result(
+            null, null, false, testRuns.compute(call.run(), call.step(), call.content()));
+      }
       if (call.reconcile()) {
         return new Result(handlers.reconcile(stepCall(call)), null, false);
       }
@@ -326,9 +349,11 @@ class RunSteps {
     if (run.state != RunState.RUNNING
         || !step.id.equals(run.currentStepExecutionId)
         || step.state != StepExecutionState.RUNNING) {
-      handlers.cancel(
-          new StepCancel(
-              tenantId, run.id, run.incidentId, step.id, new Key(step.stepId), step.stepType));
+      if (run.mode == RunMode.LIVE) {
+        handlers.cancel(
+            new StepCancel(
+                tenantId, run.id, run.incidentId, step.id, new Key(step.stepId), step.stepType));
+      }
       return false;
     }
     if (result.failed()) {
@@ -338,6 +363,9 @@ class RunSteps {
     step.timerId = null;
     step.failedAttempts = 0;
     step.retryDueAt = null;
+    if (result.test() != null) {
+      return storeTest(run, step, result.test(), now);
+    }
     if (result.answer() instanceof Completed completed) {
       step.namedOutput = completed.namedOutput().value();
       step.resultRef = completed.resultRef();
@@ -379,6 +407,37 @@ class RunSteps {
     }
     runs.stepChanged(run, step);
     return false;
+  }
+
+  /**
+   * Part (3) of a test-mode step: its output, note, state, result reference and refusal reason, and
+   * the run's simulated clock at the step's end; the step limit of DM-R-47 before the next step.
+   */
+  private boolean storeTest(RunRow run, StepRow step, TestModeSteps.Outcome outcome, Instant now) {
+    step.namedOutput = outcome.namedOutput();
+    step.testNote = outcome.note();
+    step.stepState = outcome.stepState();
+    step.resultRef = outcome.resultRef();
+    step.refusalReason = outcome.refusalReason();
+    step.finishedAt = now;
+    step.state = StepExecutionState.COMPLETED;
+    records.updateStep(run.tenantId, step, now);
+    if (outcome.endsAt().isAfter(run.simulatedNow)) {
+      run.simulatedNow = outcome.endsAt().truncatedTo(ChronoUnit.MILLIS);
+    }
+    runs.stepChanged(run, step);
+    var target = RunContent.parse(run.content).target(step.stepId, step.namedOutput);
+    if (target.isEmpty()) {
+      runs.end(run, RunState.FINISHED, EndReason.PATH_ENDED, null, now);
+      return false;
+    }
+    if (records.stepCount(run.tenantId, run.id) >= STEP_LIMIT) {
+      runs.end(run, RunState.FAILED, EndReason.STEP_LIMIT_REACHED, null, now);
+      return false;
+    }
+    run.nextStepId = target.get();
+    records.updateRun(run, now);
+    return true;
   }
 
   /** A failed call: a retry after 5 s, 15 s or 45 s; after the 4th attempt the run fails. */

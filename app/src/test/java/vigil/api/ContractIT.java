@@ -38,6 +38,9 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.dataformat.yaml.YAMLMapper;
 import vigil.identity.api.Permission;
+import vigil.incidents.api.AlertCopy;
+import vigil.incidents.api.GroupingReason;
+import vigil.incidents.api.IdentityPairCopy;
 import vigil.incidents.api.IncidentService;
 import vigil.incidents.api.NotifiedPurpose;
 import vigil.knowledge.KnowledgeFixture;
@@ -533,6 +536,7 @@ class ContractIT {
     scenarios.addAll(sectionScenarios());
     scenarios.addAll(approvalScenarios());
     scenarios.addAll(workflowScenarios());
+    scenarios.addAll(testReplayScenarios());
     return scenarios;
   }
 
@@ -1057,6 +1061,154 @@ class ContractIT {
               () -> answer(asSeeded("admin", client.post(path)))));
     }
     writeAccess(scenarios, rollback, "POST", "/api/v1/workflow/versions/1/rollback", null);
+    return scenarios;
+  }
+
+  /** The test replay of the P-36 scenarios, once its 201 scenario created it. */
+  private static UUID testReplay;
+
+  /** A {@code forming} incident of the demo tenant, as vigil-correlation creates one. */
+  private static UUID formingDemoIncident() {
+    TenantId tenant = new TenantId(UUID.fromString(readyTenant));
+    return app.context()
+        .getBean(IncidentService.class)
+        .create(
+            tenant,
+            Actor.module("vigil-correlation"),
+            Ids.newId(),
+            new AlertCopy(
+                Ids.newId(),
+                "zabbix",
+                "k-" + UUID.randomUUID(),
+                "disk_full",
+                "Disk full",
+                "Disk /data full",
+                "srv-db-01",
+                new IdentityPairCopy("component", "srv-db-01"),
+                Instant.now()),
+            new GroupingReason("created_incident", null, null, null, null));
+  }
+
+  private static String replayBody(UUID incident, String kind, String field, long number) {
+    return "{\"incident_id\":\""
+        + incident
+        + "\",\"subject_kind\":\""
+        + kind
+        + "\",\""
+        + field
+        + "\":"
+        + number
+        + "}";
+  }
+
+  /** The P-36 test replay operations on the demo tenant: every response of each. */
+  private static List<Scenario> testReplayScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    String candidatesPath = "/api/v1/test-replays/candidates";
+    Operation candidates = new Operation("get", candidatesPath);
+    scenarios.add(
+        new Scenario(
+            candidates,
+            "candidates as admin",
+            () -> answer(asSeeded("admin", client.get(candidatesPath)))));
+    scenarios.add(
+        new Scenario(
+            candidates,
+            "candidates as presenter",
+            () -> answer(asSeeded("presenter", client.get(candidatesPath)))));
+    scenarios.add(
+        new Scenario(
+            candidates,
+            "candidates without session",
+            send(client.get(candidatesPath).host(HOOKS))));
+    scenarios.add(
+        new Scenario(
+            candidates,
+            "candidates nowhere.test",
+            send(client.get(candidatesPath).host("nowhere.test"))));
+    String startPath = "/api/v1/test-replays";
+    Operation start = new Operation("post", startPath);
+    scenarios.add(
+        new Scenario(
+            start,
+            "replay of a forming incident (failed)",
+            () -> {
+              Answer answer =
+                  answer(
+                      asSeeded(
+                          "admin",
+                          client
+                              .post(startPath)
+                              .json(
+                                  replayBody(
+                                      formingDemoIncident(), "version", "version_number", 1))));
+              testReplay =
+                  UUID.fromString(JSON.readTree(answer.body()).get("test_replay_id").stringValue());
+              return answer;
+            }));
+    scenarios.add(
+        new Scenario(
+            start,
+            "replay {}",
+            () -> answer(asSeeded("admin", client.post(startPath).json("{}")))));
+    scenarios.add(
+        new Scenario(
+            start,
+            "replay of an unknown incident",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client
+                            .post(startPath)
+                            .json(
+                                replayBody(UUID.randomUUID(), "version", "version_number", 1))))));
+    scenarios.add(
+        new Scenario(
+            start,
+            "replay of draft revision 99",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client
+                            .post(startPath)
+                            .json(replayBody(UUID.randomUUID(), "draft", "draft_revision", 99))))));
+    writeAccess(
+        scenarios,
+        start,
+        "POST",
+        startPath,
+        replayBody(UUID.randomUUID(), "version", "version_number", 1));
+    Operation result = new Operation("get", "/api/v1/test-replays/{test_replay_id}");
+    scenarios.add(
+        new Scenario(
+            result,
+            "result as presenter",
+            () -> answer(asSeeded("presenter", client.get("/api/v1/test-replays/" + testReplay)))));
+    scenarios.add(
+        new Scenario(
+            result,
+            "result as noc-l1",
+            () -> answer(asSeeded("noc-l1", client.get("/api/v1/test-replays/" + testReplay)))));
+    scenarios.add(
+        new Scenario(
+            result,
+            "unknown result",
+            () ->
+                answer(
+                    asSeeded(
+                        "presenter", client.get("/api/v1/test-replays/" + UUID.randomUUID())))));
+    scenarios.add(
+        new Scenario(
+            result,
+            "result without session",
+            () -> answer(client.get("/api/v1/test-replays/" + testReplay).host(HOOKS))));
+    scenarios.add(
+        new Scenario(
+            result,
+            "result nowhere.test",
+            () -> answer(client.get("/api/v1/test-replays/" + testReplay).host("nowhere.test"))));
     return scenarios;
   }
 

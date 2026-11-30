@@ -52,4 +52,22 @@ public interface WorkflowService {
 
   /** Every version, newest first. */
   List<WorkflowVersionView> versions(TenantId tenantId);
+
+  /**
+   * DM-R-68: the incidents in state {@code open}, {@code resolved} or {@code closed} with at least
+   * one live run, newest first ({@code created_at}, then number).
+   */
+  List<TestReplayCandidate> testReplayCandidates(TenantId tenantId);
+
+  /**
+   * PM-M11-08: a test replay of the incident through version {@code number} or the open draft at
+   * revision {@code number}; answers the result's id, also for a result created {@code failed}.
+   * Needs {@code run_test_replay} ({@code FORBIDDEN}); no workflow, an unknown version or an
+   * unknown incident is {@code NOT_FOUND}; no open draft or another revision is {@code CONFLICT}.
+   */
+  UUID startTestReplay(
+      TenantId tenantId, UUID userId, UUID incidentId, TestReplaySubject subjectKind, long number);
+
+  /** The test replay result with its path's labels; empty for an unknown id. */
+  Optional<TestReplayView> testReplay(TenantId tenantId, UUID testReplayId);
 }

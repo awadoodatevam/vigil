@@ -18,6 +18,7 @@ import vigil.shared.TenantId;
 import vigil.shared.Timestamps;
 import vigil.tenancy.api.TenantService;
 import vigil.tenancy.api.TenantSettingsChanged;
+import vigil.workflows.api.TestReplayFinished;
 import vigil.workflows.api.WorkflowVersionPublished;
 
 /**
@@ -66,17 +67,25 @@ class LiveProducers {
 
   @ApplicationModuleListener
   public void on(RunStarted event) {
-    run(event.tenantId(), event.mode(), event.runId(), event.incidentId());
+    run(event.tenantId(), event.mode(), event.runId(), event.incidentId(), event.testReplayId());
   }
 
   @ApplicationModuleListener
   public void on(StepChanged event) {
-    run(event.tenantId(), event.mode(), event.runId(), event.incidentId());
+    run(event.tenantId(), event.mode(), event.runId(), event.incidentId(), event.testReplayId());
   }
 
   @ApplicationModuleListener
   public void on(RunFinished event) {
-    run(event.tenantId(), event.mode(), event.runId(), event.incidentId());
+    run(event.tenantId(), event.mode(), event.runId(), event.incidentId(), event.testReplayId());
+  }
+
+  @ApplicationModuleListener
+  public void on(TestReplayFinished event) {
+    publish(
+        event.tenantId(),
+        event.testReplayId(),
+        topic(LiveTopic.Kind.TEST_REPLAY, event.testReplayId()));
   }
 
   @ApplicationModuleListener
@@ -97,9 +106,16 @@ class LiveProducers {
     publish(event.tenantId(), event.versionId(), topic(LiveTopic.Kind.WORKFLOW, null));
   }
 
-  /** AR-E-10: live runs only; test-mode runs have no topic in this package (P-36). */
-  private void run(TenantId tenantId, RunMode mode, UUID runId, UUID incidentId) {
+  /**
+   * AR-E-10: live runs on {@code run}, {@code incident} and {@code incidents}; test-mode runs only
+   * on their test replay's topic (DM-R-59).
+   */
+  private void run(
+      TenantId tenantId, RunMode mode, UUID runId, UUID incidentId, UUID testReplayId) {
     if (mode != RunMode.LIVE) {
+      if (testReplayId != null) {
+        publish(tenantId, runId, topic(LiveTopic.Kind.TEST_REPLAY, testReplayId));
+      }
       return;
     }
     publish(

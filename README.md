@@ -74,6 +74,7 @@ Interfaces of `vigil-api` for later packages (P-09):
 - P-25 (built): the live update producers of the topics `incidents`, `incident`, `run`, `alerts`, `sources`, `approval` and `tenant`; AR-I-20 to AR-I-24 and AR-I-29 to AR-I-31.
 - P-43 (built): AR-I-25, AR-I-27, AR-I-28, AR-I-32 to AR-I-35 and AR-I-80.
 - P-35 (built): AR-I-40 to AR-I-46 and AR-I-50; the live update producer of the topic `workflow`.
+- P-36 (built): AR-I-47 to AR-I-49; the live update producer of the topic `test-replay` (test-mode run events and `TestReplayFinished`).
 - P-28: the operations AR-I-10 to AR-I-16, the cookies `vigil_session` and `vigil_csrf`, the header `X-Vigil-CSRF` and the default messages of AR-I-03.
 - Test support: `VigilTestApp.start(database, extraArgs, configurations)`, `ApiClient` (requests with their own `Host` header, and streams read line by line) and `TestTenants` (`ready` tenants with users, teams and a host alias); `ApiFixture` (the application of `EngineWakeIT` with users, the storm and the workspace helpers); `ApprovalApiFixture` (the application of `ActionsEngineIT` with a `MutableClock` and the Approval helpers).
 
@@ -153,7 +154,7 @@ Interfaces of `vigil-engine` for later packages (P-17):
 - P-23: `RecoveryStepHandler` (the recovery check key comes in `StepCall`).
 - P-24 (built): `ActionsStepHandler`, `ActionRuns` (an absent bean means no proposal), `ApprovalDecided` (published in the decision's transaction).
 - P-25 (built), P-29: `RunStarted`, `StepChanged`, `RunFinished`; `EngineService.run`, `runs`, `stepExecutions`, `stages`, `pendingTimers`.
-- P-36: test-mode runs.
+- P-36 (built): `EngineService.startTestRun` (test-mode runs computed by the engine on the run executors, DM-R-46 to DM-R-49, with `routing_result` and `simulated_at`; `StepExecutionView.simulatedAt`); `RunStarted`, `StepChanged` and `RunFinished` of test-mode runs carry mode `test` and the test replay id.
 - Test support: `EngineFixture`, `TestHandlers` (its adapter beans are `@Primary`), `TestContents`; `EngineFixture.create` with users.
 
 Interfaces of `vigil-workflows` for later packages (P-41):
@@ -161,9 +162,9 @@ Interfaces of `vigil-workflows` for later packages (P-41):
 - P-18 (built): the key check of part 16 against part 12 (diagnostic keys).
 - P-29: `WorkflowService.version`.
 - P-35 (built): `WorkflowService.workflow`, `version`, `activeVersion`; `WorkflowService.draft`, `openDraft`, `saveDraft`, `publishDraft`, `rollback`, `versions`, `stepTypeDisplays` (drafts, the validation of DM-E48-R1, versions with their change lists, rollback); `WorkflowVersionPublished` (published in the publish's transaction; the topic `workflow`); `IdentityService.teams`; AR-I-40 to AR-I-46 and AR-I-50.
-- P-36: the validation of the current draft revision before a test replay (`WorkflowEditing`'s `Validation` and references).
+- P-36 (built): `WorkflowService.testReplayCandidates`, `startTestReplay`, `testReplay` (the validation of the current draft revision before a test replay, the routing dry run, the test run and the test replay result of DM-E-49); `TestReplayFinished` (published when a result reaches `completed` or `failed`; the topic `test-replay`); AR-I-47 to AR-I-49.
 - P-37: `WorkflowService.stepTypes`.
-- Test support: `WorkflowFixture` (with users), `DemoWorkflowFixture` (a tenant seeded from the demo bundle), `DemoContents` (versions 1 and 2 of `06-workflow.yaml`).
+- Test support: `WorkflowFixture` (with users), `DemoWorkflowFixture` (a tenant seeded from the demo bundle, with extra bean classes), `DemoContents` (versions 1 and 2 of `06-workflow.yaml`), `ReplayFixture` (a demo tenant with `TestHandlers`, the storm incident's first live run and the replay helpers).
 
 Interfaces of `vigil-runner` for later packages (P-18):
 

@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 30-jazz-storyboard (ID prefix `SB-`) |
-| Version | 1.4 |
-| Date | 15 November 2026 |
+| Version | 1.5 |
+| Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 3 closed (restarted 10 October 2026). Amended by Round 4 (`40-demo-cut` DC-A-04), Round 5 (`50-architecture` AR-A-14) and Round 6 (`60-build-plan` BP-A-11, BP-A-15) and during the build (BP-A-32). |
+| Status | Baseline (owner reviewed). Round 3 closed (restarted 10 October 2026). Amended by Round 4 (`40-demo-cut` DC-A-04), Round 5 (`50-architecture` AR-A-14) and Round 6 (`60-build-plan` BP-A-11, BP-A-15) and during the build (BP-A-32, BP-A-34). |
 
 ## 1. Purpose
 
@@ -53,7 +53,7 @@ Terms defined in earlier documents keep their meaning. The terms below are added
 | SB-SET-05 | Attendees | Attendees do not join any demo Teams channel; every message is shown on the shared screen (decides SL-X-16). | SL-X-16; CTX-O-03 |
 | SB-SET-06 | Teams and email destinations | One demo Team "Techfinity Demo" with one channel per team that has a delivery address (complete list: NOC L1, Database Operations, VAS Service Owners, IT Applications, NOC Shift Lead, NOC Management, Customer Care) and one approvals channel per approver ("Approvals — Usman", "Approvals — Farah"); one mailbox per team and approver with an address (DD-F-07). The operator shows the channels the script names and the NOC L1 mailbox. | SL-A1-05, SL-A1-06 |
 | SB-SET-07 | Before each presentation | Reset (SL-A3-03); open every window of SB-SET-03; log in as `presenter`; check that the incident list is empty, both sources are healthy and the dashboard shows the seeded values of SB-V-38; the GPU host is started and the local model answers (`50-architecture` AR-G-31). | SL-A3-03, SL-A3-04 |
-| SB-SET-08 | Backup | If the live session fails, the operator plays the backup video (SL-A3-08) from the scene where the failure happened. | SL-A3-08 |
+| SB-SET-08 | Backup | Removed: no backup video is made; the demo is shown live only (CTX-D-099 (15)). | SL-A3-08 |
 
 ## 5. Cast: users, teams and display names (resolves SL-O-18)
 
@@ -466,3 +466,4 @@ Open items resolved by this round are listed in Section 10. Carried open items s
 | 1.2 | 12 Oct 2026 | Round 5 amendments (`50-architecture` AR-A-14, CTX-D-025): SB-SET-03 items (3) to (5); SB-SET-07 GPU host check; SB-D07 step 1 log-in wording; SB-ASM-01 wording; SB-O-01 closed. |
 | 1.3 | 12 Oct 2026 | Round 6 amendments (`60-build-plan` BP-A-11, BP-A-15, CTX-D-029): SB-T-02 driver links, reset and delivery checks; SB-O-03 "Resolved in" P-04 and P-32. |
 | 1.4 | 15 Nov 2026 | Build amendment `60-build-plan` BP-A-32 (owner decision CTX-D-095): on the demo installation SB-T-02's driver resets and starts the storm through the control panel. |
+| 1.5 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-34 (CTX-D-099 (15)): SB-SET-08 removed (no backup video; the demo is shown live only). |

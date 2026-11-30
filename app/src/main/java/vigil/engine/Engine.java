@@ -2,12 +2,15 @@ package vigil.engine;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +18,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import vigil.engine.EngineRecords.RunRow;
 import vigil.engine.EngineRecords.StepRow;
 import vigil.engine.api.EndReason;
@@ -27,6 +33,10 @@ import vigil.engine.api.Stage;
 import vigil.engine.api.StepExecutionState;
 import vigil.engine.api.StepExecutionView;
 import vigil.engine.api.TimerView;
+import vigil.incidents.api.IncidentService;
+import vigil.incidents.api.IncidentView;
+import vigil.incidents.api.Severity;
+import vigil.routing.api.RoutingResult;
 import vigil.shared.Actor;
 import vigil.shared.Ids;
 import vigil.shared.Key;
@@ -46,6 +56,7 @@ class Engine implements EngineService {
   private final Runs runs;
   private final HandOffs handOffs;
   private final ApplicationEventPublisher publisher;
+  private final IncidentService incidents;
   private final Clock clock;
 
   Engine(
@@ -53,11 +64,13 @@ class Engine implements EngineService {
       Runs runs,
       HandOffs handOffs,
       ApplicationEventPublisher publisher,
+      IncidentService incidents,
       Clock clock) {
     this.records = records;
     this.runs = runs;
     this.handOffs = handOffs;
     this.publisher = publisher;
+    this.incidents = incidents;
     this.clock = clock;
   }
 
@@ -127,6 +140,101 @@ class Engine implements EngineService {
       handOffs.afterCommit(tenantId, run.id);
     }
     return Optional.of(run.id);
+  }
+
+  @Override
+  @Transactional(propagation = Propagation.REQUIRED)
+  public UUID startTestRun(
+      TenantId tenantId,
+      Actor actor,
+      UUID incidentId,
+      UUID testReplayId,
+      UUID workflowVersionId,
+      UUID draftId,
+      Long draftRevision,
+      String contentJson,
+      RoutingResult routingResult) {
+    require(tenantId, actor, incidentId, testReplayId, contentJson, routingResult);
+    if (!actor.equals(WORKFLOWS)) {
+      throw new IllegalArgumentException("a test run is started only by vigil-workflows");
+    }
+    if ((workflowVersionId == null) == (draftId == null)
+        || (draftId == null) != (draftRevision == null)) {
+      throw new IllegalArgumentException("a test run needs either a version or a draft revision");
+    }
+    RunContent content = RunContent.parse(contentJson);
+    List<RunContent.Step> triggers = content.triggers();
+    if (triggers.size() != 1) {
+      throw new IllegalArgumentException("the content has not exactly one trigger step");
+    }
+    Instant clockStart =
+        incidents
+            .incident(tenantId, incidentId)
+            .map(IncidentView::stableAt)
+            .orElseThrow(() -> new IllegalArgumentException("the incident has no stable_at"));
+    Instant now = Timestamps.now(clock);
+    RunContent.Step trigger = triggers.getFirst();
+    RunRow run = new RunRow();
+    run.tenantId = tenantId;
+    run.id = Ids.newId();
+    run.incidentId = incidentId;
+    run.mode = RunMode.TEST;
+    run.workflowVersionId = workflowVersionId;
+    run.draftId = draftId;
+    run.draftRevision = draftRevision;
+    run.testReplayId = testReplayId;
+    run.content = contentJson;
+    run.state = RunState.RUNNING;
+    run.startedAt = now;
+    run.simulatedNow = clockStart.truncatedTo(ChronoUnit.MILLIS);
+    run.routingResult = routingJson(routingResult);
+    StepRow step = new StepRow();
+    step.id = Ids.newId();
+    step.runId = run.id;
+    step.stepId = new Key(trigger.stepId()).value();
+    step.stepType = trigger.type();
+    step.visit = 1;
+    step.state = StepExecutionState.COMPLETED;
+    step.startedAt = now;
+    step.finishedAt = now;
+    step.namedOutput = NEXT;
+    step.evaluationCount = 1;
+    step.simulatedAt = run.simulatedNow;
+    run.currentStepExecutionId = step.id;
+    run.nextStepId = content.target(step.stepId, NEXT).orElse(null);
+    records.insertRun(run, now);
+    records.insertStep(tenantId, step, now);
+    publisher.publishEvent(
+        new RunStarted(tenantId, run.id, incidentId, RunMode.TEST, testReplayId));
+    LOG.info("test run {} started for test replay {}", run.id, testReplayId);
+    runs.stepChanged(run, step);
+    if (run.nextStepId == null) {
+      runs.end(run, RunState.FINISHED, EndReason.PATH_ENDED, null, now);
+    } else {
+      handOffs.afterCommit(tenantId, run.id);
+    }
+    return run.id;
+  }
+
+  /** DM-V-09 as stored in {@code routing_result}. */
+  static String routingJson(RoutingResult result) {
+    ObjectNode node = RunContent.JSON.createObjectNode();
+    node.put("severity", result.severity() == null ? null : result.severity().key());
+    node.put("owner_team_key", result.ownerTeamKey());
+    ArrayNode informed = node.putArray("informed_team_keys");
+    new TreeSet<>(result.informedTeamKeys()).forEach(informed::add);
+    return RunContent.JSON.writeValueAsString(node);
+  }
+
+  /** The stored {@code routing_result}. */
+  static RoutingResult routingResult(String json) {
+    JsonNode node = RunContent.JSON.readTree(json == null ? "{}" : json);
+    List<String> informed = new ArrayList<>();
+    node.path("informed_team_keys").forEach(key -> informed.add(key.asString()));
+    return new RoutingResult(
+        Severity.fromKey(node.path("severity").asString(null)).orElse(null),
+        node.path("owner_team_key").asString(null),
+        List.copyOf(informed));
   }
 
   @Override

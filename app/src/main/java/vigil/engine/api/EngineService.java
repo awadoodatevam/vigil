@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import vigil.routing.api.RoutingResult;
 import vigil.shared.Actor;
 import vigil.shared.TenantId;
 
@@ -26,6 +27,23 @@ public interface EngineService {
       UUID workflowVersionId,
       String contentJson,
       boolean reopen);
+
+  /**
+   * DM-SM07-T1 (test, PM-M11-08): starts a test-mode run of the test replay on its own copy of
+   * {@code contentJson}, for the version or the draft revision, with the dry-run result; from
+   * vigil-workflows only ({@code IllegalArgumentException} otherwise), in the caller's transaction.
+   * The simulated clock starts at the source incident's {@code stable_at} (DM-R-47).
+   */
+  UUID startTestRun(
+      TenantId tenantId,
+      Actor actor,
+      UUID incidentId,
+      UUID testReplayId,
+      UUID workflowVersionId,
+      UUID draftId,
+      Long draftRevision,
+      String contentJson,
+      RoutingResult routingResult);
 
   Optional<RunView> run(TenantId tenantId, UUID runId);
 

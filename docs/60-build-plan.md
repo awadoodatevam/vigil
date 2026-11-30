@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.39 |
-| Date | 29 November 2026 |
+| Version | 1.40 |
+| Date | 30 November 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
 
@@ -590,7 +590,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M (estimate about 1,300, CTX-D-101 (1)); P-34; none |
+| Size; depends on; owner tasks | M (`tools/loc.sh` 1,919, CTX-D-102 (1)); P-34; none |
 | Builds | `vigil-workflows`: DM-E-46 to DM-E-48; drafts and revisions (DM-SM-06) with a shape check on save; validation (DM-E48-R1, DC-TX-07), each result stored; publish with the change list (DC-TX-08), rollback, AR-E-12 and the topic `workflow`, configuration audit summaries (DC-TX-10); the display names of DC-TX-05 in the step type catalogue; operations AR-I-40 to AR-I-46 and AR-I-50 (with `IdentityService.teams`); `s-approve-2`'s position (`31-demo-data` v1.7, CTX-D-101 (12)). |
 | Requirements built | PM-M11-03 to PM-M11-06; DM-E-46 to DM-E-48 with their rules; DM-SM-06; SL-WE-07 to SL-WE-09; SL-B-03 (versions, rollback); DC-TX-05 (display names), DC-TX-07, DC-TX-08, DC-TX-10 (workflows); AR-I-40 to AR-I-46, AR-I-50, AR-E-12. |
 | Tests | DD-K-07 through the product (version 2 from `draft_changes_for_version_2`, its change list in order; an incident created after the publish runs version 2); each validation rule violated once; a save with an old revision refused; rollback from 2 to 1 creates version 3. |
@@ -600,10 +600,10 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M; P-35; none |
-| Builds | `vigil-engine` test mode (DM-R-46 to DM-R-49, DM-R-59) with the notes of DC-TX-09; `vigil-workflows` test replay (DM-E-49, DM-R-68, AR-I-47 to AR-I-49); the topic `test-replay`. |
-| Requirements built | PM-M11-08, PM-M12-09; DM-E-49 with its rules; DM-SM-16 (test replay result); DM-R-46 to DM-R-49, DM-R-59, DM-R-68; DM-C-09; DC-TX-09; DC-U-14; AR-I-47 to AR-I-49; SL-A2-06 (test replay). |
-| Tests | Replay of a storm incident on version 2 with the routing change gives SB-D02 step 3's path, notes and dry run; no connector, runner, AI call or live audit event during a replay; an invalid draft gives a failed result with its reason. |
+| Size; depends on; owner tasks | M (estimate about 1,200, CTX-D-103 (1)); P-35; none |
+| Builds | `vigil-engine` test mode (DM-R-46 to DM-R-49, DM-R-59) with the notes of DC-TX-09, on the run executors of live runs, with `routing_result` and `simulated_at` (BP-A-36); `vigil-workflows` test replay (DM-E-49, DM-R-68, AR-I-47 to AR-I-49) and `TestReplayFinished` (AR-E-15, BP-A-36); the topic `test-replay`. |
+| Requirements built | PM-M11-08, PM-M11-04 (before a test replay), PM-M12-09; DM-E-49 with DM-E49-R2; DM-SM-16 (test replay result); DM-E-50, DM-E-51 (test mode); DM-R-46 to DM-R-49, DM-R-59, DM-R-68; DM-C-09; DC-TX-09, DC-TX-11 (test replay failure reasons), DC-A-15; DC-U-14; AR-I-04 (`test-replay`), AR-I-47 to AR-I-49, AR-E-10 (test mode), AR-E-15; SL-A2-06 (test replay). |
+| Tests | Replay of the storm incident on the draft of version 2 with the routing change gives SB-D02 step 3's path, notes and dry run; no step handler, connector, runner, AI call or audit event during a replay; an invalid draft gives a failed result with its reason; every failure reason of DC-TX-11; the step limit. |
 | Runs in | BP-E-01, BP-E-02 |
 
 #### P-37 Workflow editor screen
@@ -1017,6 +1017,8 @@ Written into the named documents at the close of this round, 12 Oct 2026: `00-co
 | BP-A-32 | `30-jazz-storyboard` SB-T-02 | Owner decision CTX-D-095 (15 Nov 2026, for P-32). On the demo installation the driver resets through the control panel's "Reset" (which performs AR-B-03's steps, AR-X-04) and starts the storm with its storm button, so it reaches Vigil and the lab only through the public names; in a local installation it resets with AR-B-03's steps itself (CTX-D-083 (3)). |
 | BP-A-33 | `50-architecture` AR-W-01 | CTX-D-099 (2) (26 Nov 2026, for P-34), from the owner's decision of 25 Nov 2026 (CTX-D-096 (3) item 6). `vigil-app` sends a built file of the web application whose type is HTML, CSS, JavaScript or SVG, and a JSON answer of `vigil-api` (added 27 Nov 2026 by P-34's fix round 1: over the owner's link the workspace's 77 KB alerts section kept the screen's re-reads from finishing), whose size is at least 2,048 bytes gzip-compressed (`Content-Encoding: gzip`) when the request accepts gzip; no other answer is compressed (the live stream, which a compressing server would buffer, AR-I-04; error answers; font files). The long cache times of AR-W-01 are unchanged. |
 | BP-A-34 | `30-jazz-storyboard` SB-SET-08; `10-product-map` PM-DC-06 and its trace row; `40-demo-cut` DC-M-43 and its trace row; `50-architecture` the trace row of SL-A3-08 | Owner decision CTX-D-099 (15) (29 Nov 2026, at SL-CP-2): SL-A3-08 is removed from list A (`01-scope-lock` v1.11). SB-SET-08 reads "Removed: no backup video is made; the demo is shown live only." PM-DC-06 and DC-M-43 are removed. The trace rows of SL-A3-08 read "Removed (CTX-D-099 (15))". |
+| BP-A-35 | `40-demo-cut` DC-TX-07 | CTX-D-102 (4) (30 Nov 2026), from the P-35 report's document feedback 1. In the `parameter_valid` problem "'{value}' is not a valid value for {field display name}", a comparison without a value names 'none' (DC-TX-00: an empty list is "none"). |
+| BP-A-36 | `20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15 (new), AR-I-04 | CTX-D-103 (3), (4) (30 Nov 2026, for P-36). DM-E-50 adds `routing_result`: Routing result (DM-V-09), Req N, "Test mode only: the dry-run result given at the start (DM-R-46); Condition and Notification steps read it." DM-E-51 adds `simulated_at`: Timestamp, Req N, "Test mode: the simulated clock when the step started (DM-R-47); copied into the test replay result's `path`." AR-E-15 (new): `TestReplayFinished`, producer `vigil-workflows`, payload the test replay id, consumer `vigil-api` (topic `test-replay`), published when a test replay result reaches `completed` or `failed`. AR-I-04's topic `test-replay:{test replay id}` reads "(AR-E-10 of that test-mode run and AR-E-15 of that test replay, DM-R-59)". |
 
 ### 17.3 Assumptions (complete list)
 
@@ -1107,3 +1109,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.37 | 26 Nov 2026 | From the P-32 report (BP-L-8, CTX-D-096): the P-32 entry records `tools/loc.sh` 316 (S). For the P-33 spec (BP-L-1, CTX-D-097): the P-33 entry's size (S, estimate), builds (the read on opening and on "Refresh", `45-visual-design` v1.3), requirements (VD-C-28, VD-S-08), tests (SB-V-38 in the default suites; the formulas of DM-R-53 in both modes; the owner-run Mac step in mode `script`) and environments (BP-E-03). |
 | 1.38 | 26 Nov 2026 | From the P-33 report (BP-L-8, CTX-D-098): the P-33 entry records `tools/loc.sh` 236 (S). For the P-34 spec (BP-L-1, CTX-D-099): the P-34 entry's size (S, estimate), builds (the compression, the control panel's look, the series and rehearsal tooling, fix rounds), requirements, tests and environments; Section 7.7; amendment BP-A-33 (`50-architecture` v1.12, AR-W-01). |
 | 1.39 | 29 Nov 2026 | The owner's SL-CP-2 decisions made on P-34's branch (CTX-D-099 (15)): the P-34 and P-40 entries, BP-CR-08, Section 9's SB-T-08 row, BP-OT-12, the trace row of SL-A3-08, amendment BP-A-34. From the P-34 report (BP-L-8, CTX-D-100): the P-34 entry records `tools/loc.sh` 30 (S). For the P-35 spec (BP-L-1, CTX-D-101): the P-35 entry's size (estimate), builds, requirements and tests. No behaviour of Vigil changes. |
+| 1.40 | 30 Nov 2026 | From the P-35 report (BP-L-8, CTX-D-102): the P-35 entry records `tools/loc.sh` 1,919 (M); amendment BP-A-35 (`40-demo-cut` DC-TX-07, a comparison without a value); BP-A-34 written into `10-product-map` v1.4, `20-domain-model` v1.7 (trace row), `30-jazz-storyboard` v1.5, `40-demo-cut` v1.4 and `50-architecture` v1.13. For the P-36 spec (BP-L-1, CTX-D-103): the P-36 entry's size (estimate), builds, requirements and tests; amendment BP-A-36 (`20-domain-model` DM-E-50, DM-E-51; `50-architecture` AR-E-15, AR-I-04). No behaviour of Vigil changes. |
