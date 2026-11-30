@@ -91,7 +91,9 @@ Screenshots of the `setup` suite (1280 px wide, full page, in `docs/packages/P-3
 
 ## 10. Gate command result
 
-GATE_RESULT
+`tools/check-all.sh` in this session, at the branch's last code commit: **all checks passed** (exit 0). Step (2) `./mvnw -B verify`: BUILD SUCCESS (Java unit tests 219, integration tests 860 + 13 + 37, no failure; web: lint, Prettier, `tsc --noEmit`, Vitest 70 files with 288 tests, build). Step (3): `ruff` clean; pytest 621 passed, 1 skipped, 6 deselected, with the tests marked `lab` (the branch changes `deploy/local.sh`, a lab path of CTX-D-067 (3)). Steps (4) to (7): shellcheck clean; data checks 49, 0 failed; compose validation; traceability.
+
+Earlier runs of this session failed twice: Prettier of `tests/e2e/` rewrote the YAML fixture (deviation 5), and the traceability step found no test name starting with SL-A4-07, SL-A4-08 and PM-M22-01 (deviation 6); both fixed before this run.
 
 ## 11. Follow-up items for later packages
 
