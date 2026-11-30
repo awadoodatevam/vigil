@@ -228,7 +228,7 @@ class Engine implements EngineService {
 
   /** The stored {@code routing_result}. */
   static RoutingResult routingResult(String json) {
-    JsonNode node = RunContent.JSON.readTree(json);
+    JsonNode node = RunContent.JSON.readTree(json == null ? "{}" : json);
     List<String> informed = new ArrayList<>();
     node.path("informed_team_keys").forEach(key -> informed.add(key.asString()));
     return new RoutingResult(
