@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 10-product-map (ID prefix `PM-`) |
-| Version | 1.3 |
-| Date | 12 October 2026 |
+| Version | 1.4 |
+| Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Amended by Round 2 (Section 19), Round 4 (Section 20) and Round 5 (Section 21). |
+| Status | Baseline (owner reviewed). Amended by Round 2 (Section 19), Round 4 (Section 20) and Round 5 (Section 21), and during the build (`60-build-plan` BP-A-34). |
 
 ## 1. Purpose
 
@@ -833,7 +833,7 @@ These are not part of Vigil (CTX-C-03). They MUST be kept in a separate part of 
 | PM-DC-03 | `demo-faults` | Triggers faults SL-F-1 to SL-F-4 and the storm re-run. | `demo-lab`; blocking of outbound traffic to cloud AI providers for SL-F-4 (PM-ASM-04) | SL-A3-02 |
 | PM-DC-04 | `demo-control` | Demo control panel application (screen SL-A4-12), with its own presenter login: triggers faults, starts a storm re-run, resets to the starting state in 60 seconds or less. | `demo-faults`; `vigil-api` only (reset) | SL-A3-03, SL-A4-12 |
 | PM-DC-05 | `demo-data` | The invented Jazz data set and seed bundle (`31-demo-data/`), loaded through `vigil-setup` (PM-M22-03). It is content, not code. | `vigil-api` (through `demo-control` at reset) | SL-DR-01 to SL-DR-04 |
-| PM-DC-06 | Backup video | Recording of the full demo. Not software. | None | SL-A3-08 |
+| PM-DC-06 | Backup video (removed) | Removed (CTX-D-099 (15)): no backup video is made; the demo is shown live only. | None | SL-A3-08 |
 
 ### 11.2 External systems (complete list)
 
@@ -914,7 +914,7 @@ Every item of `01-scope-lock` is listed. Group headings (SL-A1, SL-A2, SL-A4, SL
 | SL-A3-05 | PM-M23-05 (hosting decided in Round 5) |
 | SL-A3-06 | PM-M01-02; PM-M24-02 |
 | SL-A3-07 | PM-M02-01; PM-M23-02; PM-D-13 |
-| SL-A3-08 | PM-DC-06 |
+| SL-A3-08 | Removed (CTX-D-099 (15)) |
 | SL-A4-01 | PM-M24-01; PM-M02-02 |
 | SL-A4-02 | PM-M24-01; PM-M09 |
 | SL-A4-03 | PM-M24-01; PM-M09-09; PM-M17-07; PM-M12-08 |
@@ -1133,6 +1133,7 @@ Record fields, relationships and lifecycle states (Round 2); demo values and the
 | 1.1 | 9 Oct 2026 | Amendments DM-A-01 to DM-A-28 from Round 2 added as Section 19 (CTX-D-014). |
 | 1.2 | 10 Oct 2026 | Amendments from Round 4 (`40-demo-cut` DC-A-01, DC-A-02, DC-A-08 to DC-A-12, DC-A-18) added as Section 20 (CTX-D-022). |
 | 1.3 | 12 Oct 2026 | Amendments from Round 5 (`50-architecture` AR-A-01 to AR-A-08, AR-A-21, AR-A-22, AR-A-24) added as Section 21 (CTX-D-025); working module names are final; PM-O-01, PM-O-09, PM-O-10, PM-O-11, PM-O-17 closed. |
+| 1.4 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-34 (CTX-D-099 (15)): PM-DC-06 removed and the trace row of SL-A3-08. |
 
 ## 19. Amendments from Round 2 (complete list)
 

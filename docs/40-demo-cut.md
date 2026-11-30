@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 40-demo-cut (ID prefix `DC-`) |
-| Version | 1.3 |
-| Date | 22 October 2026 |
+| Version | 1.4 |
+| Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28). |
+| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35). |
 
 ## 1. Purpose
 
@@ -137,7 +137,7 @@ Result: 23 modules Keep, 1 Simplified (`vigil-setup`), 4 Later, none Staged. The
 | DC-M-40 | `demo-faults` (PM-DC-03) | Keep | DD-F-10, `30-jazz-storyboard` Section 6 | SL-A3-02 |
 | DC-M-41 | `demo-control` (PM-DC-04) | Keep | Screen DC-S12 | SL-A3-03, SL-A4-12 |
 | DC-M-42 | `demo-data` (PM-DC-05) | Keep | `31-demo-data/` | SL-DR-01 to SL-DR-04 |
-| DC-M-43 | Backup video (PM-DC-06) | Keep | SB-SET-08 | SL-A3-08 |
+| DC-M-43 | Backup video (PM-DC-06) | Removed (CTX-D-099 (15)): no backup video is made; the demo is shown live only. | SB-SET-08 | SL-A3-08 |
 
 ## 6. Rules common to all Vigil screens (complete list)
 
@@ -469,7 +469,7 @@ Value inputs: an ordered enum, enum or key field offers a choice of its values b
 | `condition_branch_connected` | "Output '{label}' is not connected." |
 | `action_guarded` | "An Action step needs an Approval step before it on every path, and a Recovery check step after each of its outputs." |
 | `cycle_has_wait` | "This loop has no Wait step." |
-| `parameter_valid` | "{parameter display name}: {problem}", where problem is one of (complete list): "a value is needed"; "must be from {min} to {max}"; "'{name or key}' is not an active team"; "'{name or key}' is not an active diagnostic"; "at least one is needed"; "branch names must be different and must not be 'otherwise'"; "'{value}' is not a valid value for {field display name}". |
+| `parameter_valid` | "{parameter display name}: {problem}", where problem is one of (complete list): "a value is needed"; "must be from {min} to {max}"; "'{name or key}' is not an active team"; "'{name or key}' is not an active diagnostic"; "at least one is needed"; "branch names must be different and must not be 'otherwise'"; "'{value}' is not a valid value for {field display name}" (a comparison without a value names 'none', DC-TX-00; amendment `60-build-plan` BP-A-35). |
 | Label | "Label: must be 1 to 60 characters." |
 
 The same texts are shown in the parameter panel when a value is refused on entry (DC-S06-08).
@@ -650,7 +650,7 @@ Every ID in `01-scope-lock` is listed (140 IDs, excluding the group headings SL-
 | SL-A3-05 | DC-M-23; DC-U-13 |
 | SL-A3-06 | DC-U-01, DC-U-03; DC-M-01 |
 | SL-A3-07 | DC-U-04, DC-U-05; DC-S01; DC-M-02 |
-| SL-A3-08 | DC-M-43 |
+| SL-A3-08 | Removed (CTX-D-099 (15)) |
 | SL-A4-01 | DC-S01 |
 | SL-A4-02 | DC-S02 |
 | SL-A4-03 | DC-S03 |
@@ -859,3 +859,4 @@ Carried open items still open: CTX-O-01, CTX-O-02, CTX-O-04, CTX-O-05; SL-O-11 (
 | 1.1 | 12 Oct 2026 | Round 5 amendments (`50-architecture` AR-A-17, CTX-D-025): DC-O-02, DC-O-03 and DC-O-04 closed; DC-ASM-02 resolved; traceability notes for SL-O-11, SL-O-17 and SL-O-20 updated. |
 | 1.2 | 12 Oct 2026 | Round 6 amendment (`60-build-plan` BP-A-12, CTX-D-029): DC-U-04 lists only built screens until SL-CP-3. |
 | 1.3 | 22 Oct 2026 | Build amendment `60-build-plan` BP-A-28 (owner decision CTX-D-051): DC-TX-11 routing refusals name an unnamed rule by its position; DC-TX-10 routing rules summary of a save that changes no rule. |
+| 1.4 | 30 Nov 2026 | Build amendments `60-build-plan` BP-A-34 (CTX-D-099 (15)): DC-M-43 removed and the trace row of SL-A3-08; BP-A-35 (CTX-D-102 (4)): DC-TX-07 names 'none' for a comparison without a value. |

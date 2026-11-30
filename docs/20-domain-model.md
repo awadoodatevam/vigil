@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 20-domain-model (ID prefix `DM-`) |
-| Version | 1.6 |
-| Date | 22 October 2026 |
+| Version | 1.7 |
+| Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 2 closed. Amended by Round 3 (`30-jazz-storyboard` SB-A-01, SB-A-06, SB-A-07, SB-A-08), Round 4 (`40-demo-cut` Section 14.2) and Round 5 (`50-architecture` Section 23.2), and during the build (`60-build-plan` BP-A-25 to BP-A-28). |
+| Status | Baseline (owner reviewed). Round 2 closed. Amended by Round 3 (`30-jazz-storyboard` SB-A-01, SB-A-06, SB-A-07, SB-A-08), Round 4 (`40-demo-cut` Section 14.2) and Round 5 (`50-architecture` Section 23.2), and during the build (`60-build-plan` BP-A-25 to BP-A-28, BP-A-34, BP-A-36). |
 
 ## 1. Purpose
 
@@ -1068,6 +1068,7 @@ Owner `vigil-engine` · Stateful (DM-SM-07) · Trace: SL-B-03, SL-B-11, SL-A1-08
 | `current_step_execution_id` | Ref<Step execution> | N | The step running or waiting. |
 | `next_step_id` | Key | N | The run checkpoint: the step to start next after the current one completes (PM record "run checkpoint"). |
 | `simulated_now` | Timestamp | N | Test mode only: the simulated clock (Section 8.13). |
+| `routing_result` | Routing result (DM-V-09) | N | Test mode only: the dry-run result given at the start (DM-R-46); Condition and Notification steps read it (amendment `60-build-plan` BP-A-36). |
 | `started_at` | Timestamp | Y | |
 | `finished_at` | Timestamp | N | |
 | `end_reason` | Enum{path_ended, incident_merged, incident_closed, incident_reopened, step_failed_repeatedly, step_limit_reached} | N | |
@@ -1096,6 +1097,7 @@ Owner `vigil-engine` · Stateful (DM-SM-08) · Trace: SL-B-03, SL-B-11, PM-M12-0
 | `evaluation_count` | Integer | Y | Number of times the implementing module was asked. The engine MUST store the increased value before each request to the module, so a request repeated after a restart carries a new value. |
 | `refusal_reason` | Text(300) | N | Set when the engine refused an Action step (PM-M12-06); the step then completes with `failed`. |
 | `test_note` | Text(300) | N | Test mode: the note of Section 8.13. |
+| `simulated_at` | Timestamp | N | Test mode: the simulated clock when the step started (DM-R-47); copied into the test replay result's `path` (amendment `60-build-plan` BP-A-36). |
 | `failed_attempts` | Integer | Y | 0 at creation. Failed calls of the current attempt series (`50-architecture` AR-R-22). |
 | `retry_due_at` | Timestamp | N | When the next retry of a failed call is due (`50-architecture` AR-R-22). |
 
@@ -2081,7 +2083,7 @@ Every item of `01-scope-lock` (140 IDs) is listed. "No domain content" means the
 | SL-A3-05 | No domain content (hosting, Round 5) |
 | SL-A3-06 | DM-E-02 |
 | SL-A3-07 | DM-E-03 to DM-E-06; DM-E06-R1 |
-| SL-A3-08 | No domain content (demo-only, PM-DC-06) |
+| SL-A3-08 | Removed (CTX-D-099 (15)) |
 | SL-A4-01 | DM-E-07; DM-SM-02 |
 | SL-A4-02, SL-A4-03 | DM-E-32 to DM-E-39 |
 | SL-A4-04 | DM-E-35; DM-E35-R1 |
@@ -2266,3 +2268,4 @@ Open items carried from earlier documents and still open after Round 2 (`50-arch
 | 1.4 | 21 Oct 2026 | Build amendment `60-build-plan` BP-A-25 (owner decision CTX-D-047): DM-C-11 for fields without a `*_truncated` field and for an over-long alert key; DM-E-16 display name and creation of `unclassified`. |
 | 1.5 | 22 Oct 2026 | Build amendments `60-build-plan` BP-A-26 (owner decision CTX-D-048): DM-C-11 for an entry whose stored text holds the character U+0000; BP-A-27 (owner decision CTX-D-049): DM-E-34 `alert_snapshot` adds `alert_key`, `alert_type_name`, `first_identity_pair`; DM-E32-R2 exception for a change of only the hypothesis computation |
 | 1.6 | 22 Oct 2026 | Build amendment `60-build-plan` BP-A-28 (owner decision CTX-D-051): DM-E-41 leaves an empty or inactive service owner team out of the informed parties. |
+| 1.7 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-36 (CTX-D-103 (3)): DM-E-50 `routing_result` and DM-E-51 `simulated_at` for test-mode runs. Amendment BP-A-34 (CTX-D-099 (15)): the trace row of SL-A3-08 reads "Removed (CTX-D-099 (15))". |
