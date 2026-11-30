@@ -1,1 +1,3 @@
 node_modules
+# A byte-for-byte copy of docs/31-demo-data/02-service-map.yaml (tools/test_e2e_fixtures.py).
+fixtures
