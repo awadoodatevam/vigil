@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 10-product-map (ID prefix `PM-`) |
-| Version | 1.4 |
+| Version | 1.5 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Amended by Round 2 (Section 19), Round 4 (Section 20) and Round 5 (Section 21), and during the build (`60-build-plan` BP-A-34). |
+| Status | Baseline (owner reviewed). Amended by Round 2 (Section 19), Round 4 (Section 20) and Round 5 (Section 21), and during the build (`60-build-plan` BP-A-34, BP-A-40). |
 
 ## 1. Purpose
 
@@ -609,7 +609,7 @@ Each card lists: job; records owned (complete list); requests it sends; events i
 | Owns (complete list) | Readiness gap rule; seed bundle import record. |
 | Sends requests to | `vigil-connectors`, `vigil-intake`, `vigil-servicemap`; and, for seed import, the import interface of `vigil-tenancy`, `vigil-identity`, `vigil-connectors`, `vigil-runner`, `vigil-servicemap`, `vigil-intake`, `vigil-ai-gateway`, `vigil-knowledge`, `vigil-routing`, `vigil-diagnostics`, `vigil-actions`, `vigil-recovery`, `vigil-notifications`, `vigil-workflows`, `vigil-reporting`; and `vigil-audit`. |
 | Publishes events | None. |
-| Reacts to events | Source health changed (`vigil-intake`); service map imported (`vigil-servicemap`). |
+| Reacts to events | None. |
 
 | ID | Responsibility | Status | Trace |
 | --- | --- | --- | --- |
@@ -783,8 +783,8 @@ Several scope lock outcomes depend on the content of workflow version 1, because
 | --- | --- | --- | --- | --- |
 | PM-EV-01 | Alert received | `vigil-intake` | `vigil-correlation` | SL-A1-01, SL-A1-02 |
 | PM-EV-02 | Alert state changed | `vigil-intake` | `vigil-engine` (wakes waiting Recovery check steps) | SL-A1-07 |
-| PM-EV-03 | Source health changed | `vigil-intake` | `vigil-setup` | SL-A2-01 |
-| PM-EV-04 | Service map imported | `vigil-servicemap` | `vigil-setup` | SL-A2-01 |
+| PM-EV-03 | Source health changed | `vigil-intake` | `vigil-engine` (wakes waiting Recovery check steps) | SL-A2-01 |
+| PM-EV-04 | Service map imported | `vigil-servicemap` | None (the readiness gaps are derived on read) | SL-A2-01 |
 | PM-EV-05 | Incident created | `vigil-incidents` | `vigil-workflows` | SL-A1-08 |
 | PM-EV-06 | Withdrawn in v0.2 by PM-D-07 (was: routing inputs changed). | — | — | PM-D-07 |
 | PM-EV-07 | Incident acknowledged | `vigil-incidents` | `vigil-engine` (wakes Escalation and Wait/timer steps) | SL-A1-05, SL-A2-03 |
@@ -1134,6 +1134,7 @@ Record fields, relationships and lifecycle states (Round 2); demo values and the
 | 1.2 | 10 Oct 2026 | Amendments from Round 4 (`40-demo-cut` DC-A-01, DC-A-02, DC-A-08 to DC-A-12, DC-A-18) added as Section 20 (CTX-D-022). |
 | 1.3 | 12 Oct 2026 | Amendments from Round 5 (`50-architecture` AR-A-01 to AR-A-08, AR-A-21, AR-A-22, AR-A-24) added as Section 21 (CTX-D-025); working module names are final; PM-O-01, PM-O-09, PM-O-10, PM-O-11, PM-O-17 closed. |
 | 1.4 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-34 (CTX-D-099 (15)): PM-DC-06 removed and the trace row of SL-A3-08. |
+| 1.5 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-40 (CTX-D-109 (2)): `vigil-setup` reacts to no event (PM-M22 "Reacts to events", PM-EV-03, PM-EV-04); the readiness gaps are derived on read. |
 
 ## 19. Amendments from Round 2 (complete list)
 

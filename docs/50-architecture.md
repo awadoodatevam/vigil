@@ -6,7 +6,7 @@
 | Version | 1.14 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 5 closed. Amended by Round 6 (`60-build-plan` BP-A-01 to BP-A-10, BP-A-15, BP-A-16) and during the build (BP-A-17, BP-A-19, BP-A-20, BP-A-21, BP-A-22, BP-A-23, BP-A-24, BP-A-29, BP-A-30, BP-A-31, BP-A-33, BP-A-34, BP-A-36, BP-A-39). |
+| Status | Baseline (owner reviewed). Round 5 closed. Amended by Round 6 (`60-build-plan` BP-A-01 to BP-A-10, BP-A-15, BP-A-16) and during the build (BP-A-17, BP-A-19, BP-A-20, BP-A-21, BP-A-22, BP-A-23, BP-A-24, BP-A-29, BP-A-30, BP-A-31, BP-A-33, BP-A-34, BP-A-36, BP-A-39, BP-A-40). |
 
 ## 1. Purpose
 
@@ -237,8 +237,8 @@ Events PM-EV-01 to PM-EV-14 of `10-product-map` Section 9.2 with the amendments 
 | --- | --- | --- | --- | --- | --- |
 | AR-E-01 | `AlertReceived` | `vigil-intake` | alert id, alert `sequence` (AR-A-10) | `vigil-correlation` (wakes its worker, AR-R-17); `vigil-api` (topic `alerts`, AR-I-04) | PM-EV-01 |
 | AR-E-02 | `AlertStateChanged` | `vigil-intake` | alert id, new status | `vigil-engine` (marks runs at a Recovery check step for wake, AR-R-20); `vigil-api` (topic `alerts`) | PM-EV-02; DM-A-11 |
-| AR-E-03 | `SourceHealthChanged` | `vigil-intake` | source id, new health | `vigil-setup`; `vigil-engine` (marks runs at a Recovery check step for wake, DM-A-22, AR-R-20); `vigil-api` (topic `sources`) | PM-EV-03 |
-| AR-E-04 | `ServiceMapImported` | `vigil-servicemap` | generation | `vigil-setup` | PM-EV-04 |
+| AR-E-03 | `SourceHealthChanged` | `vigil-intake` | source id, new health | `vigil-engine` (marks runs at a Recovery check step for wake, DM-A-22, AR-R-20); `vigil-api` (topic `sources`) | PM-EV-03 |
+| AR-E-04 | `ServiceMapImported` | `vigil-servicemap` | generation | none (the readiness gaps are derived on read, CTX-D-109 (2)) | PM-EV-04 |
 | AR-E-05 | `IncidentCreated` | `vigil-incidents` | incident id | `vigil-workflows` | PM-EV-05 |
 | AR-E-06 | `IncidentAcknowledged` | `vigil-incidents` | incident id, episode | `vigil-engine` | PM-EV-07 |
 | AR-E-07 | `IncidentStateChanged` | `vigil-incidents` | incident id, from state, to state | `vigil-engine`; `vigil-workflows` (reopen, DM-A-18) | PM-EV-08 |
@@ -975,4 +975,4 @@ Carried open items still open: CTX-O-01, CTX-O-05; SL-O-19; SB-O-03; DD-O-03.
 | 1.11 | 15 Nov 2026 | Build amendment `60-build-plan` BP-A-31 (owner decision CTX-D-095): AR-SP-01 with `vigil-app` runs on a page of `vigil-web` during a storm and measures each notice's delay against the fastest notice. |
 | 1.12 | 26 Nov 2026 | Build amendment `60-build-plan` BP-A-33 (CTX-D-099 (2), from the owner's decision of 25 Nov 2026, CTX-D-096 (3) item 6): AR-W-01 sends the web application's built HTML, CSS, JavaScript and SVG files of at least 2,048 bytes gzip-compressed; nothing else is compressed. Changed on 27 Nov 2026 by P-34's fix round 1 (CTX-D-099 (2)): JSON answers of `vigil-api` of at least 2,048 bytes are compressed too; the live stream stays uncompressed. |
 | 1.13 | 30 Nov 2026 | Build amendments `60-build-plan` BP-A-36 (CTX-D-103 (4)): AR-E-15 `TestReplayFinished`; AR-I-04's topic `test-replay` also from AR-E-15; and BP-A-34 (CTX-D-099 (15)): the trace row of SL-A3-08 reads "Removed (CTX-D-099 (15))". |
-| 1.14 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-39 (CTX-D-109 (5), resolving CTX-D-046 (3)): AR-B-06 refuses a service map file nested more than 10 levels deep with its own parser message. |
+| 1.14 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-39 (CTX-D-109 (5), resolving CTX-D-046 (3)): AR-B-06 refuses a service map file nested more than 10 levels deep with its own parser message. Build amendment BP-A-40 (CTX-D-109 (2)): AR-E-03 and AR-E-04 no longer name `vigil-setup` as a consumer (the readiness gaps are derived on read). |
