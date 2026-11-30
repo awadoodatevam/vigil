@@ -83,7 +83,7 @@ Screenshots in `docs/packages/P-45-screens/` (1280 × 720 full pages): `editor-p
 
 ## 10. Gate command result
 
-`tools/check-all.sh` in this session: **all checks passed** (exit 0). Step (2) `./mvnw -B verify`: BUILD SUCCESS (Java unit tests 218, integration tests 841 + 13 + 37, no failure; web: lint, Prettier, `tsc --noEmit`, Vitest 68 files with 270 tests, build). Step (3): `ruff` clean; pytest 584 passed, 1 skipped, 42 deselected (the tests marked `lab` left out: the branch changes no lab path). Steps (4) to (7): shellcheck clean, the data checks 49 of 49, compose validation, traceability. The later commits change only `tests/e2e/` and this report.
+`tools/check-all.sh` in this session: **all checks passed** (exit 0). Step (2) `./mvnw -B verify`: BUILD SUCCESS (Java unit tests 218, integration tests 841 + 13 + 37, no failure; web: lint, Prettier, `tsc --noEmit`, Vitest 68 files with 270 tests, build). Step (3): `ruff` clean; pytest 584 passed, 1 skipped, 42 deselected (the tests marked `lab` left out: the branch changes no lab path). Steps (4) to (7): shellcheck clean, the data checks 49 of 49, compose validation, traceability. That run was at `6e77e09`; the later commits change only `tests/e2e/editor.spec.ts`, `tests/e2e/storm.spec.ts`, this report and its screenshots. For them: ESLint, Prettier and `tsc --noEmit` of `tests/e2e/` pass, and `tools/check-all.sh --part rest` passes at the report's commit (exit 0; pytest 584 passed, 1 skipped, 42 deselected; data checks 49 of 49; compose validation; traceability).
 
 ## 11. Follow-up items for later packages
 
