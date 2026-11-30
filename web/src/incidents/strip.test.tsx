@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { NOW, strip } from "./fixtures";
 import styles from "./incidents.module.css";
 import { STRIP_INTERVAL_MS, stripQuery } from "./queries";
-import { Strip } from "./Strip";
+import { openOnPlainClick, Strip } from "./Strip";
 
 const render = (value: ReturnType<typeof strip>) =>
   renderToStaticMarkup(<Strip strip={value} now={NOW} zone="UTC" />);
@@ -227,6 +227,41 @@ describe("Strip", () => {
       expect(html).toContain(
         `<a href="/setup" class="${styles.setupLink}">${sources.healthy} of 2 sources healthy</a>`,
       );
+    }
+    const click = (over: Partial<Parameters<typeof openOnPlainClick>[0]>) => {
+      let prevented = false;
+      let opened = 0;
+      openOnPlainClick(
+        {
+          button: 0,
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          preventDefault: () => {
+            prevented = true;
+          },
+          ...over,
+        },
+        () => {
+          opened++;
+        },
+      );
+      return { prevented, opened };
+    };
+    expect(click({})).toEqual({ prevented: true, opened: 1 });
+    for (const modified of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+      { button: 2 },
+    ]) {
+      expect(click(modified), JSON.stringify(modified)).toEqual({
+        prevented: false,
+        opened: 0,
+      });
     }
   });
 });

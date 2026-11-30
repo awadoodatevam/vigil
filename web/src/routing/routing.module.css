@@ -271,8 +271,13 @@
   width: 120px;
 }
 
+/* "Owner" and "Team" or "Fallback team": at least 240px, otherwise as wide as the longest option (VD-C-47 v1.9). */
 .wide {
-  width: 240px;
+  min-width: 240px;
+}
+
+.wide > .input {
+  width: auto;
 }
 
 .checks {

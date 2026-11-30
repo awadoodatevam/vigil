@@ -468,6 +468,51 @@ test("VD-C-46 the severity badge on the rule card", TAG, async () => {
   await expect(position).toHaveCSS("background-color", "rgb(234, 242, 255)");
 });
 
+test(
+  "VD-C-47 the Owner select shows its longest option whole",
+  TAG,
+  async () => {
+    await openRouting();
+    await button(page, "Edit rules").click();
+    const forms = page.getByTestId("rule-form");
+    await expect(forms.first()).toBeVisible();
+    const owners = forms.getByLabel("Owner", { exact: true });
+    const values = await owners.evaluateAll((selects) =>
+      selects.map((s) => (s as HTMLSelectElement).value),
+    );
+    const index = values.indexOf("hypothesis_component_owner");
+    expect(index).toBeGreaterThanOrEqual(0);
+    const owner = owners.nth(index);
+    await expect(owner.locator("option:checked")).toHaveText(
+      "Owner of the hypothesis component",
+    );
+    const sizes = await owner.evaluate((element) => {
+      const select = element as HTMLSelectElement;
+      const style = getComputedStyle(select);
+      const context = document.createElement("canvas").getContext("2d")!;
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      return {
+        client: select.clientWidth,
+        text: context.measureText(select.selectedOptions[0].text).width,
+        padding: parseFloat(style.paddingLeft) + parseFloat(style.paddingRight),
+      };
+    });
+    // The arrow's room: 16 px.
+    expect(sizes.client).toBeGreaterThanOrEqual(
+      Math.ceil(sizes.text + sizes.padding + 16),
+    );
+    for (const label of ["Owner", "Fallback team"]) {
+      const box = await forms
+        .nth(index)
+        .getByLabel(label, { exact: true })
+        .boundingBox();
+      expect(box!.width).toBeGreaterThanOrEqual(240);
+    }
+    await noHorizontalScroll();
+    await button(page, "Cancel").click();
+  },
+);
+
 test("VD-R-01 the texts of P-38's parts", TAG, async () => {
   await openRouting();
   await expect(
