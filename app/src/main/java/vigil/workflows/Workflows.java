@@ -9,6 +9,9 @@ import vigil.shared.TenantId;
 import vigil.workflows.api.OpenedDraft;
 import vigil.workflows.api.StepTypeDefinition;
 import vigil.workflows.api.StepTypeDisplay;
+import vigil.workflows.api.TestReplayCandidate;
+import vigil.workflows.api.TestReplaySubject;
+import vigil.workflows.api.TestReplayView;
 import vigil.workflows.api.WorkflowDraftView;
 import vigil.workflows.api.WorkflowService;
 import vigil.workflows.api.WorkflowVersionView;
@@ -20,16 +23,18 @@ class Workflows implements WorkflowService {
 
   private final WorkflowRecords records;
   private final WorkflowEditing editing;
+  private final TestReplays testReplays;
 
   @Autowired
-  Workflows(WorkflowRecords records, WorkflowEditing editing) {
+  Workflows(WorkflowRecords records, WorkflowEditing editing, TestReplays testReplays) {
     this.records = records;
     this.editing = editing;
+    this.testReplays = testReplays;
   }
 
   /** The reads without the editing operations. */
   Workflows(WorkflowRecords records) {
-    this(records, null);
+    this(records, null, null);
   }
 
   @Override
@@ -91,6 +96,23 @@ class Workflows implements WorkflowService {
   public List<WorkflowVersionView> versions(TenantId tenantId) {
     require(tenantId);
     return records.versions(tenantId);
+  }
+
+  @Override
+  public List<TestReplayCandidate> testReplayCandidates(TenantId tenantId) {
+    require(tenantId);
+    return testReplays.candidates(tenantId);
+  }
+
+  @Override
+  public UUID startTestReplay(
+      TenantId tenantId, UUID userId, UUID incidentId, TestReplaySubject subjectKind, long number) {
+    return testReplays.start(tenantId, userId, incidentId, subjectKind, number);
+  }
+
+  @Override
+  public Optional<TestReplayView> testReplay(TenantId tenantId, UUID testReplayId) {
+    return testReplays.result(tenantId, testReplayId);
   }
 
   static void require(Object... arguments) {

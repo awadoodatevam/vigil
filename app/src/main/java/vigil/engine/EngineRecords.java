@@ -37,12 +37,12 @@ class EngineRecords {
       "id, incident_id, mode, episode, workflow_version_id, draft_id, draft_revision,"
           + " content::text AS content, test_replay_id, state, wait_reason, wake_pending,"
           + " wake_reason, current_step_execution_id, next_step_id, simulated_now, started_at,"
-          + " finished_at, end_reason, end_detail";
+          + " finished_at, end_reason, end_detail, routing_result::text AS routing_result";
   private static final String STEP_COLUMNS =
       "id, run_id, step_id, step_type, visit, state, started_at, finished_at, named_output,"
           + " result_ref::text AS result_ref, wake_events::text AS wake_events, timer_id,"
           + " step_state::text AS step_state, evaluation_count, refusal_reason, test_note,"
-          + " failed_attempts, retry_due_at";
+          + " failed_attempts, retry_due_at, simulated_at";
   private static final String UNFINISHED = "state IN ('running', 'waiting')";
 
   /** A workflow run whose changeable fields a transaction sets before {@link #updateRun}. */
@@ -64,10 +64,13 @@ class EngineRecords {
     Instant finishedAt;
     EndReason endReason;
     String endDetail;
-    private UUID draftId;
-    private Long draftRevision;
-    private UUID testReplayId;
-    private Instant simulatedNow;
+    UUID draftId;
+    Long draftRevision;
+    UUID testReplayId;
+    Instant simulatedNow;
+
+    /** Test mode: the dry-run result as JSON text (BP-A-36). */
+    String routingResult;
 
     RunView view() {
       return new RunView(
@@ -117,7 +120,8 @@ class EngineRecords {
     String refusalReason;
     long failedAttempts;
     Instant retryDueAt;
-    private String testNote;
+    String testNote;
+    Instant simulatedAt;
 
     StepExecutionView view() {
       return new StepExecutionView(
@@ -138,7 +142,8 @@ class EngineRecords {
           refusalReason,
           testNote,
           failedAttempts,
-          retryDueAt);
+          retryDueAt,
+          simulatedAt);
     }
   }
 
@@ -223,15 +228,21 @@ class EngineRecords {
     params.put("workflow_version_id", row.workflowVersionId);
     params.put("content", row.content);
     params.put("started_at", Timestamp.from(row.startedAt));
+    params.put("draft_id", row.draftId);
+    params.put("draft_revision", row.draftRevision);
+    params.put("test_replay_id", row.testReplayId);
+    params.put("routing_result", row.routingResult);
     jdbc.sql(
             "INSERT INTO engine.workflow_run (id, tenant_id, created_at, updated_at, incident_id,"
-                + " mode, episode, workflow_version_id, content, state, wait_reason, wake_pending,"
-                + " wake_reason, current_step_execution_id, next_step_id, started_at,"
-                + " finished_at, end_reason, end_detail) VALUES (:id, :tenant_id, :updated_at,"
-                + " :updated_at, :incident_id, :mode, :episode, :workflow_version_id,"
-                + " CAST(:content AS jsonb), :state, :wait_reason, :wake_pending, :wake_reason,"
-                + " :current_step_execution_id, :next_step_id, :started_at, :finished_at,"
-                + " :end_reason, :end_detail)")
+                + " mode, episode, workflow_version_id, draft_id, draft_revision, content,"
+                + " test_replay_id, state, wait_reason, wake_pending, wake_reason,"
+                + " current_step_execution_id, next_step_id, simulated_now, routing_result,"
+                + " started_at, finished_at, end_reason, end_detail) VALUES (:id, :tenant_id,"
+                + " :updated_at, :updated_at, :incident_id, :mode, :episode, :workflow_version_id,"
+                + " :draft_id, :draft_revision, CAST(:content AS jsonb), :test_replay_id, :state,"
+                + " :wait_reason, :wake_pending, :wake_reason, :current_step_execution_id,"
+                + " :next_step_id, :simulated_now, CAST(:routing_result AS jsonb), :started_at,"
+                + " :finished_at, :end_reason, :end_detail)")
         .params(params)
         .update();
   }
@@ -243,8 +254,8 @@ class EngineRecords {
                 + " wait_reason = :wait_reason, wake_pending = :wake_pending,"
                 + " wake_reason = :wake_reason,"
                 + " current_step_execution_id = :current_step_execution_id,"
-                + " next_step_id = :next_step_id, finished_at = :finished_at,"
-                + " end_reason = :end_reason, end_detail = :end_detail"
+                + " next_step_id = :next_step_id, simulated_now = :simulated_now,"
+                + " finished_at = :finished_at, end_reason = :end_reason, end_detail = :end_detail"
                 + " WHERE tenant_id = :tenant_id AND id = :id")
         .params(runParams(row, now))
         .update();
@@ -261,6 +272,7 @@ class EngineRecords {
     params.put("wake_reason", row.wakeReason);
     params.put("current_step_execution_id", row.currentStepExecutionId);
     params.put("next_step_id", row.nextStepId);
+    params.put("simulated_now", timestamp(row.simulatedNow));
     params.put("finished_at", timestamp(row.finishedAt));
     params.put("end_reason", row.endReason == null ? null : row.endReason.key());
     params.put("end_detail", row.endDetail);
@@ -290,6 +302,7 @@ class EngineRecords {
     row.finishedAt = instant(rs, "finished_at");
     row.endReason = EndReason.fromKey(rs.getString("end_reason")).orElse(null);
     row.endDetail = rs.getString("end_detail");
+    row.routingResult = rs.getString("routing_result");
     return row;
   }
 
@@ -475,6 +488,31 @@ class EngineRecords {
         .list();
   }
 
+  /** The number of the run's step executions. */
+  long stepCount(TenantId tenantId, UUID runId) {
+    return jdbc.sql(
+            "SELECT count(*) FROM engine.step_execution WHERE tenant_id = :tenantId"
+                + " AND run_id = :runId")
+        .param("tenantId", tenantId.value())
+        .param("runId", runId)
+        .query(Long.class)
+        .single();
+  }
+
+  /** The incident's first live run: the earliest {@code started_at}, then id. */
+  Optional<RunRow> firstLiveRun(TenantId tenantId, UUID incidentId) {
+    return jdbc.sql(
+            "SELECT "
+                + RUN_COLUMNS
+                + " FROM engine.workflow_run WHERE tenant_id = :tenantId"
+                + " AND incident_id = :incidentId AND mode = 'live' ORDER BY started_at, id"
+                + " LIMIT 1")
+        .param("tenantId", tenantId.value())
+        .param("incidentId", incidentId)
+        .query((rs, n) -> run(tenantId, rs))
+        .optional();
+  }
+
   long visits(TenantId tenantId, UUID runId, String stepId) {
     return jdbc.sql(
             "SELECT count(*) FROM engine.step_execution WHERE tenant_id = :tenantId"
@@ -497,11 +535,12 @@ class EngineRecords {
             "INSERT INTO engine.step_execution (id, tenant_id, created_at, updated_at, run_id,"
                 + " step_id, step_type, visit, state, started_at, finished_at, named_output,"
                 + " result_ref, wake_events, timer_id, step_state, evaluation_count,"
-                + " refusal_reason, failed_attempts, retry_due_at) VALUES (:id, :tenant_id,"
-                + " :updated_at, :updated_at, :run_id, :step_id, :step_type, :visit, :state,"
-                + " :started_at, :finished_at, :named_output, CAST(:result_ref AS jsonb),"
-                + " CAST(:wake_events AS jsonb), :timer_id, CAST(:step_state AS jsonb),"
-                + " :evaluation_count, :refusal_reason, :failed_attempts, :retry_due_at)")
+                + " refusal_reason, test_note, failed_attempts, retry_due_at, simulated_at)"
+                + " VALUES (:id, :tenant_id, :updated_at, :updated_at, :run_id, :step_id,"
+                + " :step_type, :visit, :state, :started_at, :finished_at, :named_output,"
+                + " CAST(:result_ref AS jsonb), CAST(:wake_events AS jsonb), :timer_id,"
+                + " CAST(:step_state AS jsonb), :evaluation_count, :refusal_reason, :test_note,"
+                + " :failed_attempts, :retry_due_at, :simulated_at)")
         .params(params)
         .update();
   }
@@ -514,8 +553,9 @@ class EngineRecords {
                 + " result_ref = CAST(:result_ref AS jsonb),"
                 + " wake_events = CAST(:wake_events AS jsonb), timer_id = :timer_id,"
                 + " step_state = CAST(:step_state AS jsonb), evaluation_count = :evaluation_count,"
-                + " refusal_reason = :refusal_reason, failed_attempts = :failed_attempts,"
-                + " retry_due_at = :retry_due_at WHERE tenant_id = :tenant_id AND id = :id")
+                + " refusal_reason = :refusal_reason, test_note = :test_note,"
+                + " failed_attempts = :failed_attempts, retry_due_at = :retry_due_at,"
+                + " simulated_at = :simulated_at WHERE tenant_id = :tenant_id AND id = :id")
         .params(stepParams(tenantId, row, now))
         .update();
   }
@@ -536,6 +576,8 @@ class EngineRecords {
     params.put("refusal_reason", row.refusalReason);
     params.put("failed_attempts", row.failedAttempts);
     params.put("retry_due_at", timestamp(row.retryDueAt));
+    params.put("test_note", row.testNote);
+    params.put("simulated_at", timestamp(row.simulatedAt));
     return params;
   }
 
@@ -600,6 +642,7 @@ class EngineRecords {
     row.testNote = rs.getString("test_note");
     row.failedAttempts = rs.getLong("failed_attempts");
     row.retryDueAt = instant(rs, "retry_due_at");
+    row.simulatedAt = instant(rs, "simulated_at");
     return row;
   }
 

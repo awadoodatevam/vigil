@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import vigil.engine.api.StepExecutionState;
 import vigil.engine.api.StepExecutionView;
 import vigil.shared.StepCall.StepType;
@@ -46,6 +47,28 @@ final class ActionGuard {
       Optional<UUID> proposal,
       Optional<UUID> lastExecuted,
       Function<UUID, Optional<UUID>> proposalOfRequest) {
+    return refusalFor(
+        content,
+        actionStepId,
+        executions,
+        proposal,
+        lastExecuted,
+        approval ->
+            approval.resultRef() != null
+                && proposalOfRequest.apply(approval.resultRef().id()).equals(proposal));
+  }
+
+  /**
+   * As the other {@code refusal}, with {@code forProposal} telling whether an {@code approved}
+   * Approval step execution approved the run's proposal (test mode: every simulated approval).
+   */
+  static Optional<String> refusalFor(
+      RunContent content,
+      String actionStepId,
+      List<StepExecutionView> executions,
+      Optional<UUID> proposal,
+      Optional<UUID> lastExecuted,
+      Predicate<StepExecutionView> forProposal) {
     if (proposal.isEmpty()) {
       return Optional.of(NO_PROPOSAL);
     }
@@ -65,9 +88,7 @@ final class ActionGuard {
       return Optional.of(NO_APPROVAL);
     }
     StepExecutionView latest = approvals.stream().max(BY_FINISH).orElseThrow();
-    if (!APPROVED.equals(latest.namedOutput())
-        || latest.resultRef() == null
-        || !proposalOfRequest.apply(latest.resultRef().id()).equals(proposal)) {
+    if (!APPROVED.equals(latest.namedOutput()) || !forProposal.test(latest)) {
       return Optional.of(NOT_THIS_PROPOSAL);
     }
     RunContent.Step action = content.step(actionStepId).orElseThrow();

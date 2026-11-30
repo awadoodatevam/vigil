@@ -1247,6 +1247,117 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/test-replays/candidates:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The incidents that can be replayed, newest first (AR-I-47)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestReplayCandidates'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/test-replays:
+    post:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestReplayRequest'
+      responses:
+        '201':
+          description: The test replay result, running or failed (AR-I-48)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestReplayStarted'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (unknown incident or version, or no workflow) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: "conflict: no open draft at this revision"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/test-replays/{test_replay_id}:
+    get:
+      security:
+        - session: []
+      parameters:
+        - name: test_replay_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The test replay result (AR-I-49)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TestReplay'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/reference/editor:
     get:
       security:
@@ -3411,3 +3522,200 @@ components:
                 type: string
               display_name:
                 type: string
+    TestReplayCandidates:
+      type: object
+      additionalProperties: false
+      required:
+        - incidents
+      properties:
+        incidents:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - incident_id
+              - number
+              - title
+            properties:
+              incident_id:
+                type: string
+                format: uuid
+              number:
+                type:
+                  - integer
+                  - 'null'
+              title:
+                type:
+                  - string
+                  - 'null'
+    TestReplayRequest:
+      type: object
+      required:
+        - incident_id
+        - subject_kind
+      properties:
+        incident_id:
+          type: string
+          format: uuid
+        subject_kind:
+          type: string
+          enum:
+            - version
+            - draft
+        version_number:
+          type: integer
+          minimum: 1
+        draft_revision:
+          type: integer
+          minimum: 1
+    TestReplayStarted:
+      type: object
+      additionalProperties: false
+      required:
+        - test_replay_id
+      properties:
+        test_replay_id:
+          type: string
+          format: uuid
+    TestReplay:
+      type: object
+      additionalProperties: false
+      required:
+        - test_replay_id
+        - incident_id
+        - incident_number
+        - subject_kind
+        - version_number
+        - draft_revision
+        - state
+        - failure_reason
+        - routing
+        - path
+        - started_by
+        - started_at
+        - finished_at
+      properties:
+        test_replay_id:
+          type: string
+          format: uuid
+        incident_id:
+          type: string
+          format: uuid
+        incident_number:
+          type:
+            - integer
+            - 'null'
+        subject_kind:
+          type: string
+          enum:
+            - version
+            - draft
+        version_number:
+          type:
+            - integer
+            - 'null'
+        draft_revision:
+          type:
+            - integer
+            - 'null'
+        state:
+          type: string
+          enum:
+            - running
+            - completed
+            - failed
+        failure_reason:
+          type:
+            - string
+            - 'null'
+        routing:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required:
+                - rule_set_revision
+                - severity
+                - owner_team
+                - informed_teams
+              properties:
+                rule_set_revision:
+                  type: integer
+                severity:
+                  type:
+                    - string
+                    - 'null'
+                owner_team:
+                  oneOf:
+                    - type: 'null'
+                    - $ref: '#/components/schemas/TeamName'
+                informed_teams:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/TeamName'
+        path:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - position
+              - step_id
+              - label
+              - step_type
+              - step_type_display_name
+              - named_output
+              - named_output_display_text
+              - simulated_at
+              - offset_s
+              - note
+            properties:
+              position:
+                type: integer
+                minimum: 1
+              step_id:
+                type: string
+              label:
+                type:
+                  - string
+                  - 'null'
+              step_type:
+                type:
+                  - string
+                  - 'null'
+              step_type_display_name:
+                type:
+                  - string
+                  - 'null'
+              named_output:
+                type:
+                  - string
+                  - 'null'
+              named_output_display_text:
+                type:
+                  - string
+                  - 'null'
+              simulated_at:
+                type:
+                  - string
+                  - 'null'
+                format: date-time
+              offset_s:
+                type:
+                  - integer
+                  - 'null'
+              note:
+                type:
+                  - string
+                  - 'null'
+        started_by:
+          $ref: '#/components/schemas/ActorName'
+        started_at:
+          type: string
+          format: date-time
+        finished_at:
+          type:
+            - string
+            - 'null'
+          format: date-time

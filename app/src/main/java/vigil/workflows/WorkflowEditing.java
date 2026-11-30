@@ -309,7 +309,7 @@ class WorkflowEditing {
     }
   }
 
-  private static List<Map<String, Object>> violationMaps(List<Validation.Violation> violations) {
+  static List<Map<String, Object>> violationMaps(List<Validation.Violation> violations) {
     return violations.stream()
         .map(
             violation -> {
