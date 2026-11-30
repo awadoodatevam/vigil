@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +53,7 @@ import vigil.testsupport.ApiClient;
 import vigil.testsupport.DoubleDelivery;
 import vigil.testsupport.TableClasses;
 import vigil.testsupport.TestTenants;
+import vigil.workflows.api.TestReplayFinished;
 import vigil.workflows.api.WorkflowVersionPublished;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -71,6 +74,8 @@ class LiveProducersIT {
   private UUID stepExecution;
   private final UUID approvalRequest = UUID.randomUUID();
   private final UUID workflowVersion = UUID.randomUUID();
+  private final UUID testRun = UUID.randomUUID();
+  private final UUID testReplay = UUID.randomUUID();
 
   /** One row of P-25 spec Section 6.3: an event, its notices and the topics to open. */
   private record Row(String name, Object event, List<String> notices) {}
@@ -148,7 +153,35 @@ class LiveProducersIT {
         new Row(
             "WorkflowVersionPublished",
             new WorkflowVersionPublished(t, workflowVersion),
-            List.of("workflow " + workflowVersion)));
+            List.of("workflow " + workflowVersion)),
+        new Row(
+            "RunStarted (test mode)",
+            new RunStarted(t, testRun, incident, RunMode.TEST, testReplay),
+            testRunNotices()),
+        new Row(
+            "StepChanged (test mode)",
+            new StepChanged(
+                t,
+                testRun,
+                incident,
+                RunMode.TEST,
+                testReplay,
+                UUID.randomUUID(),
+                StepExecutionState.RUNNING),
+            testRunNotices()),
+        new Row(
+            "RunFinished (test mode)",
+            new RunFinished(t, testRun, incident, RunMode.TEST, testReplay),
+            testRunNotices()),
+        new Row(
+            "TestReplayFinished",
+            new TestReplayFinished(t, testReplay),
+            List.of("test-replay:" + testReplay + " " + testReplay)));
+  }
+
+  /** DM-R-59: a test-mode run's events only on its test replay's topic. */
+  private List<String> testRunNotices() {
+    return List.of("test-replay:" + testReplay + " " + testRun);
   }
 
   private List<String> runNotices() {
@@ -167,7 +200,8 @@ class LiveProducersIT {
         "sources",
         "approval:" + approvalRequest,
         "workflow",
-        "tenant");
+        "tenant",
+        "test-replay:" + testReplay);
   }
 
   private ApiClient.Stream open(String host, String username, String password, String topics) {
@@ -250,24 +284,23 @@ class LiveProducersIT {
         long committed = System.nanoTime();
         expect(a, row.notices(), committed);
       }
-      UUID testRun = UUID.randomUUID();
-      UUID replay = UUID.randomUUID();
-      for (Object event :
-          List.of(
-              new RunStarted(fixture.tenant, testRun, incident, RunMode.TEST, replay),
-              new StepChanged(
-                  fixture.tenant,
-                  testRun,
-                  incident,
-                  RunMode.TEST,
-                  replay,
-                  UUID.randomUUID(),
-                  StepExecutionState.RUNNING),
-              new RunFinished(fixture.tenant, testRun, incident, RunMode.TEST, replay))) {
-        publishInTransaction(event);
-      }
       fixture.engine.awaitPublications();
       expectNone(a, Duration.ofSeconds(1));
+      // Test-mode events: nothing on run, incident or incidents (DM-R-59).
+      for (Row row : rows()) {
+        if (row.name().endsWith("(test mode)")) {
+          publishInTransaction(row.event());
+        }
+      }
+      fixture.engine.awaitPublications();
+      List<String> arrived = new ArrayList<>();
+      for (Optional<Notice> notice = next(a, Duration.ofSeconds(1));
+          notice.isPresent();
+          notice = next(a, Duration.ofSeconds(1))) {
+        arrived.add(notice.get().topic() + " " + notice.get().id());
+      }
+      assertThat(arrived)
+          .containsExactlyElementsOf(Collections.nCopies(3, testRunNotices().getFirst()));
       expectNone(b, Duration.ofSeconds(1));
     }
   }
@@ -339,18 +372,31 @@ class LiveProducersIT {
         AopTestUtils.getUltimateTargetObject(fixture.app.context().getBean(LiveProducers.class));
     List<Row> rows = rows();
     Map<Class<?>, Consumer<Object>> listeners =
-        Map.of(
-            AlertReceived.class, e -> producers.on((AlertReceived) e),
-            AlertStateChanged.class, e -> producers.on((AlertStateChanged) e),
-            SourceHealthChanged.class, e -> producers.on((SourceHealthChanged) e),
-            IncidentChanged.class, e -> producers.on((IncidentChanged) e),
-            RunStarted.class, e -> producers.on((RunStarted) e),
-            StepChanged.class, e -> producers.on((StepChanged) e),
-            RunFinished.class, e -> producers.on((RunFinished) e),
-            ApprovalDecided.class, e -> producers.on((ApprovalDecided) e),
-            TenantSettingsChanged.class, e -> producers.on((TenantSettingsChanged) e),
-            WorkflowVersionPublished.class, e -> producers.on((WorkflowVersionPublished) e));
-    assertThat(listeners).hasSize(rows.size());
+        Map.ofEntries(
+            Map.<Class<?>, Consumer<Object>>entry(
+                AlertReceived.class, e -> producers.on((AlertReceived) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                AlertStateChanged.class, e -> producers.on((AlertStateChanged) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                SourceHealthChanged.class, e -> producers.on((SourceHealthChanged) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                IncidentChanged.class, e -> producers.on((IncidentChanged) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                RunStarted.class, e -> producers.on((RunStarted) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                StepChanged.class, e -> producers.on((StepChanged) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                RunFinished.class, e -> producers.on((RunFinished) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                ApprovalDecided.class, e -> producers.on((ApprovalDecided) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                TenantSettingsChanged.class, e -> producers.on((TenantSettingsChanged) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                WorkflowVersionPublished.class, e -> producers.on((WorkflowVersionPublished) e)),
+            Map.<Class<?>, Consumer<Object>>entry(
+                TestReplayFinished.class, e -> producers.on((TestReplayFinished) e)));
+    assertThat(listeners.keySet())
+        .isEqualTo(rows.stream().map(row -> row.event().getClass()).collect(Collectors.toSet()));
     try (ApiClient.Stream stream = openA(topics())) {
       fixture.engine.awaitPublications();
       for (Row row : rows) {
