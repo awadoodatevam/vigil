@@ -39,6 +39,7 @@ import vigil.workflows.api.TestReplayState;
 import vigil.workflows.api.TestReplayStep;
 import vigil.workflows.api.TestReplaySubject;
 import vigil.workflows.api.TestReplayView;
+import vigil.workflows.api.ValidationViolation;
 import vigil.workflows.api.WorkflowVersionView;
 
 /** The test replays of P-36 spec Section 6.4 on the demo bundle (SB-D02 step 3). */
@@ -295,6 +296,42 @@ class TestReplayIT {
     assertThat(validation.get("valid")).isEqualTo(false);
     assertThat(validation.get("draft_revision")).isEqualTo(revision);
     assertThat((String) validation.get("v")).contains("parameter_valid", "s-approve-2");
+  }
+
+  @Test
+  @Order(5)
+  @DisplayName("DM-E49-R2 the result's view holds the stored violations")
+  void invalidDraftViolations() {
+    long revision = f.workflows.draft(f.tenant).orElseThrow().revision();
+    TestReplayView view = f.result(replay(storm, TestReplaySubject.DRAFT, revision));
+    String stored =
+        postgres
+            .sql("SELECT violations::text FROM workflows.validation_result WHERE id = :id")
+            .param("id", view.validationResultId())
+            .query(String.class)
+            .single();
+    List<ValidationViolation> expected = new ArrayList<>();
+    for (var violation : DemoContents.JSON.readTree(stored)) {
+      expected.add(
+          new ValidationViolation(
+              violation.get("rule").stringValue(),
+              violation.get("step_id").isNull() ? null : violation.get("step_id").stringValue(),
+              violation.get("output").isNull() ? null : violation.get("output").stringValue(),
+              violation.get("message").stringValue()));
+    }
+    assertThat(view.violations()).isEqualTo(expected);
+    assertThat(view.violations())
+        .singleElement()
+        .satisfies(
+            v -> {
+              assertThat(v.rule()).isEqualTo("parameter_valid");
+              assertThat(v.stepId()).isEqualTo("s-approve-2");
+              assertThat(v.output()).isNull();
+              assertThat(v.message()).isEqualTo("Expiry: a value is needed");
+            });
+    // A version replay and a valid draft's replay hold none.
+    assertThat(f.result(draftReplay).violations()).isEmpty();
+    assertThat(f.result(replay(storm, TestReplaySubject.VERSION, 1)).violations()).isEmpty();
   }
 
   @Test

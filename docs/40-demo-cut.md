@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 40-demo-cut (ID prefix `DC-`) |
-| Version | 1.5 |
+| Version | 1.6 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35, BP-A-37). |
+| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35, BP-A-37, BP-A-38). |
 
 ## 1. Purpose
 
@@ -457,7 +457,7 @@ Field display names (complete list): `severity` "Severity"; `owner_team` "Owner 
 
 Operator display texts (complete list): ordered enum, key or enum — `equals` "is", `not_equals` "is not", `in` "is one of", `not_in` "is not one of", `at_least` "is at least", `at_most` "is at most"; set of keys — `contains` "includes", `not_contains` "does not include"; integer — `equals` "=", `not_equals` "≠", `greater_than` ">", `greater_or_equal` "≥", `less_than` "<", `less_or_equal` "≤"; boolean — `is` "is".
 
-Value inputs: an ordered enum, enum or key field offers a choice of its values by display name (teams from `vigil-identity`; components and services of the current service map generation as "{name} ({key})"; alert types by display name); `in`, `not_in` and set fields offer a choice of several; integers a number field; booleans "Yes" or "No". A comparison is shown as text as "{field} {operator} {value}", with several values joined by ", " (Example: "Highest service criticality is at least Critical").
+Value inputs: an ordered enum, enum or key field offers a choice of its values by display name (teams from `vigil-identity`; components and services of the current service map generation as "{name} ({key})"; alert types by display name); `in` and `not_in` offer a choice of several, and a set field with "includes" or "does not include" a choice of one (DM-V-03; amendment `60-build-plan` BP-A-38); integers a number field; booleans "Yes" or "No". A comparison is shown as text as "{field} {operator} {value}", with several values joined by ", " (Example: "Highest service criticality is at least Critical").
 
 ### 8.7 DC-TX-07 Validation and parameter messages (complete list)
 
@@ -862,3 +862,4 @@ Carried open items still open: CTX-O-01, CTX-O-02, CTX-O-04, CTX-O-05; SL-O-11 (
 | 1.3 | 22 Oct 2026 | Build amendment `60-build-plan` BP-A-28 (owner decision CTX-D-051): DC-TX-11 routing refusals name an unnamed rule by its position; DC-TX-10 routing rules summary of a save that changes no rule. |
 | 1.4 | 30 Nov 2026 | Build amendments `60-build-plan` BP-A-34 (CTX-D-099 (15)): DC-M-43 removed and the trace row of SL-A3-08; BP-A-35 (CTX-D-102 (4)): DC-TX-07 names 'none' for a comparison without a value. |
 | 1.5 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-37 (CTX-D-105 (6)): DC-TX-07 adds the "Branch name" message of the parameter panel. |
+| 1.6 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-38 (CTX-D-106 (3)): DC-TX-06's value inputs give a set field with "includes" or "does not include" a choice of one. |

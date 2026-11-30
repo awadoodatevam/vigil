@@ -37,7 +37,10 @@ import vigil.workflows.api.TestReplaySubject;
 import vigil.workflows.api.TestReplayView;
 import vigil.workflows.api.WorkflowService;
 
-/** AR-I-47 to AR-I-49: the test replay operations (P-36 spec Section 6.5). */
+/**
+ * AR-I-47 to AR-I-49: the test replay operations (P-36 spec Section 6.5); AR-I-49 with the draft's
+ * violations (P-45 spec Section 6.2).
+ */
 @RestController
 @Profile("!migrate")
 class TestReplayController {
@@ -87,7 +90,12 @@ class TestReplayController {
       List<PathLine> path,
       ActorName startedBy,
       String startedAt,
-      String finishedAt) {}
+      String finishedAt,
+      List<Violation> violations) {}
+
+  /** A violation of a draft replay's validation (CTX-D-107 (2)). */
+  @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+  record Violation(String rule, String stepId, String output, String message) {}
 
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
   record Routing(
@@ -223,7 +231,10 @@ class TestReplayController {
         lines,
         names.actor(view.startedBy()),
         ApiTimes.format(view.startedAt()),
-        view.finishedAt() == null ? null : ApiTimes.format(view.finishedAt()));
+        view.finishedAt() == null ? null : ApiTimes.format(view.finishedAt()),
+        view.violations().stream()
+            .map(v -> new Violation(v.rule(), v.stepId(), v.output(), v.message()))
+            .toList());
   }
 
   private static Routing routing(EvaluationView evaluation, Names names) {

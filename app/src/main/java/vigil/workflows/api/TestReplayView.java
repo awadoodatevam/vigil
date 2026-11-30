@@ -7,7 +7,8 @@ import vigil.shared.Actor;
 
 /**
  * A test replay result (DM-E-49) with its source incident's number and its subject's version number
- * or draft revision; empty values are {@code null}.
+ * or draft revision and, for a draft, the violations of its stored validation result (an empty list
+ * for a version or a valid draft); empty values are {@code null}.
  */
 public record TestReplayView(
     UUID id,
@@ -26,9 +27,11 @@ public record TestReplayView(
     Actor startedBy,
     Instant startedAt,
     Instant finishedAt,
-    String failureReason) {
+    String failureReason,
+    List<ValidationViolation> violations) {
 
   public TestReplayView {
     path = List.copyOf(path);
+    violations = List.copyOf(violations);
   }
 }

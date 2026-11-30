@@ -1335,7 +1335,7 @@ paths:
             type: string
       responses:
         '200':
-          description: The test replay result (AR-I-49)
+          description: The test replay result with the draft's violations (AR-I-49)
           content:
             application/json:
               schema:
@@ -3595,6 +3595,7 @@ components:
         - started_by
         - started_at
         - finished_at
+        - violations
       properties:
         test_replay_id:
           type: string
@@ -3719,3 +3720,26 @@ components:
             - string
             - 'null'
           format: date-time
+        violations:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - rule
+              - step_id
+              - output
+              - message
+            properties:
+              rule:
+                type: string
+              step_id:
+                type:
+                  - string
+                  - 'null'
+              output:
+                type:
+                  - string
+                  - 'null'
+              message:
+                type: string

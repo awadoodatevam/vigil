@@ -20,6 +20,7 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import vigil.incidents.api.IncidentView;
 import vigil.testsupport.ApiClient;
 import vigil.testsupport.ApiClient.Request;
@@ -29,7 +30,10 @@ import vigil.workflows.ReplayFixture;
 import vigil.workflows.api.TestReplayState;
 import vigil.workflows.api.TestReplaySubject;
 
-/** AR-I-47 to AR-I-49 and the topic {@code test-replay} (P-36 spec Section 6.5), demo bundle. */
+/**
+ * AR-I-47 to AR-I-49 and the topic {@code test-replay} (P-36 spec Section 6.5; AR-I-49's
+ * violations, P-45 spec Section 6.2), demo bundle.
+ */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class TestReplayApiIT {
@@ -366,5 +370,29 @@ class TestReplayApiIT {
     assertThat(f.awaitFinished(id).state()).isEqualTo(TestReplayState.COMPLETED);
     assertThat(liveAnswers(first)).isEqualTo(before);
     assertThat(f.demo.auditEvents(f.tenant)).isEqualTo(audits);
+  }
+
+  @Test
+  @Order(8)
+  @DisplayName("AR-I-49 a draft replay answers its violations; a version replay answers none")
+  void violations() {
+    ObjectNode invalid = ReplayFixture.draftOfVersion2();
+    ((ObjectNode) DemoContents.step(invalid, "s-approve-2").get("parameters")).remove("expiry");
+    long revision = f.saveDraft(invalid);
+    Response started = start(body(first, "draft", "draft_revision", revision));
+    assertThat(started.status()).as(started.text()).isEqualTo(201);
+    String id = started.json().get("test_replay_id").stringValue();
+    JsonNode result = send("presenter", client.get("/api/v1/test-replays/" + id)).json();
+    assertThat(result.get("state").stringValue()).isEqualTo("failed");
+    assertThat(result.get("failure_reason").stringValue()).isEqualTo("The draft has 1 problem.");
+    assertThat(result.get("violations"))
+        .isEqualTo(
+            DemoContents.JSON.readTree(
+                "[{\"rule\":\"parameter_valid\",\"step_id\":\"s-approve-2\",\"output\":null,"
+                    + "\"message\":\"Expiry: a value is needed\"}]"));
+    JsonNode version =
+        send("presenter", client.get("/api/v1/test-replays/" + versionReplay)).json();
+    assertThat(version.get("violations").isArray()).isTrue();
+    assertThat(version.get("violations")).isEmpty();
   }
 }

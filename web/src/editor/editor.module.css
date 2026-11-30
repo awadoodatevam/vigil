@@ -83,6 +83,12 @@
   margin-left: auto;
 }
 
+/* VD-C-30 v1.7: in Editing mode the controls stand on a second row of their own. */
+.controls[data-own-row="true"] {
+  flex-basis: 100%;
+  justify-content: flex-end;
+}
+
 .control {
   display: flex;
   flex-direction: column;
@@ -355,4 +361,286 @@
   margin-top: calc(var(--vd-space-3) - var(--vd-space-4));
   padding-top: var(--vd-space-3);
   border-top: 1px solid var(--vd-border-2);
+}
+
+/* P-45's parts of docs/45-visual-design.md v1.6 (VD-L-08, VD-C-35 to VD-C-41). */
+
+/* VD-C-35: "Versions" pressed while its panel is open (the look of VD-C-18's "Follow"); the hint after "Publish". */
+.small[aria-pressed="true"] {
+  color: var(--vd-accent-700);
+  background: var(--vd-accent-50);
+  border-color: var(--vd-accent-200);
+}
+
+.hint {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+/* VD-C-41: the success notice; the publish refusal is the warning notice of .refusal (VD-C-11). */
+.success {
+  margin: var(--vd-space-4) 0 0;
+  padding: var(--vd-space-3) 14px;
+  font-size: var(--vd-size-14);
+  color: var(--vd-green-700);
+  background: var(--vd-green-50);
+  border-radius: var(--vd-radius-sm);
+}
+
+/* VD-C-36: the Problems list. */
+.problems {
+  margin-top: var(--vd-space-4);
+  padding: var(--vd-space-3) var(--vd-space-4);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-red-200);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.problemsHeading {
+  margin: 0 0 var(--vd-space-2);
+  font-size: var(--vd-size-14);
+  font-weight: 650;
+  color: var(--vd-red-700);
+}
+
+.problemLines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.problemLine {
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+button.problemLine {
+  padding: 2px 0;
+  font-family: inherit;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+button.problemLine:hover,
+button.problemLine:focus {
+  text-decoration: underline;
+}
+
+/* VD-C-38: the test replay dialog (the dialog of VD-C-27 with max-width 480px). */
+dialog.replayDialog {
+  max-width: 480px;
+}
+
+.replayFields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+  margin-bottom: var(--vd-space-5);
+}
+
+.noIncident {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}
+
+.dialogHint {
+  margin: calc(var(--vd-space-1) - 6px) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+dialog.replayDialog button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* VD-C-39: the test replay panel, a full-width card 16px under the editor row (VD-L-08). */
+.replay {
+  margin-top: var(--vd-space-4);
+  padding: var(--vd-space-4) var(--vd-space-5);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.replayHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2) var(--vd-space-3);
+}
+
+.replayHeading {
+  margin: 0;
+  font-size: var(--vd-size-16);
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.replayState {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+}
+
+.replayState[data-state="running"] {
+  color: var(--vd-accent-700);
+}
+
+.replayState[data-state="completed"] {
+  color: var(--vd-green-700);
+}
+
+.replayState[data-state="failed"] {
+  color: var(--vd-red-700);
+}
+
+.replayClose {
+  margin-left: auto;
+}
+
+.routing {
+  margin: 10px 0 0;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+}
+
+/* One grid for all the lines, each line a subgrid row, so every column lines up from line to line (VD-C-39 v1.7). */
+.replayLines {
+  display: grid;
+  grid-template-columns:
+    auto 32px minmax(140px, 1.2fr) minmax(100px, 0.8fr) auto 56px
+    minmax(200px, 2fr);
+  column-gap: 10px;
+  margin: var(--vd-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replayLine {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: start;
+  padding: var(--vd-space-2) 0;
+}
+
+.replayLine + .replayLine {
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.position,
+.offset {
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.position {
+  font-weight: 500;
+}
+
+.lineLabel {
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+.lineType {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.lineNote {
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+  color: var(--vd-text);
+}
+
+.footer {
+  margin: var(--vd-space-3) 0 0;
+  padding-top: var(--vd-space-3);
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+  border-top: 1px solid var(--vd-border-2);
+}
+
+/* VD-C-40: the Versions panel in the editor row's right column. */
+.versions {
+  min-height: 0;
+  padding: var(--vd-space-4);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.versionsTop {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.version {
+  padding: var(--vd-space-3) 0;
+}
+
+.version + .version {
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.versionName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2);
+  font-size: var(--vd-size-14);
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.versionMeta {
+  margin: 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.versionTime {
+  font-family: var(--vd-mono);
+}
+
+.changes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-1);
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+  color: var(--vd-text);
+}
+
+.firstVersion {
+  margin: 6px 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-3);
+}
+
+.rollBack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: var(--vd-space-2);
 }

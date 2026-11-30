@@ -4,14 +4,17 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 import vigil.shared.Actor;
 import vigil.shared.TenantId;
 import vigil.workflows.api.DraftState;
+import vigil.workflows.api.ValidationViolation;
 import vigil.workflows.api.VersionOrigin;
 import vigil.workflows.api.WorkflowDraftView;
 import vigil.workflows.api.WorkflowVersionView;
@@ -253,6 +256,34 @@ class WorkflowRecords {
         .param("valid", valid)
         .param("violations", violationsJson)
         .update();
+  }
+
+  /** The violations of a stored validation result in their stored order (DM-E-48). */
+  List<ValidationViolation> violations(TenantId tenantId, UUID validationResultId) {
+    String json =
+        jdbc.sql(
+                "SELECT violations::text FROM workflows.validation_result"
+                    + " WHERE tenant_id = :t AND id = :id")
+            .param("t", tenantId.value())
+            .param("id", validationResultId)
+            .query(String.class)
+            .optional()
+            .orElse("[]");
+    List<ValidationViolation> violations = new ArrayList<>();
+    for (JsonNode violation : WorkflowPartCheck.JSON.readTree(json)) {
+      violations.add(
+          new ValidationViolation(
+              text(violation, "rule"),
+              text(violation, "step_id"),
+              text(violation, "output"),
+              text(violation, "message")));
+    }
+    return violations;
+  }
+
+  private static String text(JsonNode node, String field) {
+    JsonNode value = node.get(field);
+    return value == null || !value.isString() ? null : value.stringValue();
   }
 
   private static String kind(Actor actor) {

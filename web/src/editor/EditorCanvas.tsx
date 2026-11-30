@@ -18,6 +18,7 @@ import { contentCardData, type RunEdge, type StepNode } from "../canvas/graph";
 import { nodeTypes } from "../canvas/nodes";
 import { connectionId, type EditorContent } from "./content";
 import styles from "./editor.module.css";
+import type { StepProblem } from "./Problems";
 
 /** The data type of a palette item dragged onto the canvas. */
 export const STEP_TYPE_DATA = "application/x-vigil-step-type";
@@ -50,13 +51,15 @@ export interface EditorCanvasProps {
   }) => void;
   onDrop: (type: StepType, position: { x: number; y: number }) => void;
   onDelete: () => void;
+  /** The validation display's steps (DC-S06-12, P-45): red outlines and the messages on hover. */
+  problems?: ReadonlyMap<string, StepProblem>;
 }
 
 const isStepType = (value: string): value is StepType =>
   Object.hasOwn(nodeTypes, value);
 
 export function EditorCanvas(props: EditorCanvasProps) {
-  const { content, editable, selection } = props;
+  const { content, editable, selection, problems } = props;
   const flow = useReactFlow<StepNode, RunEdge>();
   const box = useRef<HTMLDivElement>(null);
   const [sizes, setSizes] = useState<Map<string, Size>>(new Map());
@@ -70,11 +73,19 @@ export function EditorCanvas(props: EditorCanvasProps) {
     () =>
       content.steps.map((step) => {
         const size = sizes.get(step.step_id);
+        const problem = problems?.get(step.step_id);
+        const data = contentCardData(step, props.teams, editable);
         return {
           id: step.step_id,
           type: step.type,
           position: dragged.get(step.step_id) ?? step.position,
-          data: contentCardData(step, props.teams, editable),
+          data: problem
+            ? {
+                ...data,
+                problem: problem.title,
+                problemOutputs: problem.outputs,
+              }
+            : data,
           draggable: editable,
           connectable: editable,
           selectable: true,
@@ -82,7 +93,7 @@ export function EditorCanvas(props: EditorCanvasProps) {
           ...(size ? { measured: size } : {}),
         };
       }),
-    [content, sizes, dragged, props.teams, editable, selection],
+    [content, sizes, dragged, props.teams, editable, selection, problems],
   );
   const edges: RunEdge[] = useMemo(
     () =>

@@ -255,3 +255,14 @@
 .editing :global(.react-flow__node.dragging) {
   cursor: grabbing;
 }
+
+/* A step with a validation problem (VD-C-37, P-45): a red ring around the card, so a selected step keeps its accent
+   outline outside it; the output handle a problem names in red. */
+.editing .card[data-problem="true"] {
+  box-shadow: 0 0 0 2px var(--vd-red-600);
+}
+
+.editing :global(.react-flow__handle)[data-problem="true"] {
+  background: var(--vd-red-600);
+  border-color: var(--vd-red-600);
+}
