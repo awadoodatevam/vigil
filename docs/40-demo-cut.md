@@ -3,10 +3,10 @@
 | Field | Value |
 | --- | --- |
 | Document | 40-demo-cut (ID prefix `DC-`) |
-| Version | 1.4 |
+| Version | 1.5 |
 | Date | 30 November 2026 |
 | Owner | Abdul Wadood |
-| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35). |
+| Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35, BP-A-37). |
 
 ## 1. Purpose
 
@@ -471,6 +471,7 @@ Value inputs: an ordered enum, enum or key field offers a choice of its values b
 | `cycle_has_wait` | "This loop has no Wait step." |
 | `parameter_valid` | "{parameter display name}: {problem}", where problem is one of (complete list): "a value is needed"; "must be from {min} to {max}"; "'{name or key}' is not an active team"; "'{name or key}' is not an active diagnostic"; "at least one is needed"; "branch names must be different and must not be 'otherwise'"; "'{value}' is not a valid value for {field display name}" (a comparison without a value names 'none', DC-TX-00; amendment `60-build-plan` BP-A-35). |
 | Label | "Label: must be 1 to 60 characters." |
+| Branch name (amendment `60-build-plan` BP-A-37) | "Branch name: must be 1 to 64 letters, digits, '.', '_' or '-'." |
 
 The same texts are shown in the parameter panel when a value is refused on entry (DC-S06-08).
 
@@ -860,3 +861,4 @@ Carried open items still open: CTX-O-01, CTX-O-02, CTX-O-04, CTX-O-05; SL-O-11 (
 | 1.2 | 12 Oct 2026 | Round 6 amendment (`60-build-plan` BP-A-12, CTX-D-029): DC-U-04 lists only built screens until SL-CP-3. |
 | 1.3 | 22 Oct 2026 | Build amendment `60-build-plan` BP-A-28 (owner decision CTX-D-051): DC-TX-11 routing refusals name an unnamed rule by its position; DC-TX-10 routing rules summary of a save that changes no rule. |
 | 1.4 | 30 Nov 2026 | Build amendments `60-build-plan` BP-A-34 (CTX-D-099 (15)): DC-M-43 removed and the trace row of SL-A3-08; BP-A-35 (CTX-D-102 (4)): DC-TX-07 names 'none' for a comparison without a value. |
+| 1.5 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-37 (CTX-D-105 (6)): DC-TX-07 adds the "Branch name" message of the parameter panel. |
