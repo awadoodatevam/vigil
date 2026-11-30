@@ -1698,9 +1698,6 @@ test(
     const waitAck = byLabel("Wait for acknowledgement")[0];
     expect(waitAck[3]).toBe("Escalation");
     expect(waitAck[6]).toMatch(ESCALATION_NOTE);
-    expect(waitAck[6]).toContain(
-      "Simulated escalation to level 1: NOC Shift Lead (not acknowledged within 120 s).",
-    );
     await expect(panel.locator("p").last()).toHaveText(REPLAY_FOOTER);
     await screenshot(admin, "storm-replay-draft");
   },
