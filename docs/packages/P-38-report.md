@@ -6,7 +6,8 @@
 | Branch | `p-38-routing-setup-screens` |
 | Pin date (BP-R-08) | 30 November 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. `tools/loc.sh` 2,466 (size L). No owner-run step. |
+| Fix round | Fix round 1 (Claude project review, 1 Dec 2026): M1, L2; `45-visual-design` v1.9 (Section 13) |
+| State | Built; the gate command passes (Sections 10 and 13). Done-check item 3 in this session (lab profile `test`): Sections 8 and 13. `tools/loc.sh` 2,493 (size L). No owner-run step. |
 
 ## 1. What was built
 
@@ -49,14 +50,14 @@ Test support: `vigil.setup.SetupFixture` (the demo tenant with the monitoring se
 5. **`tests/e2e/.prettierignore`** leaves out `fixtures/`: Prettier would rewrite the YAML copy, which must stay byte-for-byte equal to `02-service-map.yaml`.
 6. **Two more Playwright tests**, "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen": spec Section 7 proves SL-A4-07 and SL-A4-08 with the suite's other tests, but `tools/trace.py --check` needs a test whose name starts with each ID; for the same reason `SourceAddressIT`'s first test is three (DM-C-07, DC-TX-10, PM-M22-01).
 7. **`ExternalCallGuardIT`** calls AR-I-71's handler method by reflection (the controller is package-private in `vigil.api`): inside a transaction it throws "external call inside a transaction" with no request made; outside it reaches `vigil-intake` (`NOT_FOUND` for the test tenant without sources).
-8. **The source cards' grid is `repeat(auto-fit, minmax(380px, 1fr))`**, not VD-L-09's `auto-fill`: with `auto-fill` the 1,232 px content holds three 400 px tracks and the two cards stand at 400 px with an empty third track; `auto-fit` gives VD-L-09's stated result, two cards side by side, about 608 px each (document feedback 2).
+8. **The source cards' grid is `repeat(auto-fit, minmax(380px, 1fr))`**, not VD-L-09's `auto-fill`: with `auto-fill` the 1,232 px content holds three 400 px tracks and the two cards stand at 400 px with an empty third track; `auto-fit` gives VD-L-09's stated result, two cards side by side, about 608 px each (document feedback 2). Resolved by `45-visual-design` v1.9 (VD-L-09 now reads `auto-fit`).
 9. **AR-I-74's request** is in the OpenAPI file as `multipart/form-data` with `file` of `contentMediaType` `application/yaml`.
 
 ## 4. Document feedback
 
 1. Spec 6.4 item 3's signature of `changeAddress` leaves out the actor that DM-E-10's `updated_by` needs (deviation 1).
-2. **VD-L-09**: `grid-template-columns: repeat(auto-fill, minmax(380px, 1fr))` makes three tracks at 1,232 px, so the two cards are 400 px wide, not "about 608px each"; built with `auto-fit` (deviation 8). VD-L-09 could read `auto-fit`.
-3. **VD-C-47**: the "Owner" select is 240 px wide, so the browser's closed select shows "Owner of the hypothesis comp…" cut (the option text itself is unchanged; VD-R-03 forbids cutting text by styling). The screenshot `routing-form-problems.png` shows it. A width of about 280 px would fit it; built as VD-C-47 says.
+2. **VD-L-09**: `grid-template-columns: repeat(auto-fill, minmax(380px, 1fr))` makes three tracks at 1,232 px, so the two cards are 400 px wide, not "about 608px each"; built with `auto-fit` (deviation 8). VD-L-09 could read `auto-fit`. Resolved by `45-visual-design` v1.9.
+3. **VD-C-47**: the "Owner" select is 240 px wide, so the browser's closed select shows "Owner of the hypothesis comp…" cut (the option text itself is unchanged; VD-R-03 forbids cutting text by styling). The screenshot `routing-form-problems.png` shows it. A width of about 280 px would fit it; built as VD-C-47 says. Resolved by `45-visual-design` v1.9 (VD-C-47: at least 240 px and as wide as the longest option), built in fix round 1 (M1).
 
 ## 5. Blocking questions
 
@@ -87,7 +88,7 @@ Screenshots of the `setup` suite (1280 px wide, full page, in `docs/packages/P-3
 
 ## 9. Lines of production code
 
-`tools/loc.sh origin/main HEAD`: 2,466 (size L, at most 3,500; estimate about 2,300).
+`tools/loc.sh origin/main HEAD`: 2,493 after fix round 1 (2,466 before it; size L, at most 3,500; estimate about 2,300).
 
 ## 10. Gate command result
 
@@ -99,6 +100,27 @@ Earlier runs of this session failed twice: Prettier of `tests/e2e/` rewrote the 
 
 - P-39: DC-S11 shows the address change's `configuration_changed` event (area `sources`, before and after) and the routing rule changes.
 - `e2e.yml` does not run the suite `setup` (as the suite `editor`, spec 6.10); the owner runs `deploy/local.sh e2e setup` on the Mac before merging (BP-L-7).
+
+## 13. Fix round 1
+
+From the Claude project review; the branch's commit `b5dea63` changes `45-visual-design` to v1.9 (VD-L-09, VD-C-47), built to here.
+
+| Finding | Change | Test |
+| --- | --- | --- |
+| **M1** (VD-C-47 v1.9, VD-R-03): the 240 px "Owner" select cut "Owner of the hypothesis component". | `routing.module.css`: the "Owner" and "Team"/"Fallback team" fields have `min-width: 240px` and their selects `width: auto`, so each is at least 240 px and otherwise as wide as its longest option; at 1280 px the closed "Owner" select shows "Owner of the hypothesis component" whole. `routing-form-problems.png` retaken (it also now starts at the top of the page). | `tests/e2e/setup.spec.ts` (adds): "VD-C-47 the Owner select shows its longest option whole" (for a rule whose owner is "Owner of the hypothesis component": the select's `clientWidth` is at least the option text's width measured in the select's font, plus its horizontal padding and 16 px for the arrow; both selects at least 240 px; nothing scrolls sideways). |
+| **L2** (DC-S02-02 item (3)): the strip's link took every click. | `Strip.tsx`: `openOnPlainClick` calls `onOpenSetup` (and prevents the browser's navigation) only for a plain main-button click; a click with Ctrl, Cmd, Shift or Alt held, or with another button, keeps the browser's own handling, so the link can open in a new tab. | `web/src/incidents/strip.test.tsx`: "DC-S02-02 item 3 links to the setup screen" adds the plain click (prevented, opened once) and the six other cases (not prevented, not opened). |
+| Report | Deviation 8 and document feedback 2 and 3 resolved by `45-visual-design` v1.9; `tools/loc.sh` 2,493. | |
+
+Results (this session, lab profile `test`):
+
+| Step | Result |
+| --- | --- |
+| `tools/check-all.sh` | **All checks passed** (exit 0): Java unit tests 219, integration tests 860 + 13 + 37, no failure; Vitest 70 files, 288 tests; pytest 621 passed, 1 skipped, 6 deselected (with the `lab` tests); shellcheck; data checks 49, 0 failed; compose validation; traceability. |
+| `deploy/local.sh up --profile test` | Tenant ready at `demo.vigil.test`, built from the fix round's code. |
+| `deploy/local.sh reset` | "Reset completed in 12 s". |
+| `deploy/local.sh e2e` | **56 passed**, exit 0. |
+| `deploy/local.sh e2e setup` | **17 passed**, exit 0 (with the new VD-C-47 test). |
+| `deploy/local.sh down --volumes` | Exit 0. |
 
 ## 12. Pull request text
 
