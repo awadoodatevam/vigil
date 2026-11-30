@@ -11,6 +11,7 @@ import styles from "./layout.module.css";
 export const NAVIGATION = [
   { label: "Incidents", path: "/incidents" },
   { label: "Dashboard", path: "/dashboard" },
+  { label: "Workflow", path: "/workflow" },
 ] as const;
 
 export interface HeaderProps {

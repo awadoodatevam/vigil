@@ -1,5 +1,6 @@
 // The step card of a run canvas (DC-S06-05, DC-S03-07, VD-C-19): label, type, summary, the labelled outputs with their
 // source handles, the target handle (none on a Trigger) and the state row; nothing on it can be changed (SL-WE-10).
+// On the editor's canvas (VD-C-32) it has no state row, and in Editing mode its handles can be connected.
 import { Handle, Position } from "@xyflow/react";
 import { StageChip } from "../badges/Badges";
 import { countdown } from "../format/time";
@@ -22,7 +23,7 @@ export function StepCard({ data, now }: { data: StepCardData; now?: number }) {
           type="target"
           position={Position.Left}
           id="in"
-          isConnectable={false}
+          isConnectable={data.connectable === true}
         />
       )}
       <div className={styles.label}>{data.label}</div>
@@ -36,7 +37,7 @@ export function StepCard({ data, now }: { data: StepCardData; now?: number }) {
               type="source"
               position={Position.Right}
               id={output.key}
-              isConnectable={false}
+              isConnectable={data.connectable === true}
               data-taken={output.taken ? "true" : undefined}
             />
           </div>

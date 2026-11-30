@@ -2,6 +2,7 @@
 // Section 6.6 items 2 and 4): durations in seconds (DC-U-07 rule (3)), team names from the run's team_names.
 import type { StepType, TeamName } from "../api/types";
 import { aiTaskName, count, listText } from "../format/names";
+import { grouped } from "../format/numbers";
 
 /** A step of the stored content (DM-V-05); parameters as `WorkflowPartCheck.stored` writes them. */
 export interface ContentStep {
@@ -15,6 +16,9 @@ export interface ContentStep {
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown): string =>
   value === undefined || value === null ? "" : String(value);
+/** A duration in seconds, "{n} s" with commas (DC-U-07 rule (3)). */
+const seconds = (value: unknown): string =>
+  typeof value === "number" ? `${grouped(value, 0)} s` : `${text(value)} s`;
 
 /** The name of a team key from team_names; a key it does not hold is shown as the key (DC-U-06). */
 export function teamName(key: string, teams: readonly TeamName[]): string {
@@ -39,15 +43,15 @@ export function cardSummary(
     case "ai_task":
       return aiTaskName(text(p.task));
     case "approval":
-      return `Eligible: ${listText(teamNames(p.eligible_teams, teams))}; expires after ${text(p.expiry)} s`;
+      return `Eligible: ${listText(teamNames(p.eligible_teams, teams))}; expires after ${seconds(p.expiry)}`;
     case "action":
       return "Runs the approved action";
     case "recovery_check":
-      return `Gives up after ${text(p.max_wait)} s`;
+      return `Gives up after ${seconds(p.max_wait)}`;
     case "escalation":
       return p.mode === "escalate_now"
         ? "Escalates one level now"
-        : `Escalates every ${text(p.timer)} s until acknowledged`;
+        : `Escalates every ${seconds(p.timer)} until acknowledged`;
     case "notification": {
       const recipients = list(p.recipients);
       const parts = [
@@ -63,8 +67,8 @@ export function cardSummary(
       return p.operation === "resolve" ? "Resolve ticket" : "Create ticket";
     case "wait":
       return p.mode === "until_event"
-        ? `Wait for acknowledgement, up to ${text(p.timeout)} s`
-        : `Wait ${text(p.duration)} s`;
+        ? `Wait for acknowledgement, up to ${seconds(p.timeout)}`
+        : `Wait ${seconds(p.duration)}`;
   }
 }
 

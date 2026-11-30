@@ -1,7 +1,7 @@
 // The run canvas's graph (DC-S03-06, DC-S03-07, DC-S06-05, DC-S06-06; P-29 spec Section 6.6 items 2, 3, 5): nodes,
 // edges and step states from a LiveRun, pure. The stored content's shape is `WorkflowPartCheck.stored`'s.
 import type { Edge, Node } from "@xyflow/react";
-import type { LiveRun, StepExecution } from "../api/types";
+import type { LiveRun, StepExecution, TeamName } from "../api/types";
 import { outputText, stepTypeName } from "../format/names";
 import { followTarget } from "./follow";
 import { cardSummary, namedOutputs, type ContentStep } from "./summaries";
@@ -23,8 +23,9 @@ export function contentOf(run: LiveRun): RunContent {
   return { steps: content.steps ?? [], connections: content.connections ?? [] };
 }
 
+/** "none": a card of the editor, which shows no run (VD-C-32). */
 export type StepState =
-  "not-reached" | "completed" | "running" | "waiting" | "cancelled";
+  "not-reached" | "completed" | "running" | "waiting" | "cancelled" | "none";
 
 export interface StepCardData extends Record<string, unknown> {
   stepId: string;
@@ -42,6 +43,8 @@ export interface StepCardData extends Record<string, unknown> {
   countdownDue: string | null;
   current: boolean;
   followTarget: boolean;
+  /** The editor's Editing mode: the handles can be connected (DC-S06-06). */
+  connectable?: boolean;
 }
 
 export type StepNode = Node<StepCardData, ContentStep["type"]>;
@@ -149,4 +152,31 @@ export function edgesOf(run: LiveRun): RunEdge[] {
       taken: isTaken(run, connection.from_step_id, connection.from_output),
     },
   }));
+}
+
+/** The card data of a step on the editor's canvas (P-37 spec Section 6.5 item 2): no state row, no taken output. */
+export function contentCardData(
+  step: ContentStep,
+  teams: readonly TeamName[],
+  connectable: boolean,
+): StepCardData {
+  return {
+    stepId: step.step_id,
+    label: step.label,
+    typeName: stepTypeName(step.type),
+    summary: cardSummary(step, teams),
+    target: step.type !== "trigger",
+    outputs: namedOutputs(step).map((key) => ({
+      key,
+      text: outputText(key),
+      taken: false,
+    })),
+    state: "none",
+    output: null,
+    visit: 0,
+    countdownDue: null,
+    current: false,
+    followTarget: false,
+    connectable,
+  };
 }

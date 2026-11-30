@@ -6,6 +6,8 @@ export default defineConfig({
   build: {
     outDir: "dist",
     assetsDir: "assets",
+    // The editor's auto layout loads elkjs's bundle (about 1,470 kB) as its own chunk on first use (P-37).
+    chunkSizeWarningLimit: 1500,
   },
   test: {
     environment: "node",

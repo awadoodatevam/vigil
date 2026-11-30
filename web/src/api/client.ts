@@ -225,6 +225,13 @@ export function apiPost<P extends PathsWith<"post">>(
   return send("post", path, options) as Promise<Answer<P, "post">>;
 }
 
+export function apiPut<P extends PathsWith<"put">>(
+  path: P,
+  options: RequestOptions<Query<P, "put">, Body<P, "put">> = {},
+): Promise<Answer<P, "put">> {
+  return send("put", path, options) as Promise<Answer<P, "put">>;
+}
+
 export function apiDelete<P extends PathsWith<"delete">>(
   path: P,
   options: RequestOptions<Query<P, "delete">, never> = {},

@@ -78,3 +78,53 @@ it("DC-TX-05 every card summary", () => {
   );
   expect(teamName("unknown-team", TEAMS)).toBe("unknown-team");
 });
+
+it("DC-TX-05 the card summary of every step type", () => {
+  const summaries = [
+    step("trigger", { event: "incident_created_or_reopened" }),
+    step("condition", { branches: [{ label: "branch-1", comparisons: [] }] }),
+    step("diagnostic", { target: "hypothesis_component" }),
+    step("ai_task", { task: "SL-T-1" }),
+    step("approval", { expiry: 900 }),
+    step("action", {}),
+    step("recovery_check", { max_wait: 14400 }),
+    step("escalation", { mode: "wait_for_acknowledgement", timer: 86400 }),
+    step("notification", { recipients: ["owner_team"] }),
+    step("ticket", { operation: "create" }),
+    step("wait", { mode: "duration", duration: 60, timeout: 600 }),
+  ].map((s) => cardSummary(s, TEAMS));
+  expect(summaries).toEqual([
+    "On incident created or reopened",
+    "1 branch and otherwise",
+    "0 checks on the hypothesis component's server",
+    "Incident investigation",
+    "Eligible: none; expires after 900 s",
+    "Runs the approved action",
+    "Gives up after 14,400 s",
+    "Escalates every 86,400 s until acknowledged",
+    "To Owner team",
+    "Create ticket",
+    "Wait 60 s",
+  ]);
+  expect(
+    cardSummary(
+      step("escalation", { mode: "escalate_now", timer: 600 }),
+      TEAMS,
+    ),
+  ).toBe("Escalates one level now");
+  expect(cardSummary(step("ticket", { operation: "resolve" }), TEAMS)).toBe(
+    "Resolve ticket",
+  );
+  expect(
+    cardSummary(
+      step("notification", {
+        recipients: ["owner_team", "informed_parties", "named_teams"],
+        named_teams: [],
+      }),
+      TEAMS,
+    ),
+  ).toBe("To Owner team, Informed teams, none");
+  expect(
+    cardSummary(step("wait", { mode: "until_event", timeout: 1200 }), TEAMS),
+  ).toBe("Wait for acknowledgement, up to 1,200 s");
+});

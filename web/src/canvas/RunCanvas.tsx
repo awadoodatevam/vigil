@@ -35,8 +35,8 @@ import {
 import { edgesOf, nodesOf, type RunEdge, type StepNode } from "./graph";
 import { nodeTypes } from "./nodes";
 
-/** The library's texts that would show on the page, set empty (CTX-D-089 (3)). */
-const NO_TEXTS = {
+/** The library's texts that would show on the page, set empty (CTX-D-089 (3)); the editor's canvas uses them too. */
+export const NO_TEXTS = {
   "node.a11yDescription.default": "",
   "node.a11yDescription.keyboardDisabled": "",
   "edge.a11yDescription.default": "",
