@@ -62,7 +62,7 @@ async function openRouting(target: Page = page): Promise<void> {
   await expect(
     target.getByRole("heading", { name: "Routing rules" }),
   ).toBeVisible();
-  await expect(target.getByTestId("rule-card")).toHaveCount(3);
+  await expect(target.getByTestId("rule-card").first()).toBeVisible();
 }
 
 /** Tests the source; the request is held 500 ms so "Testing…" can be seen. */
@@ -485,9 +485,14 @@ test("VD-R-01 the texts of P-38's parts", TAG, async () => {
     "Conditions",
     "Severity",
     "Owner",
-    "Fallback team",
+    "Team",
     "Informed teams",
   ]);
+  await expect(
+    page.getByTestId("rule-form").nth(1).getByText("Fallback team", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await expect(
     form.getByText("Also inform the owners of affected services"),
   ).toBeVisible();

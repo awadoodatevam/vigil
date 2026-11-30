@@ -1,0 +1,97 @@
+# P-38 — Report: Routing rules and setup screens
+
+| Field | Value |
+| --- | --- |
+| Package | P-38 Routing rules and setup screens (spec `docs/packages/P-38.md`, with amendment BP-A-40) |
+| Branch | `p-38-routing-setup-screens` |
+| Pin date (BP-R-08) | 30 November 2026 |
+| Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. `tools/loc.sh` 2,466 (size L). No owner-run step. |
+
+## 1. What was built
+
+| Part | Requirement IDs |
+| --- | --- |
+| **AR-I-55, AR-I-56** (`vigil.api.RoutingController`, spec 6.2): `GET /api/v1/routing/rules` answers `{revision, saved_by, saved_at, rules}` from `RoutingService.ruleSet` (404 without a rule set); `PUT /api/v1/routing/rules` reads `{base_revision, rules}` (a part of a condition `null` or empty is left empty; an unknown `field`, `operator`, `severity` or `owner_mode` key and an `IllegalArgumentException` of `saveRuleSet` are 400), calls `saveRuleSet` for the signed-in user and answers the new revision; 409 and 422 (`details` `{problems, places}`) come from `saveRuleSet` unchanged. | AR-I-55, AR-I-56, PM-M10-01 |
+| **AR-I-70 to AR-I-75** (`vigil.api.SetupController`, spec 6.3): the active sources by name with the connector instance's address, health, last test and the three thresholds in seconds; the connection test (`IntakeService.testSource`, no transaction open; a failed test is a 200); the address change; the current generation; the multipart import (the part's file name without any path; 201; 400 without the field `file` or a file name; 413 above the multipart limit; 422 with `importFile`'s problems); the readiness gaps. All eight in `vigil-api.yaml`. | AR-I-70 to AR-I-75, PM-M07-01 |
+| **`vigil-setup`** (`vigil.setup.api.SetupService`, `ReadinessGap`, `GapType`; `vigil.setup.Setup`, spec 6.4): `readinessGaps` derived on every call (servers without an active owner team, services without criticality, active sources not healthy; by gap type, name, key; no listener, CTX-D-109 (2), BP-A-40); `changeSourceAddress` in one transaction: `FORBIDDEN`, `NOT_FOUND`, `INVALID` with DC-S07-02's message (1 to 500 characters, `java.net.URI`, scheme `http`/`https` in any case, a host), nothing written for an unchanged address, else `ConnectorService.changeAddress` and one `configuration_changed` event (subject `ConnectorInstance`, summary "Monitoring source '{name}': address changed.", details `{area: sources, before: {address}, after: {address}}`). No allowed dependency added. | DM-E-81, PM-M22-01, PM-M22-02, DM-C-07, DC-TX-10 |
+| **`vigil-connectors`**: `ConnectorService.changeAddress` (address, `updated_at` and `updated_by` of the instance in the caller's transaction; `NOT_FOUND`; no audit event of its own). | PM-M22-01 |
+| **Nesting limit** (`ServiceMapFile`, spec 6.5, BP-A-39): the depth of collections counted over the parsed events right after the YAML parser's problem text and before the anchors check; a collection at depth 11 refuses the file with "collections are nested more than 10 levels deep (line {n})". snakeyaml-engine's `Parse` reads 100,000 nested `[` without recursion (spec Section 11's assumption holds; the import answers 422, not 500). | AR-B-06 |
+| **Routing rules screen** (`web/src/routing/`, spec 6.6): `/routing`, `SignedInLayout` without topic or interrupted line; AR-I-55 and AR-I-50 on opening and on "Refresh" (Viewing mode only, disabled while a read runs); `Loading`, `PageError`. Viewing: the explanation, "Revision {r}, saved by {actor} at {time}.", "Edit rules" (`manage_routing` only), "Saved as revision {r}." for 5 s; one card per rule (position pill, name, "When: …" or "Always (default rule)", "Severity:" with the badge, "Owner: …", "Informed: …"; DC-TX-06 comparison texts with the value inputs' texts, a key not in the reference lists as the key; team lists by name). Editing: "Add rule", "Save", "Cancel"; per rule "Name" (100 characters), "Conditions" (P-37's comparison row with `ROUTING_FIELDS` and no entry checks, "Remove", "Add condition"; "Always (default rule)" for the last rule), "Severity", "Owner", "Team"/"Fallback team", "Informed teams", "Also inform the owners of affected services", "Move up", "Move down", "Remove". Save sends AR-I-56; 422 problems under the places their `places` entries name; 409, 400 and others "Could not save. {reason}"; 403 the DC-U-05 text. | SL-A4-08, PM-M10-01, DC-S08-01 to DC-S08-04, DC-TX-06, DC-TX-11, DC-U-15, VD-L-10, VD-C-45 to VD-C-47, VD-S-12 |
+| **Setup screen** (`web/src/setup/`, spec 6.8): `/setup`, `SignedInLayout` with the interrupted line and `updateKeys` the two polled reads; AR-I-70 and AR-I-75 every 3 s, AR-I-73 on opening and after an import (404 → the generation line not shown); each section `Loading` / `PartError`. Source cards (name, kind chip, address, health in green or the warning colour with "last contact {age} ago" updated every second or "no contact yet", the last test, the thresholds sentence, "Test connection" with "Testing…", "Edit address" with the field, "Save", "Cancel", the 422 message and "Saved." for 5 s). Service map card (generation line, the file input "Import service map file", "Import", the note, the success notice or the refusal with its problem list, "Could not import. {reason}"). Readiness gap lines or "No readiness gaps.". | SL-A4-07, SL-A2-01, PM-M22-01, PM-M22-02, PM-M07-01, DC-S07-01 to DC-S07-04, DC-U-16, AR-I-05, DC-TX-11, DC-U-15, VD-L-09, VD-C-42 to VD-C-44, VD-S-11 |
+| **Shared changes** (spec 6.7): `ComparisonRow` exported with `fields` and `entryChecks`; `ROUTING_FIELDS`; `/routing` and `/setup` in `ROUTE_TABLE` (not lazy); "Routing rules" and "Setup" after "Workflow" in `NAVIGATION`; DC-S02-02 item (3)'s value a link to `/setup` (`color: inherit`, underlined on hover and focus); `SignedInLayout.updateKeys`; `apiPostForm` in the API client for the multipart import. | DC-U-04, AR-W-01, DC-S02-02, VD-C-05 |
+| **Tooling** (spec 6.10): `tests/e2e/fixtures/02-service-map.yaml` with `tools/test_e2e_fixtures.py`; `deploy/local.sh e2e` without a suite leaves out `@setup`; the reset moved from `editor.spec.ts` to `helpers.ts`; `README.md` and `CLAUDE.md`. | BP-DC-06 |
+
+## 2. Tests added
+
+| Test | IDs |
+| --- | --- |
+| `vigil.api.RoutingApiIT` (new, 3): "AR-I-55 the current revision with its rules, saved by and saved at"; "AR-I-56 a save answers the new revision; 409 for an old base revision; 422 with problems and places; 400 for an unknown field; 403 without manage_routing"; "PM-M10-01 a save through the operation is a new revision with its audit event". | AR-I-55, AR-I-56, PM-M10-01 |
+| `vigil.api.SetupApiIT` (new, 7): "AR-I-70 …"; "AR-I-72 …"; "AR-I-71 …"; "AR-I-73 the current generation"; "AR-I-74 …"; "AR-B-06 a file nested 11 collections deep is refused with the nesting message, not a 500" (also 100,000 `[`); "AR-I-75 the gaps in order". | AR-I-70 to AR-I-75, AR-B-06 |
+| `vigil.setup.ReadinessGapsIT` (new, 2): "DM-E-81 …" (an inactive owner team, in order); "PM-M22-02 the seeded tenant has the two gaps of SB-D01 step 5". | DM-E-81, PM-M22-02 |
+| `vigil.setup.SourceAddressIT` (new, 5): "DM-C-07 an address change writes one configuration_changed event with before and after"; "DC-TX-10 the summary …"; "PM-M22-01 the next connection test uses the new address" (WireMock passed; a closed port failed, `disconnected`; saving changes no health); "DM-C-07 an unchanged address writes no event"; "DC-S07-02 FORBIDDEN, NOT_FOUND and INVALID". | DM-C-07, DC-TX-10, PM-M22-01 |
+| `vigil.servicemap.ServiceMapFileTest` (adds 1): "AR-B-06 a file nested more than 10 levels is refused with BP-A-39's message, also 100,000 '['". | AR-B-06 |
+| `ContractIT` (the eight operations, every response); `PermissionIT` (adds 1: "AR-I-55 to AR-I-75 the P-38 operations refuse a user without their permission before running"); `ExternalCallGuardIT` (adds 1: "AR-Q-04 the connection test operation AR-I-71 refuses to run inside a transaction"). | AR-I-55 to AR-I-75 |
+| `web/src/routing/rules.test.tsx` (new, 7) and `web/src/setup/setup.test.tsx` (new, 8): the names of spec Section 7. | DC-S08-01 to DC-S08-04, DC-TX-06, VD-C-46, DC-S07-01 to DC-S07-04, DC-TX-11, DC-U-16, AR-I-05, VD-C-44 |
+| `web/src/layout/header.test.tsx` (adds "DC-U-04 the navigation lists Routing rules and Setup after Workflow"), `incidents/strip.test.tsx` (adds "DC-S02-02 item 3 links to the setup screen"), `app/routes.test.ts` (adds "AR-W-01 /routing and /setup"). | DC-U-04, DC-S02-02, AR-W-01 |
+| `tools/test_e2e_fixtures.py` (new). | spec 6.10 |
+| `tests/e2e/setup.spec.ts` (new, `@setup`, serial, 19, after a reset): the tests of spec Section 7 plus "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen" (see deviation 6). | SL-A2-01, SL-A4-07, SL-A4-08, PM-M07-01, DC-S07-01 to DC-S07-04, DC-S08-01, DC-S08-03, DC-S08-04, DC-U-15, DC-TX-11, VD-L-09, VD-L-10, VD-C-46, VD-R-01, VD-R-05, VD-R-10 |
+| `tests/e2e/incidents.spec.ts` (adds 2): "DC-S02-02 item 3 opens the setup screen"; "VD-C-05 item 3's link keeps the strip's colours". `tests/e2e/storm.spec.ts`: "SL-A2-06 SB-D02 step 2 on the routing rules screen" before P-45's replay tests, which now expect rules revision 2 with Customer Care. | DC-S02-02, VD-C-05, SL-A2-06 |
+
+Test support: `vigil.setup.SetupFixture` (the demo tenant with the monitoring secrets and a WireMock server that passes both connection tests); `DemoWorkflowFixture` gains a constructor with extra secrets.
+
+## 3. Deviations from the spec
+
+1. **`ConnectorService.changeAddress` takes a fourth parameter `Actor updatedBy`** (spec 6.4 item 3 names three): DM-E-10's `updated_by` is required and `connector_instance` has `updated_by_kind` with a check; the change is the user's, so the instance records the user, as the audit event does.
+2. **Earlier tests changed beyond additions** (spec Section 8 item 4): they asserted the old navigation, routes and strip. `web/src/layout/header.test.tsx` and `web/src/app/content.test.tsx` (the header texts with "Routing rules" and "Setup"; the navigation lists); `web/src/app/routes.test.ts` (the route table; `/routing` and `/setup` left the not-found list; `/workflow` is now followed by `/routing`); `web/src/incidents/strip.test.tsx` (its text helper removes the link's tags as it removes spans; "no href" became "only `/setup`"; VD-C-05's expected markup has the link); `tests/e2e/dashboard.spec.ts`, `incidents.spec.ts` (the header texts); `deploy/test_local_script.py` (the exclusion list with `@setup`).
+3. **Item (3)'s link** is an `<a href="/setup">` whose click calls the router's `navigate` (passed down as `onOpenSetup`), not React Router's `Link`, so the strip still renders without a router in its tests; it opens the screen without a page load.
+4. **Controls disabled while their request runs**: "Save" of the routing rules and of the address and "Import" (spec: "Import" while an import runs, "Test connection" while testing); this keeps a double click from sending twice.
+5. **`tests/e2e/.prettierignore`** leaves out `fixtures/`: Prettier would rewrite the YAML copy, which must stay byte-for-byte equal to `02-service-map.yaml`.
+6. **Two more Playwright tests**, "SL-A4-07 the setup screen" and "SL-A4-08 the routing rules screen": spec Section 7 proves SL-A4-07 and SL-A4-08 with the suite's other tests, but `tools/trace.py --check` needs a test whose name starts with each ID; for the same reason `SourceAddressIT`'s first test is three (DM-C-07, DC-TX-10, PM-M22-01).
+7. **`ExternalCallGuardIT`** calls AR-I-71's handler method by reflection (the controller is package-private in `vigil.api`): inside a transaction it throws "external call inside a transaction" with no request made; outside it reaches `vigil-intake` (`NOT_FOUND` for the test tenant without sources).
+8. **AR-I-74's request** is in the OpenAPI file as `multipart/form-data` with `file` of `contentMediaType` `application/yaml`.
+
+## 4. Document feedback
+
+1. Spec 6.4 item 3's signature of `changeAddress` leaves out the actor that DM-E-10's `updated_by` needs (deviation 1).
+
+## 5. Blocking questions
+
+None.
+
+## 6. Versions introduced (BP-R-08)
+
+None (no new dependency).
+
+## 7. Values recorded under `docs/`
+
+None (spec Section 9). The screenshots are in `docs/packages/P-38-screens/` (review material, done-check item 3).
+
+## 8. Owner-run results
+
+None (no owner-run step). Done-check item 3 ran in this session (lab profile `test`):
+
+RESULTS_TABLE
+
+## 9. Lines of production code
+
+`tools/loc.sh origin/main HEAD`: 2,466 (size L, at most 3,500; estimate about 2,300).
+
+## 10. Gate command result
+
+GATE_RESULT
+
+## 11. Follow-up items for later packages
+
+- P-39: DC-S11 shows the address change's `configuration_changed` event (area `sources`, before and after) and the routing rule changes.
+- `e2e.yml` does not run the suite `setup` (as the suite `editor`, spec 6.10); the owner runs `deploy/local.sh e2e setup` on the Mac before merging (BP-L-7).
+
+## 12. Pull request text
+
+Title: `P-38: Routing rules and setup screens`
+
+Builds the routing rules screen DC-S08 (`/routing`) and the setup screen DC-S07 (`/setup`) with their operations AR-I-55, AR-I-56 and AR-I-70 to AR-I-75: the rule cards and forms with the save and its refusals under their places; the source cards with the connection test and the address change (through `vigil-setup` and `vigil-connectors`, with its `configuration_changed` event); the service map import with the nesting limit of BP-A-39; the readiness gaps derived on every read; the navigation items "Routing rules" and "Setup"; the link of the strip's item (3) to the setup screen; the look of `45-visual-design` v1.8; the Playwright suite `setup`, and SB-D02 step 2 in the suite `storm`.
+
+Requirements: SL-A2-01, SL-A2-06, SL-A4-07, SL-A4-08, PM-M07-01, PM-M10-01, PM-M22-01, PM-M22-02, DM-E-81, DM-C-07, DC-S07-01 to DC-S07-04, DC-S08-01 to DC-S08-04, DC-S02-02, DC-U-04, DC-U-15, DC-U-16, DC-TX-06, DC-TX-10, DC-TX-11, AR-I-05, AR-I-55, AR-I-56, AR-I-70 to AR-I-75, AR-B-06, AR-W-01, VD-R-01, VD-R-05, VD-R-10, VD-R-13, VD-L-09, VD-L-10, VD-C-05, VD-C-42 to VD-C-47.
+
+Report: `docs/packages/P-38-report.md`.
