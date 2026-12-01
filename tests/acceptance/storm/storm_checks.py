@@ -308,6 +308,8 @@ class Data:
     jira_issues: list | None = None
     dev_values: dict | None = None
     past_rows: list | None = None
+    usage_before: dict | None = None
+    usage_after: dict | None = None
     results: dict = field(default_factory=dict)
 
     def messages(self):
@@ -976,6 +978,55 @@ def tl05_no_escalation(d):
     return problems(bad)
 
 
+# SB-T-09's storm part (P-40 spec Section 6.4 item 3): the cloud AI cut and the SL-T-1 order Claude and OpenAI only.
+AI_CUT_PROVIDERS = ("claude", "openai")
+AI_CUT_LIMIT_S = 120
+
+
+def unreachable_counts(summary):
+    """{provider key: unreachable} of AR-I-63's by_provider rows for claude and openai (None when a row is missing)."""
+    rows = {row.get("provider_key"): row for row in (summary or {}).get("by_provider") or []}
+    return {key: (rows.get(key) or {}).get("unreachable") for key in AI_CUT_PROVIDERS}
+
+
+def more_unreachable(before, after):
+    """The providers of AI_CUT_PROVIDERS whose unreachable count did not grow by at least one."""
+    first, then = unreachable_counts(before), unreachable_counts(after)
+    return [key for key in AI_CUT_PROVIDERS if first[key] is None or then[key] is None or then[key] < first[key] + 1]
+
+
+def ai_unavailable(investigation):
+    return (investigation or {}).get("ai_status") == "unavailable" and (investigation or {}).get(
+        "ai_unavailable_reason"
+    ) == "no_provider_reachable"
+
+
+def opened_at(d):
+    """The time of the storm incident's "created" timeline entry, or None."""
+    entries = part(d, "storm", "timeline").get("entries") or []
+    created = [e.get("at") for e in entries if e.get("entry_type") == "created" and e.get("at")]
+    return epoch(created[0]) if created else None
+
+
+def t09_ai_unavailable(d):
+    investigation = part(d, "storm", "investigation")
+    before, after = need(d.usage_before), need(d.usage_after)
+    bad = []
+    if not ai_unavailable(investigation):
+        bad.append(
+            f"ai_status {investigation.get('ai_status')!r}, "
+            f"ai_unavailable_reason {investigation.get('ai_unavailable_reason')!r}"
+        )
+    opened, changed = opened_at(d), investigation.get("ai_status_changed_at")
+    if opened is None:
+        bad.append("no 'created' timeline entry")
+    elif not changed or epoch(changed) > opened + AI_CUT_LIMIT_S:
+        bad.append(f"ai_status_changed_at {changed!r}, later than {AI_CUT_LIMIT_S} s after the incident opened")
+    first, then = unreachable_counts(before), unreachable_counts(after)
+    bad += [f"{key} unreachable {first[key]} before, {then[key]} after" for key in more_unreachable(before, after)]
+    return problems(bad)
+
+
 R06_PARTS = [
     "SB-R-06 two incidents",
     "SB-S01 storm alerts",
@@ -1045,10 +1096,22 @@ def applies(mode_column, fakes_only, data):
     return not (fakes_only and data.deliveries != "fakes")
 
 
-def run_checks(data):
-    """(entries, not_run): every applicable check whose data exists, in the table's order."""
+# The checks of a run with --ai-cut (P-40 spec Section 6.4 item 3, complete list, in this order).
+AI_CUT_CHECKS = [
+    ("SB-S01", "storm alerts", s01_storm_alerts, "B", False),
+    ("SB-S01", "storm alert types", s01_storm_types, "B", False),
+    ("SB-S02", "storm header", s02_storm_header, "B", False),
+    ("SB-S04", "routing", s04_routing, "B", False),
+    ("SB-T-09", "AI unavailable", t09_ai_unavailable, "B", False),
+    ("SB-S05", "ticket", s05_ticket, "B", True),
+    ("SB-S05", "incident messages", s05_incident_messages, "B", True),
+]
+
+
+def run_checks(data, table=None):
+    """(entries, not_run): every applicable check of the table (CHECKS by default) whose data exists, in its order."""
     entries, not_run = [], []
-    for check_id, name, function, mode_column, fakes_only in CHECKS:
+    for check_id, name, function, mode_column, fakes_only in CHECKS if table is None else table:
         if not applies(mode_column, fakes_only, data):
             not_run.append(f"{check_id} {name}")
             continue
@@ -1078,8 +1141,9 @@ def team_names(data):
     return names
 
 
-def checklist_lines(data):
-    """The Markdown lines of the checklist (P-27 spec Section 6.4)."""
+def checklist_lines(data, escalations=True):
+    """The Markdown lines of the checklist (P-27 spec Section 6.4); without escalations (--ai-cut, which checks no
+    SB-TL-05 and leaves the incident unacknowledged) no "no message" lines."""
     names = team_names(data)
     lines = []
 
@@ -1106,6 +1170,8 @@ def checklist_lines(data):
         )
     if storm and data.request_id:
         expected(APPROVERS, approval_first(storm.get("number")), f"{data.base_url}/m/approve/{data.request_id}", True)
+    if not escalations:
+        return lines
     for name in ESCALATION_TEAMS.values():
         lines.append(f"- [ ] no message in Teams channel {name}")
     for name in ESCALATION_TEAMS.values():

@@ -135,6 +135,9 @@ class Session:
     def post(self, path, body):
         return self._call("POST", path, body)
 
+    def put(self, path, body):
+        return self._call("PUT", path, body)
+
 
 class Installation:
     """The installation operations AR-I-95 to AR-I-98 with the installation token (AR-S-07)."""

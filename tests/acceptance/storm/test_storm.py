@@ -1583,3 +1583,269 @@ def test_pages_in_mode_script(world, tmp_path):
     assert storm.parse_arguments(["--mode", "script", "--acts", "pages", "--via", "control", "--deliveries",
                                   "checklist"]) == ("script", "checklist", "pages", "control", None)  # fmt: skip
     assert storm.parse_arguments(["--mode", "script", "--acts", "pages", "--deliveries", "checklist"]) is None
+
+
+# SB-T-09's storm part with --ai-cut (P-40 spec Section 6.4)
+
+
+class AiCutWorld(World):
+    """The world of an --ai-cut run: the cut and the clear on the control panel (a clear takes 20 s), the SL-T-1 order
+    (AR-I-61), the investigation unavailable from T0 + 70 s and AR-I-63's unreachable counts."""
+
+    def __init__(self, clock):
+        super().__init__(clock)
+        self.cleared_at = None
+        self.orders = []
+        self.logins = []
+        self.order_status = 200
+        self.unavailable_at = 70
+        self.unreachable_after = {"claude": 1, "openai": 1}
+
+    def control_state(self):
+        state = super().control_state() if self.injected_at is not None else self.state_without_storm()
+        if self.cleared_at is not None and self.clock.time() >= self.cleared_at + 20:
+            self.control_active = []
+            state["active"] = []
+        return state
+
+    def state_without_storm(self):
+        active = [{"fault": f, "name": f, "since": iso(self.clock.time())} for f in self.control_active]
+        return {"product": "Techfinity", "active": active, "status": "Idle", "last_result": self.reset_result()}
+
+    def reset_result(self):
+        resets = [at for key, at in self.control_presses if key == "reset"]
+        if not resets or self.clock.time() < resets[-1] + 15:
+            return None
+        return {
+            "operation": "Reset",
+            "outcome": self.control_outcome,
+            "finished_at": iso(resets[-1] + 15),
+            "seconds": 15.0,
+            "branch_a_seconds": 14.0,
+            "quiet_seconds": 2.0,
+            "branch_b_seconds": 3.0,
+            "error": None if self.control_outcome == "completed" else "failed",
+        }
+
+    def control_answer(self, method, clean, headers, body):
+        key = clean.rsplit("/", 1)[1] if clean.startswith("/api/buttons/") else None
+        if key == "cut-cloud-ai" and headers.get("Cookie") == "control_session=control-session-value":
+            self.control_presses.append((key, self.clock.time()))
+            self.control_active = [*self.control_active, "SL-F-4"]
+            return 202, {}
+        if key == "clear" and headers.get("Cookie") == "control_session=control-session-value":
+            self.control_presses.append((key, self.clock.time()))
+            if not self.control_active:
+                return 409, {"reason": "No active faults."}
+            self.cleared_at = self.clock.time()
+            return 202, {}
+        answer = super().control_answer(method, clean, headers, body)
+        if key == "storm":
+            self.control_active = [*self.control_active, "SL-F-1", "SL-F-3"]
+            self.control_active = sorted(set(self.control_active))
+        return answer
+
+    def investigation(self):
+        if self.injected_at is None or self.clock.time() < self.injected_at + self.unavailable_at:
+            return {
+                "ai_status": "not_run",
+                "ai_unavailable_reason": None,
+                "ai_status_changed_at": None,
+                "ai_last_request_group_id": None,
+                "result": None,
+                "summary": None,
+                "rerun_running": False,
+            }
+        return {
+            "ai_status": "unavailable",
+            "ai_unavailable_reason": "no_provider_reachable",
+            "ai_status_changed_at": self.t(self.unavailable_at),
+            "ai_last_request_group_id": "g1",
+            "result": None,
+            "summary": None,
+            "rerun_running": False,
+        }
+
+    def usage(self):
+        after = self.injected_at is not None and self.clock.time() >= self.injected_at + self.unavailable_at
+        rows = [
+            {
+                "provider_key": key,
+                "provider_kind": key,
+                "unreachable": 2 + (self.unreachable_after[key] if after else 0),
+                "succeeded": 0,
+            }
+            for key in ("claude", "openai")
+        ]
+        return {"by_provider": rows, "by_task": [], "total": {}}
+
+    def timeline(self):
+        found = super().timeline()
+        created = {
+            "timeline_entry_id": "t0",
+            "at": self.t(48),
+            "actor": {"kind": "system"},
+            "entry_type": "created",
+            "text": "Incident created",
+        }
+        return {**found, "entries": [created, *found["entries"]]}
+
+    def answer(self, method, path, headers, body):
+        clean = path.split("?")[0]
+        if clean == "/api/v1/session" and method == "POST":
+            self.logins.append((body["username"], body["password"]))
+        if clean == "/api/v1/ai/usage/summary" and method == "GET":
+            self.calls.append((method, path, self.clock.time()))
+            return 200, self.usage()
+        if clean == f"/api/v1/incidents/{STORM_ID}/investigation" and method == "GET":
+            self.calls.append((method, path, self.clock.time()))
+            return 200, self.investigation()
+        if clean.startswith("/api/v1/ai/task-assignments/"):
+            self.calls.append((method, path, self.clock.time()))
+            if method != "PUT" or headers.get("X-Vigil-CSRF") != self.csrf:
+                return 403, {"error": {"code": "forbidden"}}
+            self.orders.append((clean.rsplit("/", 1)[1], body, self.clock.time()))
+            if self.order_status != 200:
+                return self.order_status, {"error": {"code": "invalid_providers"}}
+            return 200, {"task": "SL-T-1", "provider_keys": body["provider_keys"]}
+        return super().answer(method, path, headers, body)
+
+
+@pytest.fixture
+def cut_world():
+    state = AiCutWorld(Clock())
+    server = serve(state)
+    state.base = f"http://127.0.0.1:{server.server_address[1]}"
+    yield state
+    server.shutdown()
+
+
+def ai_cut_driver(world, tmp_path):
+    """A driver with --ai-cut --via control --deliveries checklist, through storm.main."""
+    root = make_root(tmp_path)
+    (root / "run" / "secrets" / "demo-control" / "control-password").write_text("control-password-value")
+    (root / "run" / "secrets" / "e2e" / "seed-password-admin").write_text("password-of-admin")
+    environment = {
+        "VIGIL_LAB_PROFILE": "demo",
+        "VIGIL_BASE_URL": world.base,
+        "VIGIL_CONTROL_URL": world.base,
+        "VIGIL_JIRA_URL": world.base,
+    }
+    arguments = ["--mode", "immediate", "--deliveries", "checklist", "--via", "control", "--ai-cut"]
+    parsed = storm.parse_arguments(arguments)
+    config = storm.Config("immediate", "checklist", environment, root, via="control", ai_cut=parsed.ai_cut)
+    lines = []
+    code = storm.main(arguments, config, clock=world.clock.time, sleep=world.clock.sleep, out=lines.append)
+    files = sorted(config.results.glob("storm-*.json"))
+    result = json.loads(files[-1].read_text()) if files else None
+    return code, result, lines, config
+
+
+def test_ai_cut_needs_via_control(capsys):
+    """SB-T-09 --ai-cut needs --via control."""
+    for arguments in (
+        ["--mode", "immediate", "--ai-cut"],
+        ["--mode", "immediate", "--deliveries", "checklist", "--ai-cut", "--via", "local"],
+    ):
+        assert storm.parse_arguments(arguments) == "--ai-cut needs --via control."
+        assert storm.main(arguments) == 2
+        assert capsys.readouterr().out == "--ai-cut needs --via control.\n"
+    parsed = storm.parse_arguments(["--ai-cut", "--mode", "immediate", "--via", "control", "--deliveries", "checklist"])
+    assert parsed == ("immediate", "checklist", "driver", "control", None) and parsed.ai_cut is True
+    assert (
+        storm.parse_arguments(["--mode", "immediate", "--via", "control", "--deliveries", "checklist"]).ai_cut is False
+    )
+    for arguments in (
+        ["--mode", "immediate", "--via", "control", "--deliveries", "checklist", "--ai-cut", "--ai-cut"],
+        ["--ai-cut", "--via", "control", "--deliveries", "checklist"],
+    ):
+        assert storm.parse_arguments(arguments) is None
+        assert storm.main(arguments) == 2
+        assert capsys.readouterr().out == storm.USAGE + "\n"
+
+
+def test_ai_cut_run(cut_world, tmp_path):
+    """SB-T-09 --ai-cut cuts, sets the SL-T-1 order, runs the storm, checks the AI unavailable and routing values, and
+    clears also after a failed step."""
+    world = cut_world
+    code, result, lines, _ = ai_cut_driver(world, tmp_path / "pass")
+    assert code == 0, [c for c in result["checks"] if not c["passed"]]
+    presses = [key for key, _ in world.control_presses]
+    assert presses == ["reset", "cut-cloud-ai", "storm", "clear"]
+    order = world.orders[0]
+    assert order[:2] == ("SL-T-1", {"provider_keys": ["claude", "openai"]})
+    paths = [path for _, path, _ in world.calls]
+    cut, put = paths.index("/api/buttons/cut-cloud-ai"), paths.index("/api/v1/ai/task-assignments/SL-T-1")
+    assert cut < put < paths.index("/api/buttons/storm")
+    assert ("admin", "password-of-admin") in world.logins
+    assert [f"{c['id']} {c['name']}" for c in result["checks"]] == [
+        "SB-S01 storm alerts",
+        "SB-S01 storm alert types",
+        "SB-S02 storm header",
+        "SB-S04 routing",
+        "SB-T-09 AI unavailable",
+    ]
+    assert result["not_run"] == ["SB-S05 ticket", "SB-S05 incident messages"]
+    assert result["finished"] is True and result["passed"] is True
+    posts = [path for method, path, _ in world.calls if method == "POST"]
+    assert not any(path.endswith(("/acknowledgements", "/decisions")) for path in posts)
+    assert lines[lines.index("PASS SB-T-09 AI unavailable") + 1] == "Clear all faults: no fault active"
+    assert world.control_active == []
+    for secret in ("control-password-value", "password-of-admin"):
+        assert secret not in json.dumps(result) and secret not in "\n".join(lines)
+
+    # The routing and the AI values fail their checks.
+    world = AiCutWorld(Clock())
+    server = serve(world)
+    world.base = f"http://127.0.0.1:{server.server_address[1]}"
+    world.storm_header = lambda: {**AiCutWorld.storm_header(world), "severity": "P2"}
+    world.unavailable_at = 200
+    world.unreachable_after = {"claude": 1, "openai": 0}
+    code, result, lines, _ = ai_cut_driver(world, tmp_path / "values")
+    server.shutdown()
+    failed = {f"{c['id']} {c['name']}": c["detail"] for c in result["checks"] if not c["passed"]}
+    assert code == 1 and list(failed) == ["SB-S04 routing", "SB-T-09 AI unavailable"]
+    assert "later than 120 s after the incident opened" in failed["SB-T-09 AI unavailable"]
+    assert "openai unreachable 2 before, 2 after" in failed["SB-T-09 AI unavailable"]
+    assert "AI unavailable: not seen within 120 s" in lines
+    assert [key for key, _ in world.control_presses][-1] == "clear"
+
+    # A failed step: the order is refused; the storm is not pressed and the faults are still cleared.
+    world = AiCutWorld(Clock())
+    server = serve(world)
+    world.base = f"http://127.0.0.1:{server.server_address[1]}"
+    world.order_status = 422
+    code, result, lines, _ = ai_cut_driver(world, tmp_path / "failed")
+    server.shutdown()
+    assert code == 1 and result["finished"] is False
+    entries = [c for c in result["checks"] if c["id"] == "SB-T-02"]
+    assert [e["name"] for e in entries] == ["SL-T-1 order finished"]
+    assert "AR-I-61 answered HTTP 422" in entries[0]["detail"]
+    assert [key for key, _ in world.control_presses] == ["reset", "cut-cloud-ai", "clear"]
+    assert world.control_active == []
+
+    # A failed reset: nothing is active, the clear is refused and the run still ends.
+    world = AiCutWorld(Clock())
+    server = serve(world)
+    world.base = f"http://127.0.0.1:{server.server_address[1]}"
+    world.control_outcome = "failed"
+    code, result, lines, _ = ai_cut_driver(world, tmp_path / "reset")
+    server.shutdown()
+    assert code == 1 and [key for key, _ in world.control_presses] == ["reset", "clear"]
+    assert "Clear all faults was refused: No active faults." in lines
+    assert [c["name"] for c in result["checks"] if c["id"] == "SB-T-02"] == ["step 1 Reset finished"]
+
+
+def test_ai_cut_files(cut_world, tmp_path):
+    """SB-T-09 --ai-cut writes storm-ai-cut files."""
+    code, result, lines, config = ai_cut_driver(cut_world, tmp_path)
+    assert code == 0
+    started = storm.stamp(checks.epoch(result["started_at"]))
+    names = sorted(path.name for path in config.results.iterdir())
+    assert names == [f"storm-ai-cut-{started}.json", f"storm-ai-cut-checklist-{started}.md"]
+    assert result["mode"] == "immediate" and result["ai_cut"] is True and result["checklist"] == names[1]
+    assert list(result) == [*KEYS[:2], "ai_cut", *KEYS[2:]]
+    text = (config.results / names[1]).read_text().splitlines()
+    assert text and all(line.startswith("- [ ] Teams channel") or line.startswith("- [ ] mailbox") for line in text)
+    assert not any("no message" in line for line in text)
+    assert lines[-1] == f"result file storm-ai-cut-{started}.json"

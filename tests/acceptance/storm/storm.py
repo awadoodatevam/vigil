@@ -17,6 +17,11 @@ the storm with the control panel's buttons at VIGIL_CONTROL_URL as the operator,
 pages is then allowed in mode script too (the SL-CP-1 run). --measured FILE compares SB-S03's and SB-S06's values with
 the first standard run of a storm timing result file instead of DD-F-10's development values. VIGIL_JIRA_URL is the
 Jira site (the Jira fake by default).
+
+With --ai-cut (P-40 spec Section 6.4, SB-T-09's storm part; needs --via control) the run is: step 1 Reset; the control
+panel's "Cut cloud AI: SL-F-4"; the SL-T-1 order Claude and OpenAI only (AR-I-61 as admin); steps 2, 4 and 5; the
+checks of SB-T-09's storm part; and, in every case, "Clear all faults". It writes /results/storm-ai-cut-{UTC start}.json
+and the checklist storm-ai-cut-checklist-{UTC start}.md.
 """
 
 import json
@@ -63,6 +68,11 @@ INJECT_TIMEOUT = 180
 CONTROL_RESET_LIMIT = 120
 CONTROL_STORM_LIMIT = 135
 CONTROL_EVERY = 1
+CUT_LIMIT = 60
+CLEAR_LIMIT = 300
+AI_UNAVAILABLE_LIMIT = checks.AI_CUT_LIMIT_S
+AI_CUT_ORDER = {"provider_keys": list(checks.AI_CUT_PROVIDERS)}
+AI_CUT_REFUSED = "--ai-cut needs --via control."
 USERS = ("presenter", "noc-l1", "dbops-engineer")
 
 
@@ -86,9 +96,16 @@ def iso(epoch):
     return datetime.fromtimestamp(epoch, UTC).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+class Arguments(tuple):
+    """parse_arguments' (mode, deliveries, acts, via, measured), with ai_cut beside them."""
+
+    ai_cut = False
+
+
 def parse_arguments(arguments):
     """(mode, deliveries, acts, via, measured) or None; --acts pages with mode script needs --via control, and --via
-    control needs --deliveries checklist."""
+    control needs --deliveries checklist. --ai-cut (the tuple's ai_cut) needs --via control: AI_CUT_REFUSED
+    otherwise."""
     found = {"--mode": None, "--deliveries": "fakes", "--acts": "driver", "--via": "local", "--measured": None}
     values = {
         "--mode": ("immediate", "script"),
@@ -99,8 +116,13 @@ def parse_arguments(arguments):
     }
     index = 0
     seen = set()
+    ai_cut = False
     while index < len(arguments):
         flag = arguments[index]
+        if flag == "--ai-cut" and not ai_cut:
+            ai_cut = True
+            index += 1
+            continue
         if flag not in values or flag in seen or index + 1 >= len(arguments):
             return None
         seen.add(flag)
@@ -114,15 +136,22 @@ def parse_arguments(arguments):
         return None
     if via == "control" and deliveries != "checklist":
         return None
-    return (mode, deliveries, acts, via, found["--measured"])
+    if ai_cut and via != "control":
+        return AI_CUT_REFUSED
+    parsed = Arguments((mode, deliveries, acts, via, found["--measured"]))
+    parsed.ai_cut = ai_cut
+    return parsed
 
 
 class Config:
     """Where the driver reaches and what it reads (P-27 spec Sections 6.1 and 6.2); tests replace the addresses."""
 
-    def __init__(self, mode, deliveries, environ=None, root=Path("/"), acts="driver", via="local", measured=None):
+    def __init__(
+        self, mode, deliveries, environ=None, root=Path("/"), acts="driver", via="local", measured=None, ai_cut=False
+    ):
         environ = os.environ if environ is None else environ
         self.mode = mode
+        self.ai_cut = ai_cut
         self.deliveries = deliveries
         self.acts = acts
         self.via = via
@@ -152,6 +181,7 @@ class Driver:
         self.out = out or (lambda line: print(line, flush=True))
         self.data = checks.Data(config.base_url, config.mode, config.deliveries, config.profile, config.acts)
         self.step = 0
+        self.step_label = None
         self.entries = []
         self.finished = False
         self.started = clock()
@@ -299,6 +329,73 @@ class Driver:
         if last.get("outcome") != "completed":
             raise api.Failed(f"The control panel's reset failed: {last.get('error')}")
         self.say(f"step 1 Reset: through the control panel, {json.dumps(self.reset)}")
+
+    def refused(self, status, body, name):
+        reason = body.get("reason") if isinstance(body, dict) else None
+        return f"{name} was refused: {reason}" if reason else f"{name} answered HTTP {status}."
+
+    def active_faults(self):
+        """The control panel's active faults, or None when its state does not answer."""
+        state = self.control.state()
+        if state is None:
+            return None
+        return {a.get("fault") for a in state.get("active") or [] if isinstance(a, dict)}
+
+    def cut_cloud_ai(self):
+        """--ai-cut: "Cut cloud AI: SL-F-4" as the operator, then the state every 1 s until SL-F-4 is active (60 s)."""
+        pressed = self.clock()
+        status, body = self.control.press("cut-cloud-ai")
+        if status != 202:
+            raise api.Failed(self.refused(status, body, "Cut cloud AI"))
+        self.until(lambda: "SL-F-4" in (self.active_faults() or set()), pressed + CUT_LIMIT, f"{CUT_LIMIT} s",
+                   CONTROL_EVERY)  # fmt: skip
+        self.say("Cut cloud AI: SL-F-4 active")
+
+    def set_order(self):
+        """--ai-cut: AR-I-61 as admin, the SL-T-1 order Claude and OpenAI only; 200 expected."""
+        cfg = self.config
+        admin = api.Session(cfg.base_url, "admin", self.secret(cfg.e2e, "seed-password-admin"))
+        admin.login()
+        status, body = admin.put("/api/v1/ai/task-assignments/SL-T-1", AI_CUT_ORDER)
+        if status != 200:
+            raise api.Failed(f"AR-I-61 answered {api.answer_text(status, body)}")
+        self.say("SL-T-1 order: " + ", ".join(AI_CUT_ORDER["provider_keys"]))
+
+    def ai_cut_storm(self):
+        """--ai-cut step 4: AR-I-63 before the storm, then the storm button."""
+        self.data.usage_before = self.read("/api/v1/ai/usage/summary")
+        self.step4_storm()
+
+    def ai_unavailable_wait(self):
+        """--ai-cut: AR-I-25 and AR-I-63 every 2 s until the investigation is unavailable (no_provider_reachable) and
+        claude and openai each count one more unreachable request than before the storm, at most 120 s after step 5
+        found the incident; the check SB-T-09 AI unavailable judges what was read."""
+        d = self.data
+
+        def unavailable():
+            d.usage_after = self.view("/api/v1/ai/usage/summary") or d.usage_after
+            investigation = self.view(f"/api/v1/incidents/{d.storm_id}/investigation")
+            return checks.ai_unavailable(investigation) and not checks.more_unreachable(d.usage_before, d.usage_after)
+
+        try:
+            self.until(unavailable, self.clock() + AI_UNAVAILABLE_LIMIT, f"{AI_UNAVAILABLE_LIMIT} s")
+            self.say("AI unavailable: no_provider_reachable")
+        except WaitLimit:
+            self.say(f"AI unavailable: not seen within {AI_UNAVAILABLE_LIMIT} s")
+
+    def clear_faults(self):
+        """--ai-cut, in every case: "Clear all faults", then the state every 1 s until no fault is active (300 s); a
+        refused press (no active fault, a reset running) still waits."""
+        cfg = self.config
+        if self.control is None:
+            self.control = api.Control(cfg.control_url, self.secret(cfg.demo_control, "control-password"))
+            self.control.login()
+        pressed = self.clock()
+        status, body = self.control.press("clear")
+        if status != 202:
+            self.say(self.refused(status, body, "Clear all faults"))
+        self.until(lambda: self.active_faults() == set(), pressed + CLEAR_LIMIT, f"{CLEAR_LIMIT} s", CONTROL_EVERY)
+        self.say("Clear all faults: no fault active")
 
     def storm_through_control(self):
         """Step 4 with --via control: the storm button (T0 = the press), then the state every 1 s until SL-F-1 and
@@ -663,8 +760,12 @@ class Driver:
         return result
 
     def write_checklist(self):
-        name = f"storm-checklist-{stamp(self.clock())}.md"
-        lines = checks.checklist_lines(self.data)
+        if self.config.ai_cut:
+            name = f"storm-ai-cut-checklist-{stamp(self.started)}.md"
+            lines = checks.checklist_lines(self.data, escalations=False)
+        else:
+            name = f"storm-checklist-{stamp(self.clock())}.md"
+            lines = checks.checklist_lines(self.data)
         (self.config.results / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
         self.checklist = name
         self.say(f"checklist {name}")
@@ -681,7 +782,53 @@ class Driver:
             }
         return record
 
+    def run_steps(self, steps):
+        """Runs (label, function) in order until one fails with its entry; True when every step finished."""
+        try:
+            for self.step_label, function in steps:
+                function()
+            return True
+        except WaitLimit as limit:
+            self.entry(f"{self.step_label} finished within {limit.limit}", "the wait ran out")
+        except api.Failed as error:
+            within = f" within {error.within_limit}" if error.within_limit else ""
+            self.entry(f"{self.step_label} finished{within}", str(error))
+        except (api.Unreachable, OSError, ValueError, KeyError) as error:
+            self.entry(f"{self.step_label} finished", f"{type(error).__name__}: {error}")
+        return False
+
+    def say_checks(self, made):
+        for check in made:
+            self.say(
+                f"{'PASS' if check['passed'] else 'FAIL'} {check['id']} {check['name']}"
+                + ("" if check["passed"] else f": {check['detail']}")
+            )
+
+    def run_ai_cut(self):
+        """The run with --ai-cut (P-40 spec Section 6.4 item 2, complete list, in order)."""
+        self.finished = self.run_steps(
+            [
+                ("step 1 Reset", self.step1_reset),
+                ("Cut cloud AI", self.cut_cloud_ai),
+                ("SL-T-1 order", self.set_order),
+                ("step 2 Starting state", self.step2_starting_state),
+                ("step 4 Storm", self.ai_cut_storm),
+                ("step 5 Incidents", self.step5_incidents),
+                ("AI unavailable", self.ai_unavailable_wait),
+            ]
+        )
+        problems = self.end_reads()
+        if problems:
+            self.entry("step 9 Checks finished", "; ".join(problems))
+        made, not_run = checks.run_checks(self.data, checks.AI_CUT_CHECKS)
+        self.say_checks(made)
+        self.run_steps([("Clear all faults", self.clear_faults)])
+        self.write_checklist()
+        return self.write_result(made, not_run)
+
     def run(self):
+        if self.config.ai_cut:
+            return self.run_ai_cut()
         steps = [
             (1, self.step1_reset),
             (2, self.step2_starting_state),
@@ -713,11 +860,7 @@ class Driver:
         if problems:
             self.entry("step 9 Checks finished", "; ".join(problems))
         made, not_run = checks.run_checks(self.data)
-        for check in made:
-            self.say(
-                f"{'PASS' if check['passed'] else 'FAIL'} {check['id']} {check['name']}"
-                + ("" if check["passed"] else f": {check['detail']}")
-            )
+        self.say_checks(made)
         if self.config.deliveries == "checklist":
             self.write_checklist()
         return self.write_result(made, not_run)
@@ -729,6 +872,7 @@ class Driver:
         result = {
             "driver": "storm",
             "mode": self.config.mode,
+            **({"ai_cut": True} if self.config.ai_cut else {}),
             "deliveries": self.config.deliveries,
             "acts": self.config.acts,
             "profile": self.config.profile,
@@ -749,7 +893,7 @@ class Driver:
             "not_run": not_run,
             "passed": passed,
         }
-        name = f"storm-{self.config.mode}-{stamp(self.started)}.json"
+        name = f"storm-{'ai-cut' if self.config.ai_cut else self.config.mode}-{stamp(self.started)}.json"
         (self.config.results / name).write_text(json.dumps(result, indent=2, default=str) + "\n", encoding="utf-8")
         self.say(f"result file {name}")
         return 0 if passed else 1
@@ -760,8 +904,12 @@ def main(arguments, config=None, **driver_options):
     if parsed is None:
         print(USAGE)
         return 2
+    if isinstance(parsed, str):
+        print(parsed)
+        return 2
     mode, deliveries, acts, via, measured = parsed
-    return Driver(config or Config(mode, deliveries, acts=acts, via=via, measured=measured), **driver_options).run()
+    config = config or Config(mode, deliveries, acts=acts, via=via, measured=measured, ai_cut=parsed.ai_cut)
+    return Driver(config, **driver_options).run()
 
 
 if __name__ == "__main__":

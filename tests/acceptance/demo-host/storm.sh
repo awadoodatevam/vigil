@@ -5,9 +5,12 @@
 # results under tests/acceptance/results/. --with-playwright starts the suite storm first (e2e.sh {installation} storm)
 # and waits for its marker storm-ready; --live starts the suite live at the same time (marker live-ready) and copies
 # its AR-SP-01.json to spikes/results/P-32-AR-SP-01.json. --measured FILE passes a storm timing result file to the
-# driver. Exit 0 when the driver and every started suite passed.
+# driver. --ai-cut passes --ai-cut to the driver (SB-T-09's storm part, P-40 spec Section 6.3); it is refused with
+# --with-playwright, --live and --mode script. After the driver it writes storm-driver-done (exit 0) or
+# storm-driver-failed into the run folder ~/.vigil-demo/{installation}/e2e, which e2e.sh's suite deep-dives needs.
+# Exit 0 when the driver and every started suite passed.
 #   tests/acceptance/demo-host/storm.sh {installation} [--mode immediate|script] [--acts driver|pages]
-#     [--with-playwright] [--live] [--measured FILE]
+#     [--with-playwright] [--live] [--measured FILE] [--ai-cut]
 # Runs with macOS's bash 3.2: no empty arrays under set -u.
 set -euo pipefail
 
@@ -20,7 +23,7 @@ IMAGE=vigil/storm-driver:local
 
 usage() {
   echo "Usage: tests/acceptance/demo-host/storm.sh {installation} [--mode immediate|script] [--acts driver|pages]" \
-    "[--with-playwright] [--live] [--measured FILE]"
+    "[--with-playwright] [--live] [--measured FILE] [--ai-cut]"
   exit 2
 }
 
@@ -33,6 +36,7 @@ mode=immediate
 acts=driver
 with_playwright=no
 live=no
+ai_cut=no
 measured=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -48,6 +52,7 @@ while [ "$#" -gt 0 ]; do
       ;;
     --with-playwright) with_playwright=yes ;;
     --live) live=yes ;;
+    --ai-cut) ai_cut=yes ;;
     --measured)
       if [ "$#" -lt 2 ] || [ -z "$2" ]; then usage; fi
       case "$2" in
@@ -60,6 +65,9 @@ while [ "$#" -gt 0 ]; do
   esac
   shift
 done
+if [ "$ai_cut" = yes ] && { [ "$with_playwright" = yes ] || [ "$live" = yes ] || [ "$mode" = script ]; }; then
+  usage
+fi
 
 values="deploy/values/$I.yaml"
 D=$(values_value "$values" demo_domain)
@@ -81,6 +89,7 @@ if [ -n "$measured" ] && [ ! -f "$measured" ]; then
 fi
 RESULTS="$PWD/tests/acceptance/results"
 mkdir -p "$RESULTS" "$BASE/e2e" "$BASE/e2e-live"
+rm -f "$BASE/e2e/storm-driver-done" "$BASE/e2e/storm-driver-failed"
 
 suites=""
 # Stops the started suites: their processes and containers.
@@ -141,9 +150,15 @@ set -- "$@" "$IMAGE" --mode "$mode" --deliveries checklist --acts "$acts" --via 
 if [ -n "$measured" ]; then
   set -- "$@" --measured "/measured/$(basename "$measured")"
 fi
+if [ "$ai_cut" = yes ]; then
+  set -- "$@" --ai-cut
+fi
 driver=0
 docker run "$@" || driver=$?
-if [ "$driver" -ne 0 ]; then
+if [ "$driver" -eq 0 ]; then
+  : > "$BASE/e2e/storm-driver-done"
+else
+  : > "$BASE/e2e/storm-driver-failed"
   stop_suites
   echo "The storm driver failed (exit $driver)."
   exit 1
