@@ -38,7 +38,7 @@ const text = (html: string) =>
 
 it("DC-U-03 the header items from left to right", () => {
   expect(text(render())).toBe(
-    "|Techfinity|Jazz|Incidents|Dashboard|Workflow|Routing rules|Setup|Times in UTC+05:00|Demo Presenter|Sign out|",
+    "|Techfinity|Jazz|Incidents|Dashboard|Workflow|Routing rules|AI settings|Setup|Audit trail|Times in UTC+05:00|Demo Presenter|Sign out|",
   );
 });
 
@@ -46,7 +46,7 @@ it("DC-U-03 the customer logo when the tenant has one, with the customer name as
   const html = render({ settings: { ...SETTINGS, has_logo: true } });
   expect(html).toContain('src="/api/v1/public/logo" alt="Jazz"');
   expect(text(html)).toBe(
-    "|Techfinity|Incidents|Dashboard|Workflow|Routing rules|Setup|Times in UTC+05:00|Demo Presenter|Sign out|",
+    "|Techfinity|Incidents|Dashboard|Workflow|Routing rules|AI settings|Setup|Audit trail|Times in UTC+05:00|Demo Presenter|Sign out|",
   );
 });
 
@@ -90,7 +90,9 @@ it("DC-U-04 the navigation lists Incidents and Dashboard in this order", () => {
     ["Dashboard", "/dashboard"],
     ["Workflow", "/workflow"],
     ["Routing rules", "/routing"],
+    ["AI settings", "/ai"],
     ["Setup", "/setup"],
+    ["Audit trail", "/audit"],
   ]);
 });
 
@@ -100,7 +102,9 @@ it("BP-R-22 only the built screens are navigation items", () => {
     "Dashboard",
     "Workflow",
     "Routing rules",
+    "AI settings",
     "Setup",
+    "Audit trail",
   ]);
 });
 
@@ -110,7 +114,9 @@ it("DC-U-04 the navigation lists Incidents, Dashboard and Workflow", () => {
     { label: "Dashboard", path: "/dashboard" },
     { label: "Workflow", path: "/workflow" },
     { label: "Routing rules", path: "/routing" },
+    { label: "AI settings", path: "/ai" },
     { label: "Setup", path: "/setup" },
+    { label: "Audit trail", path: "/audit" },
   ]);
   const html = render({}, "/workflow");
   const links = [...html.matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
@@ -126,7 +132,9 @@ it("BP-R-22 the navigation lists only the built screens", () => {
     "/dashboard",
     "/workflow",
     "/routing",
+    "/ai",
     "/setup",
+    "/audit",
   ]);
 });
 
@@ -146,11 +154,32 @@ it("DC-U-04 the navigation lists Routing rules and Setup after Workflow", () => 
   expect(NAVIGATION.map((item) => item.label).slice(2)).toEqual([
     "Workflow",
     "Routing rules",
+    "AI settings",
     "Setup",
+    "Audit trail",
   ]);
   for (const [path, label] of [
     ["/routing", "Routing rules"],
     ["/setup", "Setup"],
+  ]) {
+    const links = [...render({}, path).matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
+    const marked = links.filter((match) =>
+      match[1].includes('aria-current="page"'),
+    );
+    expect(marked.map((match) => match[2])).toEqual([label]);
+  }
+});
+
+it("DC-U-04 the navigation lists AI settings between Routing rules and Setup and Audit trail last", () => {
+  const labels = NAVIGATION.map((item) => item.label);
+  expect(labels.indexOf("AI settings")).toBe(
+    labels.indexOf("Routing rules") + 1,
+  );
+  expect(labels.indexOf("Setup")).toBe(labels.indexOf("AI settings") + 1);
+  expect(labels.at(-1)).toBe("Audit trail");
+  for (const [path, label] of [
+    ["/ai", "AI settings"],
+    ["/audit", "Audit trail"],
   ]) {
     const links = [...render({}, path).matchAll(/<a\b([^>]*)>([^<]*)<\/a>/g)];
     const marked = links.filter((match) =>

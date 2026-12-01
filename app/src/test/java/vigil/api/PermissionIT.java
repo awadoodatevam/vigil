@@ -147,4 +147,37 @@ class PermissionIT {
     refused(client.request("PUT", "/api/v1/routing/rules").host("a.test").json("{}"), 401);
     refused(client.post("/api/v1/setup/service-map").host("a.test"), 401);
   }
+
+  @Test
+  @DisplayName(
+      "AR-I-60 to AR-I-82 the P-39 operations refuse a user without their permission before"
+          + " running")
+  void p39Operations() {
+    for (String path :
+        List.of(
+            "/api/v1/ai/settings",
+            "/api/v1/ai/usage/summary",
+            "/api/v1/ai/usage/records",
+            "/api/v1/audit-events",
+            "/api/v1/reference/audit-filters")) {
+      assertThat(refused(as("nobody", client.get(path)), 403).json().get("error").get("code"))
+          .hasToString("\"forbidden\"");
+      refused(client.get(path).host("a.test"), 401);
+    }
+    List<Request> writes =
+        List.of(
+            client.request("PUT", "/api/v1/ai/task-assignments/SL-T-1").json("{}"),
+            client.request("PUT", "/api/v1/ai/data-routing").json("{}"),
+            client.post(
+                "/api/v1/incidents/" + java.util.UUID.randomUUID() + "/investigation-reruns"));
+    for (Request write : writes) {
+      refused(as("viewer", write), 403);
+    }
+    refused(client.request("PUT", "/api/v1/ai/data-routing").host("a.test").json("{}"), 401);
+    refused(
+        client
+            .post("/api/v1/incidents/" + java.util.UUID.randomUUID() + "/investigation-reruns")
+            .host("a.test"),
+        401);
+  }
 }

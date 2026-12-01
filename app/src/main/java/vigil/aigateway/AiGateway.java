@@ -19,15 +19,20 @@ import vigil.aigateway.AiGatewayRecords.ProviderConfiguration;
 import vigil.aigateway.AiGatewayRecords.Usage;
 import vigil.aigateway.api.AiGatewayService;
 import vigil.aigateway.api.AiPart;
+import vigil.aigateway.api.AiSettingsView;
 import vigil.aigateway.api.AiTask;
 import vigil.aigateway.api.AnswerFinish;
 import vigil.aigateway.api.CompletionRequest;
 import vigil.aigateway.api.CompletionResult;
+import vigil.aigateway.api.DataCategory;
 import vigil.aigateway.api.EmbeddingRequest;
 import vigil.aigateway.api.EmbeddingResult;
 import vigil.aigateway.api.ProviderView;
 import vigil.aigateway.api.UnavailableReason;
 import vigil.aigateway.api.UsageOutcome;
+import vigil.aigateway.api.UsagePage;
+import vigil.aigateway.api.UsagePosition;
+import vigil.aigateway.api.UsageSummary;
 import vigil.connectors.api.AiCompletion;
 import vigil.connectors.api.AiEmbedding;
 import vigil.connectors.api.AiFailure;
@@ -57,6 +62,7 @@ class AiGateway implements AiGatewayService {
 
   private final AiGatewayRecords records;
   private final AiProviders providers;
+  private final AiSettings aiSettings;
   private final ConnectorService connectors;
   private final TransactionTemplate tx;
   private final TransactionTemplate readTx;
@@ -76,11 +82,13 @@ class AiGateway implements AiGatewayService {
   AiGateway(
       AiGatewayRecords records,
       AiProviders providers,
+      AiSettings aiSettings,
       ConnectorService connectors,
       PlatformTransactionManager transactionManager,
       Clock clock) {
     this.records = records;
     this.providers = providers;
+    this.aiSettings = aiSettings;
     this.connectors = connectors;
     this.tx = new TransactionTemplate(transactionManager);
     this.readTx = new TransactionTemplate(transactionManager);
@@ -244,10 +252,35 @@ class AiGateway implements AiGatewayService {
       throw new IllegalArgumentException("a required argument is missing");
     }
     return Optional.ofNullable(records.configurations(tenantId).get(providerKey))
-        .map(
-            c ->
-                new ProviderView(
-                    c.providerKey(), c.providerKind(), c.location(), c.modelName(), c.active()));
+        .map(AiSettings::view);
+  }
+
+  @Override
+  public AiSettingsView settings(TenantId tenantId) {
+    return aiSettings.settings(tenantId);
+  }
+
+  @Override
+  public List<String> saveTaskAssignment(
+      TenantId tenantId, UUID userId, AiTask task, List<String> providerKeys) {
+    return aiSettings.saveTaskAssignment(tenantId, userId, task, providerKeys);
+  }
+
+  @Override
+  public Map<DataCategory, List<String>> saveDataRouting(
+      TenantId tenantId, UUID userId, Map<DataCategory, Set<String>> rules) {
+    return aiSettings.saveDataRouting(tenantId, userId, rules);
+  }
+
+  @Override
+  public UsageSummary usageSummary(TenantId tenantId) {
+    return aiSettings.usageSummary(tenantId);
+  }
+
+  @Override
+  public UsagePage usageRecords(
+      TenantId tenantId, UUID requestGroupId, UsagePosition after, int limit) {
+    return aiSettings.usageRecords(tenantId, requestGroupId, after, limit);
   }
 
   /**

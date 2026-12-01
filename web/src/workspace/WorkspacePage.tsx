@@ -1,14 +1,19 @@
 // DC-S03 Incident workspace (SL-A4-03) at /incidents/{incident id}, for `view` (P-29 spec Sections 6.2, 6.3): reads
 // AR-I-22 first; a merged incident opens the incident it was merged into; the topics incident:{id}, run:{id} and
 // alerts (AR-I-04) and the recovery polling (AR-I-05) keep it current.
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { useEffect, type ReactNode } from "react";
+import {
+  useQuery,
+  useQueryClient,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+import { useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
-import { reasonOf } from "../api/client";
+import { ApiFailure, apiPost, reasonOf } from "../api/client";
 import type { IncidentHeader, LiveRun, MergedIncident } from "../api/types";
 import { incidentNumber } from "../format/names";
+import { ConfirmDialog } from "../dialog/ConfirmDialog";
 import { SignedInLayout } from "../layout/SignedInLayout";
-import { brandingQuery, tenantQuery } from "../session/queries";
+import { brandingQuery, sessionQuery, tenantQuery } from "../session/queries";
 import { Loading, PageError } from "../states/states";
 import {
   alertsQuery,
@@ -142,6 +147,36 @@ export function PageBody({
   return children;
 }
 
+const RERUNNABLE = ["open", "resolved", "closed"];
+
+/** "Re-run AI investigation" is shown with `rerun_ai_investigation` for an open, resolved or closed incident. */
+export function rerunShown(
+  permissions: readonly string[] | undefined,
+  state: string,
+): boolean {
+  return (
+    (permissions?.includes("rerun_ai_investigation") ?? false) &&
+    RERUNNABLE.includes(state)
+  );
+}
+const FORBIDDEN = "You do not have permission to do this.";
+
+/** The question of the re-run confirmation (DC-U-11). */
+export function rerunQuestion(number: number): string {
+  return `Re-run the AI investigation of ${incidentNumber(number)}? This calls the AI providers of the current AI settings.`;
+}
+
+/** The line under the re-run control after a failed request (P-39 spec Section 6.6 item 2). */
+export function rerunFailure(error: unknown): string {
+  if (error instanceof ApiFailure && error.status === 422) {
+    return error.reason;
+  }
+  if (error instanceof ApiFailure && error.status === 403) {
+    return FORBIDDEN;
+  }
+  return `Could not re-run AI investigation. ${reasonOf(error)}`;
+}
+
 function Parts({
   id,
   incident,
@@ -154,15 +189,65 @@ function Parts({
   const branding = useQuery(brandingQuery);
   const tenant = useQuery(tenantQuery);
   const product = (tenant.data ?? branding.data)?.product_display_name ?? "";
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const user = useQuery(sessionQuery).data;
+  const investigation = useQuery(investigationQuery(id));
+  const [confirming, setConfirming] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const rerun = async () => {
+    setConfirming(false);
+    setFailure(null);
+    setRequesting(true);
+    try {
+      await apiPost("/api/v1/incidents/{incident_id}/investigation-reruns", {
+        params: { incident_id: incident.incident_id },
+      });
+      await client.refetchQueries({
+        queryKey: investigationQuery(id).queryKey,
+      });
+    } catch (error) {
+      setFailure(rerunFailure(error));
+    } finally {
+      setRequesting(false);
+    }
+  };
+  const shown = rerunShown(user?.permissions, incident.state);
   const parts = {
     alerts: partOf(useQuery(alertsQuery(id))),
     evidence: partOf(useQuery(evidenceQuery(id))),
-    investigation: partOf(useQuery(investigationQuery(id))),
+    investigation: partOf(investigation),
     response: partOf(useQuery(responseQuery(id))),
     recovery: partOf(useQuery(recoveryQuery(id))),
     run,
     timeline: partOf(useQuery(timelineQuery(id))),
     notified: partOf(useQuery(notifiedQuery(id))),
   };
-  return <WorkspaceView incident={incident} parts={parts} product={product} />;
+  return (
+    <>
+      <WorkspaceView
+        incident={incident}
+        parts={parts}
+        product={product}
+        rerun={{
+          shown,
+          requesting,
+          failure,
+          onRerun: () => setConfirming(true),
+          onOpenUsage: (path) => void navigate(path),
+        }}
+      />
+      {shown && (
+        <ConfirmDialog
+          question={rerunQuestion(incident.number)}
+          confirmLabel="Re-run"
+          tone="primary"
+          open={confirming}
+          onConfirm={() => void rerun()}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
+    </>
+  );
 }

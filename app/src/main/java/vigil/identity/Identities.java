@@ -229,6 +229,22 @@ class Identities implements IdentityService {
 
   @Override
   @Transactional(readOnly = true)
+  public List<UserView> users(TenantId tenantId) {
+    required(tenantId, "tenantId");
+    return jdbc
+        .sql(
+            "SELECT id FROM identity.\"user\" WHERE tenant_id = :tenantId"
+                + " ORDER BY username COLLATE \"C\"")
+        .param("tenantId", tenantId.value())
+        .query(UUID.class)
+        .list()
+        .stream()
+        .map(id -> user(tenantId, id).orElseThrow())
+        .toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public Optional<UserView> userByUsername(TenantId tenantId, Key username) {
     required(tenantId, "tenantId");
     required(username, "username");

@@ -12,10 +12,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.annotation.JsonNaming;
 import tools.jackson.databind.json.JsonMapper;
 import vigil.actions.api.ActionExecutionView;
 import vigil.actions.api.ActionsService;
@@ -51,6 +56,8 @@ import vigil.servicemap.api.ServiceMapService;
 import vigil.shared.Actor;
 import vigil.shared.StepCall.StepType;
 import vigil.shared.TenantId;
+import vigil.shared.VigilError;
+import vigil.shared.VigilError.Code;
 
 /**
  * The workspace sections of the incident's AI investigation (AR-I-25, DC-S03-09), Response
@@ -124,7 +131,26 @@ class SectionsController {
         time(incident.aiStatusChangedAt()),
         incident.aiLastRequestGroupId() == null ? null : incident.aiLastRequestGroupId().toString(),
         result,
-        summary);
+        summary,
+        investigation.rerunRunning(tenant, incident.id()));
+  }
+
+  // AR-I-26
+
+  /** AR-I-26's answer. */
+  @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
+  record Rerun(String requestGroupId) {}
+
+  @PostMapping("/api/v1/incidents/{incident_id}/investigation-reruns")
+  @RequiresPermission(Permission.RERUN_AI_INVESTIGATION)
+  ResponseEntity<Rerun> rerun(ApiCaller caller, @PathVariable("incident_id") String incidentId) {
+    if (incidentId == null || !IncidentGuard.UUID_TEXT.matcher(incidentId).matches()) {
+      throw new VigilError(Code.NOT_FOUND);
+    }
+    UUID group =
+        investigation.requestRerun(
+            caller.tenantId(), caller.user().id(), UUID.fromString(incidentId));
+    return ResponseEntity.status(HttpStatus.ACCEPTED).body(new Rerun(group.toString()));
   }
 
   private InvestigationSection.Result result(

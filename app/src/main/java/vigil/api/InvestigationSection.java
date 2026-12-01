@@ -12,7 +12,8 @@ record InvestigationSection(
     String aiStatusChangedAt,
     String aiLastRequestGroupId,
     Result result,
-    Summary summary) {
+    Summary summary,
+    boolean rerunRunning) {
 
   /** The latest accepted AI investigation result (DM-E68-R1). */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)

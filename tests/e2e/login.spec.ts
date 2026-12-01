@@ -92,7 +92,7 @@ test("PM-M24-02 the banner and the customer are on every screen of P-28", async 
   await expect(
     page.getByRole("banner").getByText("Jazz", { exact: true }),
   ).toBeVisible();
-  await page.goto("/audit");
+  await page.goto("/anything/else");
   await expect(
     page.getByText("Could not load this page. Not found."),
   ).toBeVisible();
@@ -127,7 +127,7 @@ test("DC-U-15 the tab titles", async ({ page }) => {
   await fillSignIn(page, "presenter");
   await expect(page.getByRole("heading", { name: "Incidents" })).toBeVisible();
   await expect(page).toHaveTitle("Incidents — Techfinity");
-  await page.goto("/audit");
+  await page.goto("/anything/else");
   await expect(
     page.getByText("Could not load this page. Not found."),
   ).toBeVisible();

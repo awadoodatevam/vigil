@@ -543,6 +543,9 @@ class ContractIT {
     scenarios.addAll(testReplayScenarios());
     scenarios.addAll(routingScenarios());
     scenarios.addAll(setupScenarios());
+    scenarios.addAll(aiSettingsScenarios());
+    scenarios.addAll(auditScenarios());
+    scenarios.addAll(rerunScenarios());
     return scenarios;
   }
 
@@ -1510,5 +1513,179 @@ class ContractIT {
           stream.headers().firstValue("Content-Type").orElseThrow().split(";")[0].trim();
       return new Answer(stream.status(), contentType, null);
     }
+  }
+
+  /** The current data routing of the demo tenant as AR-I-62's body. */
+  private static String routingBody() {
+    JsonNode current =
+        JSON.readTree(asSeeded("presenter", client.get("/api/v1/ai/settings")).send().body());
+    ObjectNode body = JSON.createObjectNode();
+    body.set("rules", current.get("data_routing"));
+    return JSON.writeValueAsString(body);
+  }
+
+  /** The P-39 AI settings operations on the demo tenant: every response of each. */
+  private static List<Scenario> aiSettingsScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    for (String path :
+        List.of("/api/v1/ai/settings", "/api/v1/ai/usage/summary", "/api/v1/ai/usage/records")) {
+      readAccess(scenarios, path);
+    }
+    Operation records = new Operation("get", "/api/v1/ai/usage/records");
+    scenarios.add(
+        new Scenario(
+            records,
+            "usage records of a request group",
+            () ->
+                answer(
+                    asSeeded(
+                        "presenter",
+                        client.get(
+                            "/api/v1/ai/usage/records?request_group_id=" + UUID.randomUUID())))));
+    scenarios.add(
+        new Scenario(
+            records,
+            "usage records request_group_id=x",
+            () ->
+                answer(
+                    asSeeded(
+                        "presenter", client.get("/api/v1/ai/usage/records?request_group_id=x")))));
+    Operation task = new Operation("put", "/api/v1/ai/task-assignments/{task}");
+    String taskPath = "/api/v1/ai/task-assignments/SL-T-1";
+    scenarios.add(
+        new Scenario(
+            task,
+            "save the current SL-T-1 order",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client
+                            .request("PUT", taskPath)
+                            .json("{\"provider_keys\":[\"claude\",\"openai\",\"local-llm\"]}")))));
+    scenarios.add(
+        new Scenario(
+            task,
+            "save no provider",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin", client.request("PUT", taskPath).json("{\"provider_keys\":[]}")))));
+    scenarios.add(
+        new Scenario(
+            task,
+            "save an unknown provider",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client.request("PUT", taskPath).json("{\"provider_keys\":[\"x\"]}")))));
+    scenarios.add(
+        new Scenario(
+            task,
+            "save an unknown task",
+            () ->
+                answer(
+                    asSeeded(
+                        "admin",
+                        client
+                            .request("PUT", "/api/v1/ai/task-assignments/SL-T-9")
+                            .json("{\"provider_keys\":[\"claude\"]}")))));
+    writeAccess(scenarios, task, "PUT", taskPath, "{\"provider_keys\":[\"claude\"]}");
+    Operation routing = new Operation("put", "/api/v1/ai/data-routing");
+    String routingPath = "/api/v1/ai/data-routing";
+    scenarios.add(
+        new Scenario(
+            routing,
+            "save the current data routing",
+            () ->
+                answer(asSeeded("admin", client.request("PUT", routingPath).json(routingBody())))));
+    scenarios.add(
+        new Scenario(
+            routing,
+            "save no rules",
+            () ->
+                answer(
+                    asSeeded("admin", client.request("PUT", routingPath).json("{\"rules\":[]}")))));
+    writeAccess(scenarios, routing, "PUT", routingPath, "{\"rules\":[]}");
+    return scenarios;
+  }
+
+  /** The P-39 audit trail operations on the demo tenant: every response of each. */
+  private static List<Scenario> auditScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    readAccess(scenarios, "/api/v1/audit-events");
+    readAccess(scenarios, "/api/v1/reference/audit-filters");
+    Operation events = new Operation("get", "/api/v1/audit-events");
+    scenarios.add(
+        new Scenario(
+            events,
+            "audit events of configuration changes",
+            () ->
+                answer(
+                    asSeeded(
+                        "presenter",
+                        client.get("/api/v1/audit-events?event_type=configuration_changed")))));
+    scenarios.add(
+        new Scenario(
+            events,
+            "audit events event_type=x",
+            () -> answer(asSeeded("presenter", client.get("/api/v1/audit-events?event_type=x")))));
+    return scenarios;
+  }
+
+  /** AR-I-26 on the Contract API tenant, whose admin holds rerun_ai_investigation. */
+  private static List<Scenario> rerunScenarios() {
+    List<Scenario> scenarios = new ArrayList<>();
+    Operation rerun = new Operation("post", "/api/v1/incidents/{incident_id}/investigation-reruns");
+    String path = "/api/v1/incidents/" + openIncident + "/investigation-reruns";
+    scenarios.add(
+        new Scenario(rerun, "re-run as admin", () -> answer(as("admin", client.post(path)))));
+    scenarios.add(
+        new Scenario(
+            rerun,
+            "re-run a forming incident",
+            () -> {
+              UUID forming =
+                  app.context()
+                      .getBean(IncidentService.class)
+                      .create(
+                          contractApi.tenant,
+                          Actor.module("vigil-correlation"),
+                          Ids.newId(),
+                          new AlertCopy(
+                              Ids.newId(),
+                              "zabbix",
+                              "k-" + UUID.randomUUID(),
+                              "disk_full",
+                              "Disk full",
+                              "Disk /data full",
+                              "srv-db-01",
+                              new IdentityPairCopy("component", "srv-db-01"),
+                              Instant.now()),
+                          new GroupingReason("created_incident", null, null, null, null));
+              return answer(
+                  as(
+                      "admin",
+                      client.post("/api/v1/incidents/" + forming + "/investigation-reruns")));
+            }));
+    scenarios.add(
+        new Scenario(
+            rerun,
+            "re-run an unknown incident",
+            () ->
+                answer(
+                    as(
+                        "admin",
+                        client.post(
+                            "/api/v1/incidents/" + UUID.randomUUID() + "/investigation-reruns")))));
+    scenarios.add(
+        new Scenario(
+            rerun, "re-run as presenter", () -> answer(as("presenter", client.post(path)))));
+    scenarios.add(
+        new Scenario(rerun, "re-run without session", send(client.post(path).host(API_HOST))));
+    scenarios.add(
+        new Scenario(rerun, "re-run nowhere.test", send(client.post(path).host("nowhere.test"))));
+    return scenarios;
   }
 }

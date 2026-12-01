@@ -30,6 +30,8 @@ it("AR-W-01 the route table of P-28", () => {
     "/dashboard",
     "/workflow",
     "/routing",
+    "/ai",
+    "/audit",
     "/setup",
     "/",
     "*",
@@ -41,7 +43,7 @@ it("AR-W-01 the route table of P-28", () => {
 });
 
 it("AR-W-01 every other path, the paths not built yet included, shows the not-found state", () => {
-  for (const path of ["/ai", "/audit", "/anything/else"]) {
+  for (const path of ["/anything/else"]) {
     expect(screenOf(path), path).toBe("not-found");
   }
 });
@@ -200,4 +202,17 @@ it("AR-W-01 /routing and /setup", () => {
     const element = route.element as { type?: { name?: string } };
     expect(element.type?.name).toBe(name);
   }
+});
+
+it("AR-W-01 /ai and /audit", () => {
+  expect(ROUTE_TABLE).toContainEqual({ path: "/ai", screen: "ai" });
+  expect(ROUTE_TABLE).toContainEqual({ path: "/audit", screen: "audit" });
+  expect(screenOf("/ai")).toBe("ai");
+  expect(
+    screenOf("/ai?request_group_id=00000000-0000-4000-8000-000000000000"),
+  ).toBe("ai");
+  expect(screenOf("/audit")).toBe("audit");
+  expect(screenOf("/audit/more")).toBe("not-found");
+  expect(LAZY_SCREENS).not.toContain("ai");
+  expect(LAZY_SCREENS).not.toContain("audit");
 });

@@ -257,3 +257,39 @@ def test_acts_by_mode(script):
         assert driver[0]["arguments"][:2] == ["--mode", mode]
         acts[mode] = driver[0]["arguments"][2:4]
     assert acts == {"immediate": ["--acts", "pages"], "script": ["--acts", "driver"]}
+
+
+def test_driver_done_marker(script):
+    """BP-W-02 after the driver passes, storm-driver-done is in the run folder and no earlier marker is left (P-39)."""
+    script.installed("p5")
+    folder = script.home / "p5" / "e2e"
+    folder.mkdir(parents=True)
+    (folder / "storm-driver-failed").write_text("an earlier run")
+    (folder / "storm-driver-done").write_text("an earlier run")
+    result, calls = script("--project", "p5", STUB_SUITE_READY="0")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (folder / "storm-driver-done").is_file()
+    assert (folder / "storm-driver-done").read_text(encoding="utf-8") == ""
+    assert not (folder / "storm-driver-failed").exists()
+
+
+def test_driver_failed_marker(script):
+    """BP-W-02 after the driver fails, storm-driver-failed is in the run folder and no done marker (P-39)."""
+    script.installed("p6")
+    folder = script.home / "p6" / "e2e"
+    folder.mkdir(parents=True)
+    (folder / "storm-driver-done").write_text("an earlier run")
+    result, calls = script("--project", "p6", STUB_SUITE_READY="0", STUB_SUITE_SLEEP="30", STUB_DRIVER_EXIT="1")
+    assert result.returncode == 1
+    assert (folder / "storm-driver-failed").is_file()
+    assert not (folder / "storm-driver-done").exists()
+
+
+def test_no_driver_marker_before_the_driver(script):
+    """BP-W-02 neither driver marker exists while the suite has not reached its marker (P-39)."""
+    script.installed("p7")
+    result, calls = script("--project", "p7", STUB_SUITE_EXIT="1")
+    assert result.returncode == 1
+    folder = script.home / "p7" / "e2e"
+    assert not (folder / "storm-driver-done").exists()
+    assert not (folder / "storm-driver-failed").exists()

@@ -17,7 +17,7 @@ import { AlertsContent } from "./Alerts";
 import { EvidenceContent } from "./Evidence";
 import { WorkspaceHeader } from "./Header";
 import { HypothesisContent } from "./Hypothesis";
-import { InvestigationContent } from "./Investigation";
+import { InvestigationContent, type RerunControl } from "./Investigation";
 import { useOpenSet } from "./lines";
 import { RecoveryContent } from "./Recovery";
 import { ResponseContent } from "./Response";
@@ -42,6 +42,8 @@ export interface WorkspaceViewProps {
   product: string;
   /** False in markup tests: the band without the React Flow subtree. */
   withCanvas?: boolean;
+  /** The re-run control and the usage link of DC-S03-09 (P-39). */
+  rerun?: RerunControl;
 }
 
 /** Which parts are shown (Section 6.3 item 3): a part with no empty text only once it has content or failed. */
@@ -83,6 +85,7 @@ export function WorkspaceView({
   parts,
   product,
   withCanvas = true,
+  rerun,
 }: WorkspaceViewProps) {
   const [groupOpen, toggleGroup] = useOpenSet();
   const [reasonOpen, toggleReason] = useOpenSet();
@@ -105,7 +108,7 @@ export function WorkspaceView({
       />
     )),
     "ai-investigation": partContent(parts.investigation, (section) => (
-      <InvestigationContent section={section} />
+      <InvestigationContent section={section} rerun={rerun} />
     )),
     response: partContent(parts.response, (section) => (
       <ResponseContent section={section} />

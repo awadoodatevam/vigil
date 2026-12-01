@@ -2,7 +2,7 @@
 // that a live notice re-reads its parts by prefix; the recovery part is polled every 1 s while it observes (AR-I-05).
 import { queryOptions } from "@tanstack/react-query";
 import { apiGet } from "../api/client";
-import type { RecoverySection } from "../api/types";
+import type { InvestigationSection, RecoverySection } from "../api/types";
 
 export const RECOVERY_INTERVAL_MS = 1000;
 
@@ -35,6 +35,16 @@ export const evidenceQuery = (id: string) =>
       }),
   });
 
+/** While a re-run runs, AR-I-25 is re-read every 3 s besides the incident's notices (CTX-D-111 (5)). */
+export const RERUN_INTERVAL_MS = 3000;
+
+/** 3000 ms while the last answer says a re-run is running, else no polling. */
+export function rerunInterval(
+  data: InvestigationSection | undefined,
+): number | false {
+  return data?.rerun_running ? RERUN_INTERVAL_MS : false;
+}
+
 export const investigationQuery = (id: string) =>
   queryOptions({
     queryKey: ["incident", id, "investigation"],
@@ -43,6 +53,8 @@ export const investigationQuery = (id: string) =>
         ...params(id),
         signal,
       }),
+    refetchInterval: (query) => rerunInterval(query.state.data),
+    refetchIntervalInBackground: true,
   });
 
 export const responseQuery = (id: string) =>

@@ -15,6 +15,9 @@ public interface InvestigationService {
    */
   UUID requestRerun(TenantId tenantId, UUID userId, UUID incidentId);
 
+  /** True while a re-run thread of the incident is alive (P-39 spec Section 6.5). */
+  boolean rerunRunning(TenantId tenantId, UUID incidentId);
+
   /** By created_at, then id. */
   List<InvestigationResultView> results(TenantId tenantId, UUID incidentId);
 
