@@ -193,6 +193,7 @@
 }
 
 .subjectNumber {
+  white-space: nowrap;
   font-family: var(--vd-mono);
   font-size: var(--vd-size-13);
   font-weight: 500;
