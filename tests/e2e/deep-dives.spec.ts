@@ -52,7 +52,25 @@ async function shot(target: Locator, name: string): Promise<void> {
   await target.screenshot({ path: `${SCREENS}/${name}.png` });
 }
 
+/** Signs in as admin once and finds the storm incident INC-0002 (number 2). */
+async function signedIn(): Promise<void> {
+  if (incidentPath !== "") {
+    return;
+  }
+  await signIn(page, "admin");
+  const answer = await page.request.get("/api/v1/incidents");
+  expect(answer.status()).toBe(200);
+  const items = (await answer.json()).items as {
+    incident_id: string;
+    number: number;
+  }[];
+  const storm = items.find((item) => item.number === 2);
+  expect(storm).toBeDefined();
+  incidentPath = `/incidents/${storm!.incident_id}`;
+}
+
 async function openAi(query = ""): Promise<void> {
+  await signedIn();
   await page.goto(`/ai${query}`);
   await expect(
     page.getByRole("heading", { name: "AI settings" }),
@@ -62,6 +80,7 @@ async function openAi(query = ""): Promise<void> {
 }
 
 async function openAudit(): Promise<void> {
+  await signedIn();
   await page.goto("/audit");
   await expect(
     page.getByRole("heading", { name: "Audit trail" }),
@@ -70,6 +89,7 @@ async function openAudit(): Promise<void> {
 }
 
 async function openIncident(target: Page = page): Promise<void> {
+  await signedIn();
   await target.goto(incidentPath);
   await expect(target.getByRole("heading", { level: 1 })).toHaveText(
     new RegExp(`^${STORM} `),
@@ -117,9 +137,11 @@ async function rerun(): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, 500));
     await route.continue();
   });
+  const answered = page.waitForResponse("**/investigation-reruns");
   await button(dialog, "Re-run").click();
   await expect(button(aiSection(), "Re-running…")).toBeVisible();
   await expect(button(aiSection(), "Re-running…")).toBeDisabled();
+  expect((await answered).status()).toBe(202);
   await page.unroute("**/investigation-reruns");
   await expect(button(aiSection(), "Re-run AI investigation")).toBeEnabled({
     timeout: 90_000,
@@ -159,6 +181,23 @@ const auditRows = () =>
         ),
     );
 
+/** Chooses an option of an audit filter and waits until the rows of the new filters are shown. */
+async function filter(label: string, option: string): Promise<void> {
+  const answered = page.waitForResponse(
+    (response) =>
+      response.url().includes("/api/v1/audit-events") &&
+      response.request().method() === "GET",
+  );
+  await page.getByLabel(label, { exact: true }).selectOption({ label: option });
+  const total = ((await (await answered).json()) as { total: number }).total;
+  await expect(page.getByText(/^\d+ events?$/)).toHaveText(
+    total === 1 ? "1 event" : `${total} events`,
+  );
+  await expect(page.locator("main tbody tr").first()).toBeAttached({
+    attached: total > 0,
+  });
+}
+
 async function showAll(): Promise<void> {
   const more = button(page.locator("main"), "Show more");
   while ((await more.count()) > 0) {
@@ -177,16 +216,7 @@ test("SL-A2-05 SB-D03", TAG, async () => {
     );
     await new Promise((resolve) => setTimeout(resolve, 2000));
   }
-  await signIn(page, "admin");
-  const answer = await page.request.get("/api/v1/incidents");
-  expect(answer.status()).toBe(200);
-  const items = (await answer.json()).items as {
-    incident_id: string;
-    number: number;
-  }[];
-  const storm = items.find((item) => item.number === 2);
-  expect(storm).toBeDefined();
-  incidentPath = `/incidents/${storm!.incident_id}`;
+  await signedIn();
 
   // Step 2: the local model removed from Incident investigation.
   await openAi();
@@ -355,12 +385,8 @@ test("SL-A2-02 SB-D05", TAG, async () => {
 
 test("SL-A2-08 SB-D06", TAG, async () => {
   await openAudit();
-  await page
-    .getByLabel("Incident", { exact: true })
-    .selectOption({ label: STORM });
-  await page
-    .getByLabel("Event", { exact: true })
-    .selectOption({ label: "Alert grouped" });
+  await filter("Incident", STORM);
+  await filter("Event", "Alert grouped");
   await expect(page.getByText("126 events", { exact: true })).toBeVisible();
   for (const event of [
     "Incident created",
@@ -371,9 +397,7 @@ test("SL-A2-08 SB-D06", TAG, async () => {
     "Recovery verified",
     "Incident state changed",
   ]) {
-    await page
-      .getByLabel("Event", { exact: true })
-      .selectOption({ label: event });
+    await filter("Event", event);
     await expect(page.getByText(/^\d+ events?$/)).not.toHaveText("0 events");
     const rows = await auditRows();
     expect(rows.length, event).toBeGreaterThan(0);
@@ -383,18 +407,12 @@ test("SL-A2-08 SB-D06", TAG, async () => {
       expect(rows.map((cells) => cells[1])).toContain("Hira Baig (NOC L1)");
     }
   }
-  await page
-    .getByLabel("Event", { exact: true })
-    .selectOption({ label: "All" });
+  await filter("Event", "All");
   await expect(page.getByText(/^\d+ events$/)).toBeVisible();
   await shot(page.locator("main"), "p39-audit-inc-0002");
 
-  await page
-    .getByLabel("Incident", { exact: true })
-    .selectOption({ label: "All" });
-  await page
-    .getByLabel("Event", { exact: true })
-    .selectOption({ label: "Configuration changed" });
+  await filter("Incident", "All");
+  await filter("Event", "Configuration changed");
   await expect(page.getByText(/^\d+ events?$/)).not.toHaveText("0 events");
   await showAll();
   const rows = await auditRows();
@@ -479,9 +497,7 @@ test("SL-A4-11 the audit trail screen", TAG, async () => {
   expect(who[0]).toBe("All");
   expect(who.at(-1)).toBe("Techfinity (automatic)");
   expect(who).toContain("Hira Baig (NOC L1)");
-  await page
-    .getByLabel("Who", { exact: true })
-    .selectOption({ label: "Hira Baig (NOC L1)" });
+  await filter("Who", "Hira Baig (NOC L1)");
   const rows = await auditRows();
   expect(rows.length).toBeGreaterThan(0);
   expect(rows.every((cells) => cells[1] === "Hira Baig (NOC L1)")).toBe(true);
@@ -506,8 +522,9 @@ test(
     await expect(block("SL-T-2").locator('[role="alert"]')).toHaveText([
       "Incident summary: at least one provider is needed.",
     ]);
+    // "Refresh" drops the unsaved list (spec 6.7 item 1).
     await button(page, "Refresh").click();
-    await expect(block("SL-T-2").locator('[role="alert"]')).toHaveCount(0);
+    await expect(block("SL-T-2").locator("li")).toHaveCount(1);
     expect(await providerLines("SL-T-2")).toEqual([`1. ${LOCAL}`]);
   },
 );
@@ -670,12 +687,17 @@ test(
     expect(rows.y - countBox.y - countBox.height).toBeCloseTo(16, 0);
     await expect(count).toHaveCSS("font-size", "14px");
     await expect(count).toHaveCSS("font-weight", "600");
-    const labels = await page
-      .locator("main label")
-      .evaluateAll((items) =>
-        items.map((item) => item.getBoundingClientRect().y),
-      );
-    expect(new Set(labels.map((y) => Math.round(y))).size).toBe(1);
+    // VD-C-53: the fields in a row that wraps, aligned at their bottom.
+    const fields = await page.locator("main label").evaluateAll((items) =>
+      items.map((item) => {
+        const box = item.parentElement!.getBoundingClientRect();
+        return { y: Math.round(box.y), bottom: Math.round(box.bottom) };
+      }),
+    );
+    for (const field of fields) {
+      const row = fields.filter((other) => Math.abs(other.y - field.y) < 30);
+      expect(new Set(row.map((other) => other.bottom)).size).toBe(1);
+    }
   },
 );
 
@@ -831,9 +853,7 @@ test("VD-R-10 both screens at 1280 px", TAG, async () => {
   await noHorizontalScroll();
   await openAudit();
   await noHorizontalScroll();
-  await page
-    .getByLabel("Event", { exact: true })
-    .selectOption({ label: "Configuration changed" });
+  await filter("Event", "Configuration changed");
   await expect(page.getByText(/^\d+ events?$/)).not.toHaveText("0 events");
   await page.locator("main tbody tr").first().click();
   await noHorizontalScroll();
