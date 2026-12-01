@@ -6,7 +6,7 @@
 | Branch | `p-39-ai-settings-rerun-audit` |
 | Pin date (BP-R-08) | 1 December 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1) |
-| State | @@STATE@@ |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. `tools/loc.sh` 3,714, above L's 3,500 (deviation 8). No owner-run step. |
 
 ## 1. What was built
 
@@ -33,7 +33,7 @@
 | `web/src/ai/settings.test.tsx` (new, 10), `web/src/audit/audit.test.tsx` (new, 6): the names of spec Section 7. | DC-S09-01 to DC-S09-05, DC-TX-11, DC-U-16, VD-C-50, VD-C-52, DC-S11-02 to DC-S11-04, DC-U-12, DC-TX-10, VD-C-54 |
 | `web/src/workspace/investigation.test.tsx` (adds 2), `web/src/layout/header.test.tsx` (adds 1), `web/src/app/routes.test.ts` (adds "AR-W-01 /ai and /audit"). | DC-S03-09, DC-U-11, DC-U-04, AR-W-01 |
 | `deploy/test_local_script.py` (adds 2, changes the expected `@ai-down` pattern), `tests/acceptance/storm/test_with_playwright.py` (adds 3). | spec 6.9 items 3, 4 |
-| `tests/e2e/deep-dives.spec.ts` (new, 18): the names of spec Section 7. | SL-A2-02, SL-A2-05, SL-A2-07, SL-A2-08, SL-A4-09, SL-A4-11, DC-S03-09, DC-S09-01, DC-S09-02, DC-S11-01, DC-U-15, VD-L-11, VD-L-12, VD-R-01, VD-R-05, VD-R-10 |
+| `tests/e2e/deep-dives.spec.ts` (new, 16): the names of spec Section 7. | SL-A2-02, SL-A2-05, SL-A2-07, SL-A2-08, SL-A4-09, SL-A4-11, DC-S03-09, DC-S09-01, DC-S09-02, DC-S11-01, DC-U-15, VD-L-11, VD-L-12, VD-R-01, VD-R-05, VD-R-10 |
 
 ## 3. Deviations from the spec
 
@@ -42,9 +42,9 @@
 3. **A missing assignment row or data routing rule** (a tenant without part 7) is an `IllegalStateException` (500), not an insert: the seed import requires every task and category (`AiGatewayImporter`'s "missing" checks), so a seeded tenant always has them.
 4. **`format/time.ts`** gains `fullTime` (`D Mon YYYY, HH:MM:SS`, DC-S11-03) and `localInstant` (a `datetime-local` value in the viewer time zone); they belong with `viewerTime`.
 5. **"Add provider" also offers `openai-embed`** for SL-T-1 and SL-T-2 in the seeded tenant: it is an active provider of kind `openai`, an allowed kind (spec 6.7 item 2's rule, applied as written; document feedback 2).
-6. **Earlier tests changed beyond additions** (spec Section 8 item 4): the header and content texts with the two new navigation items (`header.test.tsx`, `app/content.test.tsx`), the route table (`routes.test.ts`, `/ai` and `/audit` between `/routing` and `/setup` so the earlier P-38 assertions stay), the fixture of AR-I-25 (`rerun_running: false`), the expected `@ai-down` pattern in `deploy/test_local_script.py`.
-7. **The re-run test of the deep dives holds AR-I-26's request 500 ms** (as P-38's connection test does), so "Re-running…" can be seen however fast an unreachable re-run ends.
-8. **Size**: `tools/loc.sh` @@LOC@@, above L's 3,500 (spec Section 8 item 2; estimate about 3,000). The overrun is in `web/src` (the AI settings view and page about 1,000 lines with the texts; the estimate counted about 650 for those parts) and `app/src/main` (about 1,500 against 1,050: the API types and the two controllers' answer records). The code was compacted once (shared save row, field and button components; one details-line builder; one audit chain walk); the rest is the screens' content. The owner decides whether the size is accepted (BP-R-05 bounds estimates; the done-check names 3,500).
+6. **Earlier tests changed beyond additions** (spec Section 8 item 4): the header and content texts with the two new navigation items (`header.test.tsx`, `app/content.test.tsx`, and the header text of `tests/e2e/incidents.spec.ts` and `dashboard.spec.ts`), the route table (`routes.test.ts`, `/ai` and `/audit` between `/routing` and `/setup` so the earlier P-38 assertions stay), the fixture of AR-I-25 (`rerun_running: false`), the expected `@ai-down` pattern in `deploy/test_local_script.py`.
+7. **Deep-dive test details**: the filter row of the audit trail wraps at 1280 px (the "From" and "To" inputs go to a second row), so VD-L-12's test checks VD-C-53's bottom alignment per row instead of one row; "Refresh" on the AI settings screen drops the unsaved list but leaves a shown refusal (spec 6.7 item 1 names only unsaved changes; spec 6.7 item 2 has a later "Save" clear it). The re-run test of the deep dives holds AR-I-26's request 500 ms (as P-38's connection test does), so "Re-running…" can be seen however fast an unreachable re-run ends.
+8. **Size**: `tools/loc.sh` 3,714, above L's 3,500 (spec Section 8 item 2; estimate about 3,000). The overrun is in `web/src` (the AI settings view and page about 1,000 lines with the texts; the estimate counted about 650 for those parts) and `app/src/main` (about 1,500 against 1,050: the API types and the two controllers' answer records). The code was compacted once (shared save row, field and button components; one details-line builder; one audit chain walk); the rest is the screens' content. The owner decides whether the size is accepted (BP-R-05 bounds estimates; the done-check names 3,500).
 
 ## 4. Document feedback
 
@@ -65,11 +65,22 @@ None (spec Section 9). The screenshots are in `docs/packages/P-39-screens/` (rev
 
 ## 8. Owner-run results
 
-@@RUNS@@
+None (no owner-run step). Done-check item 3 ran in this session (lab profile `test`):
+
+| Step | Result |
+| --- | --- |
+| `deploy/local.sh up --profile test` | Tenant ready at `demo.vigil.test` (a second `up` before the final storm run built the last code: the first run's screenshot showed the audit trail's incident numbers wrapping, against VD-C-54's "as VD-C-06's number", now `white-space: nowrap`). |
+| `deploy/local.sh e2e` | **56 passed**, exit 0. The first run found the header text of `incidents.spec.ts` and `dashboard.spec.ts` without the two new navigation items (deviation 6), 54 passed, 2 failed; fixed, then `deploy/local.sh reset` ("Reset completed in 12 s") and this run. |
+| `deploy/local.sh e2e editor` | **31 passed** (1.5 min), exit 0. |
+| `deploy/local.sh e2e setup` | **17 passed** (36 s), exit 0. |
+| `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | Exit 0: the driver in mode `immediate` with 33 `PASS` lines and no `FAIL` (`storm-immediate-20261201T072838Z.json`), the storm tests **36 passed** (3.6 min), then, with `claude-fake` and `openai-fake` stopped, the deep dives **16 passed** (26 s): SB-D03 (the unavailable warning above the Claude result, P1 and Database Operations unchanged; the local model's result "Re-run by Platform Administrator"; the filtered log "One investigation of INC-0002", "Requests to external providers: 2", local model fallback 2 Succeeded, OpenAI fallback 1 Unreachable, Claude chosen Unreachable), SB-D04 (only In-house lines, "Requests to external providers: 0"), SB-D05 (the allowed lines, "Incident history" for the two local models only, the OpenAI row Succeeded 0, Unreachable 2, 0.0000, Claude's cost above 0), SB-D06 ("126 events" of "Alert grouped" for INC-0002, the seven event types with the acknowledgement by Hira Baig (NOC L1), the configuration changes with the seed import, routing rules revision 2 and the AI settings changes by Platform Administrator, a change's marked details). Earlier runs of this step: the first failed in SB-D03 (a race between the test's held request and its `unroute`), fixed; the deep dives were then iterated alone against the installation, which found the audit filters read before their answer and the later tests' sign-in, both fixed, then two full runs passed. |
+| `deploy/local.sh down --volumes` | Exit 0. |
+
+Screenshots (`docs/packages/P-39-screens/`, 6 files, 8 to 97 kB each, from the deep-dive tests of the last run): `p39-ai-providers.png` (the provider blocks after SB-D03 step 4, "Saved."), `p39-ai-usage-log-filtered.png` (the usage log filtered to SB-D03's re-run), `p39-ai-usage-tables.png` (the usage tables of SB-D05), `p39-workspace-ai-section.png` (the AI investigation section with the unavailable warning, the re-run control and the link), `p39-audit-inc-0002.png` (the audit trail filtered by INC-0002; the top 1,400 px of the page, reduced to 256 colours to stay under 400 kB), `p39-audit-configuration-details.png` (a configuration change's details with the marked lines). The sticky environment banner covers the top of the element screenshots of the AI settings sections.
 
 ## 9. Lines of production code
 
-`tools/loc.sh origin/main HEAD`: @@LOC@@ (deviation 8).
+`tools/loc.sh origin/main HEAD`: 3,714 (deviation 8).
 
 ## 10. Gate command result
 
