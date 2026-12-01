@@ -14,28 +14,15 @@ import {
 } from "../format/names";
 import { grouped } from "../format/numbers";
 
-export const SECTIONS = [
-  "Providers per task",
-  "Data routing",
-  "Usage and cost",
-  "Usage log",
-] as const;
-
 export const ROUTING_SENTENCE =
   "A request goes to a provider only if every kind of data in it is allowed for that provider.";
 export const NO_USAGE = "No AI usage yet.";
 export const NOT_REPORTED = "not reported";
 export const FORBIDDEN = "You do not have permission to do this.";
 
-const LOCATIONS: Record<string, string> = {
-  external: "External",
-  in_house: "In-house",
-};
-
 /** The location tag (DC-TX-01). */
-export function locationTag(location: string): string {
-  return LOCATIONS[location] ?? "";
-}
+export const locationTag = (location: string) =>
+  ({ external: "External", in_house: "In-house" })[location] ?? "";
 
 const OUTCOMES: Record<string, string> = {
   succeeded: "Succeeded",
@@ -45,46 +32,33 @@ const OUTCOMES: Record<string, string> = {
 };
 
 /** The AI usage outcome (DC-TX-01). */
-export function outcomeName(outcome: string): string {
-  return OUTCOMES[outcome] ?? "";
-}
+export const outcomeName = (outcome: string) => OUTCOMES[outcome] ?? "";
 
-/** The data categories of DM-R-42: name and description (DC-TX-01); `{product}` in the last description. */
+const CATEGORIES: Record<string, [string, string]> = {
+  alert_data: ["Alert data", "Alert types, titles, sources and times"],
+  service_context: [
+    "Service context",
+    "Names and relations from the service map",
+  ],
+  diagnostic_output: [
+    "Diagnostic output",
+    "Values and text returned from servers",
+  ],
+  runbook_text: ["Runbook text", "Runbook content"],
+  incident_history: ["Incident history", "Content of past incidents"],
+  incident_record: [
+    "Incident record",
+    "What {product} recorded about the incident",
+  ],
+};
+
+/** The data categories of DM-R-42: name and description (DC-TX-01), `{product}` filled in. */
 export function categoryText(
   category: string,
   product: string,
 ): { name: string; description: string } {
-  switch (category) {
-    case "alert_data":
-      return {
-        name: "Alert data",
-        description: "Alert types, titles, sources and times",
-      };
-    case "service_context":
-      return {
-        name: "Service context",
-        description: "Names and relations from the service map",
-      };
-    case "diagnostic_output":
-      return {
-        name: "Diagnostic output",
-        description: "Values and text returned from servers",
-      };
-    case "runbook_text":
-      return { name: "Runbook text", description: "Runbook content" };
-    case "incident_history":
-      return {
-        name: "Incident history",
-        description: "Content of past incidents",
-      };
-    case "incident_record":
-      return {
-        name: "Incident record",
-        description: `What ${product} recorded about the incident`,
-      };
-    default:
-      return { name: "", description: "" };
-  }
+  const [name, description] = CATEGORIES[category] ?? ["", ""];
+  return { name, description: description.replace("{product}", product) };
 }
 
 /** The provider display name of a configured provider (DC-TX-01). */
@@ -109,13 +83,11 @@ export function positionText(position: number): string {
 }
 
 /** The task display name (DC-TX-01). */
-export function taskName(task: string): string {
-  return aiTaskName(task);
-}
+export const taskName = aiTaskName;
 
-export type ProviderMap = ReadonlyMap<string, AiProvider>;
-
-export function providersByKey(settings: AiSettings): ProviderMap {
+export function providersByKey(
+  settings: AiSettings,
+): ReadonlyMap<string, AiProvider> {
   return new Map(settings.providers.map((p) => [p.provider_key, p]));
 }
 

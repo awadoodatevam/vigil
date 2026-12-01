@@ -2,6 +2,7 @@ package vigil.api;
 
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -195,44 +196,29 @@ class AuditController {
   private static Set<UUID> withMerged(UUID target, Map<UUID, IncidentView> all) {
     Set<UUID> ids = new HashSet<>();
     for (IncidentView incident : all.values()) {
-      if (chainReaches(incident, target, all)) {
+      if (chain(incident, all).stream().anyMatch(i -> i.id().equals(target))) {
         ids.add(incident.id());
       }
     }
     return ids;
   }
 
-  private static boolean chainReaches(
-      IncidentView incident, UUID target, Map<UUID, IncidentView> all) {
-    IncidentView current = incident;
-    Set<UUID> seen = new HashSet<>();
-    while (current != null && seen.add(current.id())) {
-      if (current.id().equals(target)) {
-        return true;
-      }
-      current =
-          current.mergedIntoIncidentId() == null ? null : all.get(current.mergedIntoIncidentId());
+  /** The incident, the incident it was merged into, and so on to an incident that is not merged. */
+  private static List<IncidentView> chain(IncidentView incident, Map<UUID, IncidentView> all) {
+    List<IncidentView> chain = new ArrayList<>(List.of(incident));
+    IncidentView next = all.get(incident.mergedIntoIncidentId());
+    while (next != null && !chain.contains(next)) {
+      chain.add(next);
+      next = all.get(next.mergedIntoIncidentId());
     }
-    return false;
-  }
-
-  /** The incident an incident was finally merged into (itself when it is not merged). */
-  private static IncidentView finalIncident(IncidentView incident, Map<UUID, IncidentView> all) {
-    IncidentView current = incident;
-    Set<UUID> seen = new HashSet<>();
-    while (current.mergedIntoIncidentId() != null
-        && seen.add(current.id())
-        && all.containsKey(current.mergedIntoIncidentId())) {
-      current = all.get(current.mergedIntoIncidentId());
-    }
-    return current;
+    return chain;
   }
 
   private static Subject subject(AuditEventView event, Map<UUID, IncidentView> all) {
     if (event.incidentId() != null && all.containsKey(event.incidentId())) {
       IncidentView incident = all.get(event.incidentId());
       if (incident.state() == IncidentState.MERGED) {
-        return new Subject("merged", finalIncident(incident, all).number(), null);
+        return new Subject("merged", chain(incident, all).getLast().number(), null);
       }
       if (incident.number() == null) {
         return new Subject("forming", null, null);

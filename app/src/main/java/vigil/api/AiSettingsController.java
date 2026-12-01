@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -79,50 +80,12 @@ class AiSettingsController {
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
   record DataRouting(List<Routing> dataRouting) {}
 
-  /** AR-I-63's answer. */
+  /** AR-I-63's answer: each row the provider's or task's fields, then the counts. */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-  record Summary(List<ProviderUsage> byProvider, List<TaskUsage> byTask, Counts total) {}
-
-  @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-  record Counts(
-      long requests,
-      long succeeded,
-      long unreachable,
-      long providerErrors,
-      long notSent,
-      long inputUnits,
-      long outputUnits,
-      String cost,
-      boolean unitsNotReported) {}
-
-  @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-  record ProviderUsage(
-      String providerKey,
-      String providerKind,
-      String modelName,
-      String location,
-      long requests,
-      long succeeded,
-      long unreachable,
-      long providerErrors,
-      long notSent,
-      long inputUnits,
-      long outputUnits,
-      String cost,
-      boolean unitsNotReported) {}
-
-  @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-  record TaskUsage(
-      String task,
-      long requests,
-      long succeeded,
-      long unreachable,
-      long providerErrors,
-      long notSent,
-      long inputUnits,
-      long outputUnits,
-      String cost,
-      boolean unitsNotReported) {}
+  record Summary(
+      List<Map<String, Object>> byProvider,
+      List<Map<String, Object>> byTask,
+      Map<String, Object> total) {}
 
   /** AR-I-64's answer. */
   @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
@@ -247,54 +210,32 @@ class AiSettingsController {
             .map(
                 row -> {
                   ProviderView p = row.provider();
-                  UsageCounts c = row.counts();
-                  return new ProviderUsage(
-                      p.providerKey(),
-                      p.providerKind(),
-                      p.modelName(),
-                      p.location().key(),
-                      c.requests(),
-                      c.succeeded(),
-                      c.unreachable(),
-                      c.providerErrors(),
-                      c.notSent(),
-                      c.inputUnits(),
-                      c.outputUnits(),
-                      cost(c.cost()),
-                      c.unitsNotReported());
+                  Map<String, Object> fields = new LinkedHashMap<>();
+                  fields.put("provider_key", p.providerKey());
+                  fields.put("provider_kind", p.providerKind());
+                  fields.put("model_name", p.modelName());
+                  fields.put("location", p.location().key());
+                  return counts(fields, row.counts());
                 })
             .toList(),
         summary.byTask().stream()
-            .map(
-                row -> {
-                  UsageCounts c = row.counts();
-                  return new TaskUsage(
-                      row.task().key(),
-                      c.requests(),
-                      c.succeeded(),
-                      c.unreachable(),
-                      c.providerErrors(),
-                      c.notSent(),
-                      c.inputUnits(),
-                      c.outputUnits(),
-                      cost(c.cost()),
-                      c.unitsNotReported());
-                })
+            .map(row -> counts(new LinkedHashMap<>(Map.of("task", row.task().key())), row.counts()))
             .toList(),
-        counts(summary.total()));
+        counts(new LinkedHashMap<>(), summary.total()));
   }
 
-  private static Counts counts(UsageCounts c) {
-    return new Counts(
-        c.requests(),
-        c.succeeded(),
-        c.unreachable(),
-        c.providerErrors(),
-        c.notSent(),
-        c.inputUnits(),
-        c.outputUnits(),
-        cost(c.cost()),
-        c.unitsNotReported());
+  /** The row's fields followed by the counts of DC-S09-04. */
+  private static Map<String, Object> counts(Map<String, Object> row, UsageCounts c) {
+    row.put("requests", c.requests());
+    row.put("succeeded", c.succeeded());
+    row.put("unreachable", c.unreachable());
+    row.put("provider_errors", c.providerErrors());
+    row.put("not_sent", c.notSent());
+    row.put("input_units", c.inputUnits());
+    row.put("output_units", c.outputUnits());
+    row.put("cost", cost(c.cost()));
+    row.put("units_not_reported", c.unitsNotReported());
+    return row;
   }
 
   /** A cost as a decimal text with 6 places. */

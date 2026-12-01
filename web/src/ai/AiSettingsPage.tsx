@@ -85,10 +85,12 @@ function AiSettingsScreen() {
   const [similarity, setSimilarity] = useState<string | null>(null);
   const [checks, setChecks] = useState<Map<string, Set<string>> | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [save1, setSave1] = useSave();
-  const [save2, setSave2] = useSave();
-  const [save3, setSave3] = useSave();
-  const [saveRouting, setSaveRouting] = useSave();
+  const saves = {
+    "SL-T-1": useSave(),
+    "SL-T-2": useSave(),
+    "SL-T-3": useSave(),
+    routing: useSave(),
+  };
   const logRef = useRef<HTMLElement | null>(null);
   const scrolled = useRef(false);
   const logLoaded = records.data !== undefined;
@@ -104,12 +106,6 @@ function AiSettingsScreen() {
   const stored = (task: string) =>
     data?.tasks.find((t) => t.task === task)?.provider_keys ?? [];
   const current = (task: OrderTask) => lists[task] ?? stored(task);
-  const orderSaves: Record<OrderTask, SaveState> = {
-    "SL-T-1": save1,
-    "SL-T-2": save2,
-  };
-  const setOrderSave = (task: OrderTask, state: SaveState) =>
-    task === "SL-T-1" ? setSave1(state) : setSave2(state);
   const shownChecks: Map<string, Set<string>> = checks ??
   (data
     ? checksOf(data.data_routing, data.providers)
@@ -120,9 +116,20 @@ function AiSettingsScreen() {
       old === undefined ? old : change(old),
     );
 
-  const saveOrder = async (task: OrderTask) => {
-    setOrderSave(task, { ...IDLE_SAVE, saving: true });
+  /** Sends a save; "Saved." after it, or its refusals or failure (Section 6.1). */
+  const submit = async (key: keyof typeof saves, send: () => Promise<void>) => {
+    const set = saves[key][1];
+    set({ ...IDLE_SAVE, saving: true });
     try {
+      await send();
+      set({ ...IDLE_SAVE, saved: true });
+    } catch (error) {
+      set(failedSave(error));
+    }
+  };
+
+  const saveOrder = (task: OrderTask) =>
+    submit(task, async () => {
       const saved = await apiPut("/api/v1/ai/task-assignments/{task}", {
         params: { task },
         body: orderRequest(current(task)),
@@ -131,50 +138,29 @@ function AiSettingsScreen() {
         ...old,
         tasks: old.tasks.map((t) => (t.task === task ? saved : t)),
       }));
-      setLists((old) => {
-        const next = { ...old };
-        delete next[task];
-        return next;
-      });
-      setOrderSave(task, { ...IDLE_SAVE, saved: true });
-    } catch (error) {
-      setOrderSave(task, failedSave(error));
-    }
-  };
+      setLists((old) => ({ ...old, [task]: undefined }));
+    });
 
-  const saveSimilarity = async () => {
+  const saveSimilarity = () => {
     setConfirming(false);
-    const key = similarity ?? stored("SL-T-3")[0];
-    setSave3({ ...IDLE_SAVE, saving: true });
-    try {
+    return submit("SL-T-3", async () => {
       await apiPut("/api/v1/ai/task-assignments/{task}", {
         params: { task: "SL-T-3" },
-        body: { provider_keys: [key] },
+        body: orderRequest([similarity ?? stored("SL-T-3")[0]]),
       });
       setSimilarity(null);
-      setSave3({ ...IDLE_SAVE, saved: true });
-      await settings.refetch();
-    } catch (error) {
-      setSave3(failedSave(error));
-    }
+      void settings.refetch();
+    });
   };
 
-  const saveDataRouting = async () => {
-    if (data === undefined) {
-      return;
-    }
-    setSaveRouting({ ...IDLE_SAVE, saving: true });
-    try {
+  const saveDataRouting = () =>
+    submit("routing", async () => {
       const saved = await apiPut("/api/v1/ai/data-routing", {
-        body: routingRequest(data.data_routing, data.providers, shownChecks),
+        body: routingRequest(data!.data_routing, data!.providers, shownChecks),
       });
       updateSettings((old) => ({ ...old, data_routing: saved.data_routing }));
       setChecks(null);
-      setSaveRouting({ ...IDLE_SAVE, saved: true });
-    } catch (error) {
-      setSaveRouting(failedSave(error));
-    }
-  };
+    });
 
   const fetching =
     settings.isFetching || summary.isFetching || records.isFetching;
@@ -217,7 +203,10 @@ function AiSettingsScreen() {
       product={product}
       canManage={user?.permissions.includes("manage_ai_settings") ?? false}
       lists={{ "SL-T-1": current("SL-T-1"), "SL-T-2": current("SL-T-2") }}
-      orderSaves={orderSaves}
+      orderSaves={{
+        "SL-T-1": saves["SL-T-1"][0],
+        "SL-T-2": saves["SL-T-2"][0],
+      }}
       onMove={(task, index, by) =>
         setLists((old) => ({ ...old, [task]: moved(current(task), index, by) }))
       }
@@ -231,14 +220,14 @@ function AiSettingsScreen() {
         void saveOrder(task);
       }}
       similarity={similarity ?? stored("SL-T-3")[0] ?? ""}
-      similaritySave={save3}
+      similaritySave={saves["SL-T-3"][0]}
       confirming={confirming}
       onSelectSimilarity={setSimilarity}
       onSaveSimilarity={() => setConfirming(true)}
       onConfirmSimilarity={() => void saveSimilarity()}
       onCancelSimilarity={() => setConfirming(false)}
       checks={shownChecks}
-      routingSave={saveRouting}
+      routingSave={saves.routing[0]}
       onToggle={(category, key) => {
         const next = new Map<string, Set<string>>(
           [...shownChecks].map(([c, set]) => [c, new Set(set)]),

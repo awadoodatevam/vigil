@@ -49,63 +49,45 @@ export interface AuditViewProps {
   zone?: string;
 }
 
-function Select({
-  label,
-  value,
-  options,
-  onChange,
-}: {
+/** A filter: a select with "All" first, or without options a date and time input with seconds. */
+function Filter(props: {
   label: string;
   value: string;
-  options: readonly [string, string][];
+  options?: readonly [string, string][];
   onChange: (value: string) => void;
 }) {
   const id = useId();
+  const change = (event: { target: { value: string } }) =>
+    props.onChange(event.target.value);
   return (
     <span className={styles.field}>
       <label className={styles.fieldLabel} htmlFor={id}>
-        {label}
+        {props.label}
       </label>
-      <select
-        id={id}
-        className={styles.select}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="">All</option>
-        {options.map(([key, text]) => (
-          <option key={key} value={key}>
-            {text}
-          </option>
-        ))}
-      </select>
-    </span>
-  );
-}
-
-function TimeInput({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  const id = useId();
-  return (
-    <span className={styles.field}>
-      <label className={styles.fieldLabel} htmlFor={id}>
-        {label}
-      </label>
-      <input
-        id={id}
-        type="datetime-local"
-        step={1}
-        className={`${styles.select} ${styles.time}`}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-      />
+      {props.options ? (
+        <select
+          id={id}
+          className={styles.select}
+          value={props.value}
+          onChange={change}
+        >
+          <option value="">All</option>
+          {props.options.map(([key, text]) => (
+            <option key={key} value={key}>
+              {text}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input
+          id={id}
+          type="datetime-local"
+          step={1}
+          className={`${styles.select} ${styles.time}`}
+          value={props.value}
+          onChange={change}
+        />
+      )}
     </span>
   );
 }
@@ -213,30 +195,30 @@ export function AuditView(props: AuditViewProps) {
       {heading}
       <div className={styles.parts}>
         <div className={`${styles.card} ${styles.filters}`}>
-          <Select
+          <Filter
             label="Incident"
             value={props.values.incident}
             options={incidents}
             onChange={(value) => props.onChange("incident", value)}
           />
-          <Select
+          <Filter
             label="Event"
             value={props.values.event}
             options={events}
             onChange={(value) => props.onChange("event", value)}
           />
-          <Select
+          <Filter
             label="Who"
             value={props.values.who}
             options={users}
             onChange={(value) => props.onChange("who", value)}
           />
-          <TimeInput
+          <Filter
             label="From"
             value={props.fromInput}
             onChange={props.onFrom}
           />
-          <TimeInput label="To" value={props.toInput} onChange={props.onTo} />
+          <Filter label="To" value={props.toInput} onChange={props.onTo} />
         </div>
         {props.eventsFailure !== null || pages === undefined ? (
           <PartError

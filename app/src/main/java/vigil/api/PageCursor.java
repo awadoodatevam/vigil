@@ -33,27 +33,19 @@ final class PageCursor {
 
   /** The cursor's time and a UUID tie breaker, or {@code null} for no cursor. */
   static Parts withId(String text) {
-    Parts parts = decode(text);
-    if (parts != null && !IncidentGuard.UUID_TEXT.matcher(parts.tieBreaker()).matches()) {
-      throw new VigilError(Code.BAD_REQUEST);
-    }
-    return parts;
+    return decode(text, IncidentGuard.UUID_TEXT);
   }
 
   /** The cursor's time and a whole-number tie breaker, or {@code null} for no cursor. */
   static Parts withSequence(String text) {
-    Parts parts = decode(text);
-    if (parts != null && !SEQUENCE.matcher(parts.tieBreaker()).matches()) {
-      throw new VigilError(Code.BAD_REQUEST);
-    }
-    return parts;
+    return decode(text, SEQUENCE);
   }
 
   static UUID id(Parts parts) {
     return UUID.fromString(parts.tieBreaker());
   }
 
-  private static Parts decode(String text) {
+  private static Parts decode(String text, Pattern tieBreaker) {
     if (text == null) {
       return null;
     }
@@ -67,7 +59,9 @@ final class PageCursor {
       throw new VigilError(Code.BAD_REQUEST);
     }
     int dot = value.indexOf('.');
-    if (dot < 0 || !MILLIS.matcher(value.substring(0, dot)).matches()) {
+    if (dot < 0
+        || !MILLIS.matcher(value.substring(0, dot)).matches()
+        || !tieBreaker.matcher(value.substring(dot + 1)).matches()) {
       throw new VigilError(Code.BAD_REQUEST);
     }
     Parts parts =

@@ -102,104 +102,58 @@ const isObject = (value: Json): value is { [key: string]: Json } =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** A plain value as written: `null` "none", texts as they are, `true`, `false` and numbers as JSON writes them. */
-function plain(value: Json): string {
-  if (value === null) {
-    return "none";
-  }
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
+const plain = (value: Json) =>
+  value === null
+    ? "none"
+    : typeof value === "string"
+      ? value
+      : JSON.stringify(value);
 
-function memberLines(
-  name: string,
-  value: Json,
-  depth: number,
-  place: string,
-  out: DetailLine[],
-): void {
-  const here = `${place}/${name}`;
-  if (isObject(value)) {
-    out.push({
-      depth,
-      text: `${name}:`,
-      place: here,
-      value: "{}",
-      marked: false,
-    });
-    objectLines(value, depth + 1, here, out);
-  } else if (
-    Array.isArray(value) &&
-    value.some((item) => isObject(item) || Array.isArray(item))
-  ) {
-    out.push({
-      depth,
-      text: `${name}:`,
-      place: here,
-      value: "[]",
-      marked: false,
-    });
-    value.forEach((item, index) => {
-      const at = `${here}/${index + 1}`;
-      out.push({
-        depth: depth + 1,
-        text: `${index + 1}:`,
-        place: at,
-        value: "{}",
-        marked: false,
-      });
-      if (isObject(item)) {
-        objectLines(item, depth + 2, at, out);
-      } else {
-        memberLines("", item, depth + 2, at, out);
-      }
-    });
-  } else if (Array.isArray(value)) {
-    const text = value.length === 0 ? "none" : value.map(plain).join(", ");
-    out.push({
-      depth,
-      text: `${name}: ${text}`,
-      place: here,
-      value: text,
-      marked: false,
-    });
-  } else {
-    const text = plain(value);
-    out.push({
-      depth,
-      text: `${name}: ${text}`,
-      place: here,
-      value: text,
-      marked: false,
-    });
-  }
-}
-
+/** The lines of an object's members (CTX-D-111 (11)) appended to `out`. */
 function objectLines(
-  value: { [key: string]: Json },
+  object: { [key: string]: Json },
   depth: number,
   place: string,
   out: DetailLine[],
 ): void {
-  for (const [name, member] of Object.entries(value)) {
-    memberLines(name, member, depth, place, out);
+  const add = (depth: number, text: string, place: string, value: string) =>
+    out.push({ depth, text, place, value, marked: false });
+  for (const [name, value] of Object.entries(object)) {
+    const here = `${place}/${name}`;
+    if (isObject(value)) {
+      add(depth, `${name}:`, here, "{}");
+      objectLines(value, depth + 1, here, out);
+    } else if (Array.isArray(value) && value.some(isObject)) {
+      add(depth, `${name}:`, here, "[]");
+      value.forEach((item, index) => {
+        add(depth + 1, `${index + 1}:`, `${here}/${index + 1}`, "{}");
+        objectLines(
+          isObject(item) ? item : { value: item },
+          depth + 2,
+          `${here}/${index + 1}`,
+          out,
+        );
+      });
+    } else {
+      const text = Array.isArray(value)
+        ? value.map(plain).join(", ") || "none"
+        : plain(value);
+      add(depth, `${name}: ${text}`, here, text);
+    }
   }
 }
 
-/** The `{name}: {value}` lines of a value (CTX-D-111 (11)); a value that is not an object is one line. */
+/** The `{name}: {value}` lines of a value; a value that is not an object is one line. */
 export function detailLines(value: unknown): DetailLine[] {
-  const out: DetailLine[] = [];
   const json = value as Json;
-  if (isObject(json)) {
-    objectLines(json, 0, "", out);
-  } else if (json !== undefined) {
-    out.push({
-      depth: 0,
-      text: plain(json),
-      place: "",
-      value: plain(json),
-      marked: false,
-    });
+  if (json === undefined) {
+    return [];
   }
-  return out;
+  const out: DetailLine[] = [];
+  objectLines(isObject(json) ? json : { value: json }, 0, "", out);
+  return isObject(json)
+    ? out
+    : out.map((line) => ({ ...line, text: line.value }));
 }
 
 /**
@@ -244,12 +198,19 @@ export function eventsParams(
   filters: AuditFilterValues,
   after: string | null,
 ): Record<string, string> {
-  const query: Record<string, string> = { limit: "50" };
-  if (filters.incident !== "") query.incident_id = filters.incident;
-  if (filters.event !== "") query.event_type = filters.event;
-  if (filters.who !== "") query.actor = filters.who;
-  if (filters.from !== "") query.from = filters.from;
-  if (filters.to !== "") query.to = filters.to;
-  if (after !== null) query.after = after;
-  return query;
+  const query: Record<string, string | null> = {
+    limit: "50",
+    incident_id: filters.incident,
+    event_type: filters.event,
+    actor: filters.who,
+    from: filters.from,
+    to: filters.to,
+    after,
+  };
+  return Object.fromEntries(
+    Object.entries(query).filter(
+      (entry): entry is [string, string] =>
+        entry[1] !== null && entry[1] !== "",
+    ),
+  );
 }

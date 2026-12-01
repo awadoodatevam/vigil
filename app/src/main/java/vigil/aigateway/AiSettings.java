@@ -9,7 +9,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -38,7 +37,6 @@ import vigil.audit.api.AuditEventType;
 import vigil.audit.api.AuditService;
 import vigil.audit.api.ConfigurationArea;
 import vigil.shared.Actor;
-import vigil.shared.Ids;
 import vigil.shared.TenantId;
 import vigil.shared.Timestamps;
 import vigil.shared.VigilError;
@@ -112,7 +110,7 @@ class AiSettings {
 
   private List<String> saveAssignment(
       TenantId tenantId, UUID userId, AiTask task, List<String> keys) {
-    Optional<Row> stored = records.lockTaskAssignment(tenantId, task);
+    Row stored = records.lockTaskAssignment(tenantId, task).orElseThrow(AiSettings::noSettings);
     Map<String, ProviderConfiguration> configurations = records.configurations(tenantId);
     for (String key : keys) {
       if (!configurations.containsKey(key)) {
@@ -124,35 +122,20 @@ class AiSettings {
     if (!problems.isEmpty()) {
       throw new VigilError(VigilError.Code.INVALID, NOT_SAVED, Map.of("problems", problems));
     }
-    List<String> before = stored.map(Row::keys).orElse(List.of());
-    if (before.equals(keys)) {
+    if (stored.keys().equals(keys)) {
       return keys;
     }
     Instant now = Timestamps.now(clock);
-    Actor user = Actor.user(userId);
-    UUID id;
-    if (stored.isPresent()) {
-      id = stored.get().id();
-      records.updateTaskAssignment(tenantId, id, keys, user, now);
-    } else {
-      id = Ids.newId();
-      records.insertTaskAssignment(tenantId, id, task, keys, user, now);
-    }
-    ObjectNode details = AiGatewayRecords.JSON.createObjectNode();
-    details.put("area", ConfigurationArea.AI_SETTINGS.key());
-    details.set("before", assignmentJson(task, before));
-    details.set("after", assignmentJson(task, keys));
-    audit.append(
-        new AuditEntry(
-            tenantId,
-            now,
-            user,
-            AuditEventType.CONFIGURATION_CHANGED,
-            "TaskAssignment",
-            id,
-            null,
-            AiTexts.assignmentSummary(task, keys, configurations),
-            AiGatewayRecords.JSON.writeValueAsString(details)));
+    records.updateTaskAssignment(tenantId, stored.id(), keys, Actor.user(userId), now);
+    appendChange(
+        tenantId,
+        userId,
+        now,
+        "TaskAssignment",
+        stored.id(),
+        AiTexts.assignmentSummary(task, keys, configurations),
+        assignmentJson(task, stored.keys()),
+        assignmentJson(task, keys));
     if (task == AiTask.SL_T_3) {
       events.publishEvent(new TaskProviderChanged(tenantId, AiTask.SL_T_3, keys.getFirst()));
     }
@@ -187,6 +170,37 @@ class AiSettings {
       }
     }
     return problems;
+  }
+
+  /** The one {@code configuration_changed} event of a save (DM-C-07), in the save's transaction. */
+  private void appendChange(
+      TenantId tenantId,
+      UUID userId,
+      Instant now,
+      String subjectType,
+      UUID subjectId,
+      String summary,
+      ObjectNode before,
+      ObjectNode after) {
+    ObjectNode details = AiGatewayRecords.JSON.createObjectNode();
+    details.put("area", ConfigurationArea.AI_SETTINGS.key());
+    details.set("before", before);
+    details.set("after", after);
+    audit.append(
+        new AuditEntry(
+            tenantId,
+            now,
+            Actor.user(userId),
+            AuditEventType.CONFIGURATION_CHANGED,
+            subjectType,
+            subjectId,
+            null,
+            summary,
+            AiGatewayRecords.JSON.writeValueAsString(details)));
+  }
+
+  private static IllegalStateException noSettings() {
+    return new IllegalStateException("the tenant has no AI settings of part 7");
   }
 
   private static ObjectNode assignmentJson(AiTask task, List<String> keys) {
@@ -228,28 +242,23 @@ class AiSettings {
               }
             });
     Instant now = Timestamps.now(clock);
-    Actor user = Actor.user(userId);
     List<DataCategory> changed = new ArrayList<>();
     UUID subject = null;
     ObjectNode before = AiGatewayRecords.JSON.createObjectNode();
     ObjectNode after = AiGatewayRecords.JSON.createObjectNode();
     for (DataCategory category : DataCategory.values()) {
       Row row = stored.get(category.key());
-      List<String> old = row == null ? List.of() : sorted(new HashSet<>(row.keys()));
+      if (row == null) {
+        throw noSettings();
+      }
+      List<String> old = sorted(new HashSet<>(row.keys()));
       List<String> keys = requested.get(category);
-      if (row != null && old.equals(keys)) {
+      if (old.equals(keys)) {
         continue;
       }
-      UUID id;
-      if (row == null) {
-        id = Ids.newId();
-        records.insertDataRoutingRule(tenantId, id, category.key(), keys, user, now);
-      } else {
-        id = row.id();
-        records.updateDataRoutingRule(tenantId, id, keys, user, now);
-      }
+      records.updateDataRoutingRule(tenantId, row.id(), keys, Actor.user(userId), now);
       if (subject == null) {
-        subject = id;
+        subject = row.id();
       }
       changed.add(category);
       ArrayNode previous = before.putArray(category.key());
@@ -258,21 +267,15 @@ class AiSettings {
       keys.forEach(array::add);
     }
     if (!changed.isEmpty()) {
-      ObjectNode details = AiGatewayRecords.JSON.createObjectNode();
-      details.put("area", ConfigurationArea.AI_SETTINGS.key());
-      details.set("before", before);
-      details.set("after", after);
-      audit.append(
-          new AuditEntry(
-              tenantId,
-              now,
-              user,
-              AuditEventType.CONFIGURATION_CHANGED,
-              "DataRoutingRule",
-              subject,
-              null,
-              AiTexts.routingSummary(changed),
-              AiGatewayRecords.JSON.writeValueAsString(details)));
+      appendChange(
+          tenantId,
+          userId,
+          now,
+          "DataRoutingRule",
+          subject,
+          AiTexts.routingSummary(changed),
+          before,
+          after);
       LOG.info("data routing of tenant {} saved", tenantId.value());
     }
     return new LinkedHashMap<>(requested);

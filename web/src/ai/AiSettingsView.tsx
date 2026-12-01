@@ -1,9 +1,13 @@
 // DC-S09 The AI settings screen's content (P-39 spec Section 6.7; VD-L-11, VD-C-48 to VD-C-52): the heading row with
 // "Refresh", then "Providers per task", "Data routing", "Usage and cost" and "Usage log", each with Loading or
 // PartError in its place.
-import { useId, type ReactNode, type RefObject } from "react";
+import {
+  useId,
+  type ButtonHTMLAttributes,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type {
-  AiProvider,
   AiSettings,
   AiTask,
   AiUsageCounts,
@@ -44,12 +48,12 @@ export interface Part<T> {
   onTryAgain: () => void;
 }
 
-/** The state of a save control: its request, "Saved.", its refusals and its action-failed line. */
+/** A save control's state: its request, "Saved.", its refusals and its action-failed line. */
 export interface SaveState {
   saving: boolean;
   saved: boolean;
   problems: string[];
-  /** The line under the control: "Could not save. {reason}" or the permission refusal. */
+  /** "Could not save. {reason}" or the permission refusal. */
   failure: string | null;
 }
 
@@ -72,7 +76,7 @@ export interface UsageLog {
   moreFailure: string | null;
   onShowMore: () => void;
   onShowAll: () => void;
-  /** The log card, scrolled into view when the screen opens filtered. */
+  /** The log's section, scrolled into view when the screen opens filtered. */
   sectionRef?: RefObject<HTMLElement | null>;
 }
 
@@ -112,20 +116,27 @@ export interface AiSettingsViewProps {
   zone?: string;
 }
 
-function partContent<T>(
-  part: Part<T>,
-  render: (data: T) => ReactNode,
-): ReactNode {
+type BlockProps = AiSettingsViewProps & { task: AiTask; config: AiSettings };
+
+function Button({
+  kind,
+  ...rest
+}: { kind: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className={kind} {...rest} />;
+}
+
+function partContent<T>(part: Part<T>, render: (data: T) => ReactNode) {
   if (part.failure !== null) {
     return <PartError reason={part.failure} onTryAgain={part.onTryAgain} />;
   }
-  return part.data === undefined ? (
-    <div className={styles.loadingCard}>
-      <Loading />
-    </div>
-  ) : (
-    render(part.data)
-  );
+  if (part.data === undefined) {
+    return (
+      <div className={styles.loadingCard}>
+        <Loading />
+      </div>
+    );
+  }
+  return render(part.data);
 }
 
 function Section({
@@ -146,37 +157,42 @@ function Section({
 }
 
 export function AiSettingsView(props: AiSettingsViewProps) {
+  const { log } = props;
+  const logPart = {
+    data: log.pages,
+    failure: log.failure,
+    onTryAgain: log.onTryAgain,
+  };
   return (
     <>
       <div className={styles.headingRow}>
         <h1>AI settings</h1>
-        <button
-          type="button"
-          className={styles.refresh}
+        <Button
+          kind={styles.refresh}
           onClick={props.onRefresh}
           disabled={props.fetching}
         >
           Refresh
-        </button>
+        </Button>
       </div>
       <div className={styles.sections}>
         <Section heading="Providers per task">
-          {partContent(props.settings, (settings) => (
+          {partContent(props.settings, (config) => (
             <div className={styles.blocks}>
-              {settings.tasks.map((task) =>
+              {config.tasks.map((task) =>
                 task.task === "SL-T-3" ? (
                   <SimilarityBlock
                     key={task.task}
-                    task={task}
-                    config={settings}
                     {...props}
+                    task={task}
+                    config={config}
                   />
                 ) : (
                   <OrderBlock
                     key={task.task}
-                    task={task}
-                    config={settings}
                     {...props}
+                    task={task}
+                    config={config}
                   />
                 ),
               )}
@@ -184,8 +200,8 @@ export function AiSettingsView(props: AiSettingsViewProps) {
           ))}
         </Section>
         <Section heading="Data routing">
-          {partContent(props.settings, (settings) => (
-            <RoutingCard {...props} config={settings} />
+          {partContent(props.settings, (config) => (
+            <RoutingCard {...props} config={config} />
           ))}
         </Section>
         <Section heading="Usage and cost">
@@ -193,60 +209,88 @@ export function AiSettingsView(props: AiSettingsViewProps) {
             <UsageTables summary={summary} />
           ))}
         </Section>
-        <Section heading="Usage log" sectionRef={props.log.sectionRef}>
-          {partContent(
-            {
-              data: props.log.pages,
-              failure: props.log.failure,
-              onTryAgain: props.log.onTryAgain,
-            },
-            (pages) => (
-              <UsageLogCard
-                pages={pages}
-                log={props.log}
-                now={props.now}
-                zone={props.zone}
-              />
-            ),
-          )}
+        <Section heading="Usage log" sectionRef={log.sectionRef}>
+          {partContent(logPart, (pages) => (
+            <UsageLogCard {...props} pages={pages} />
+          ))}
         </Section>
       </div>
     </>
   );
 }
 
-/** The refusals, one per line, and the action-failed line of a save (VD-C-15). */
-function SaveLines({ save }: { save: SaveState }) {
+/** "Save" with "Saved." next to it, then the refusals and the action-failed line under the row (VD-C-15). */
+function SaveRow(props: {
+  save: SaveState;
+  shown: boolean;
+  disabled?: boolean;
+  onSave: () => void;
+  children?: ReactNode;
+}) {
+  const { save } = props;
   return (
     <>
-      {save.problems.map((problem, index) => (
-        <p key={index} className={styles.problem} role="alert">
-          {problem}
-        </p>
-      ))}
-      {save.failure !== null && (
-        <p className={styles.problem} role="alert">
-          {save.failure}
-        </p>
+      {props.shown && (
+        <div className={styles.controls}>
+          {props.children}
+          <Button
+            kind={styles.primary}
+            disabled={save.saving || props.disabled}
+            onClick={props.onSave}
+          >
+            Save
+          </Button>
+          {save.saved && <span className={styles.saved}>Saved.</span>}
+        </div>
+      )}
+      {[...save.problems, ...(save.failure === null ? [] : [save.failure])].map(
+        (line, index) => (
+          <p key={index} className={styles.problem} role="alert">
+            {line}
+          </p>
+        ),
       )}
     </>
   );
 }
 
-function OrderBlock(
-  props: AiSettingsViewProps & { task: AiTask; config: AiSettings },
-) {
-  const { task, config: settings, canManage } = props;
-  const key = task.task as OrderTask;
-  const keys = props.lists[key] ?? task.provider_keys;
-  const providers = providersByKey(settings);
-  const options = offered(task, keys, settings.providers);
-  const save = props.orderSaves[key];
-  const selectId = useId();
+/** A panel field: the label above its select. */
+function Field(props: {
+  label: string;
+  className?: string;
+  children: (id: string) => ReactNode;
+}) {
+  const id = useId();
   return (
-    <div className={styles.card} data-task={task.task}>
+    <span className={`${styles.field} ${props.className ?? ""}`}>
+      <label className={styles.fieldLabel} htmlFor={id}>
+        {props.label}
+      </label>
+      {props.children(id)}
+    </span>
+  );
+}
+
+function BlockHead({ task }: { task: AiTask }) {
+  return (
+    <>
       <p className={styles.taskName}>{taskName(task.task)}</p>
       <p className={styles.allowed}>{allowedText(task)}</p>
+    </>
+  );
+}
+
+function OrderBlock(props: BlockProps) {
+  const { task, config, canManage } = props;
+  const key = task.task as OrderTask;
+  const keys = props.lists[key] ?? task.provider_keys;
+  const providers = providersByKey(config);
+  const options = offered(task, keys, config.providers);
+  const move = (index: number, by: -1 | 1) => () =>
+    props.onMove(key, index, by);
+  return (
+    <div className={styles.card} data-task={task.task}>
+      <BlockHead task={task} />
       <ol className={styles.list}>
         {keys.map((providerKey, index) => {
           const provider = providers.get(providerKey);
@@ -265,51 +309,48 @@ function OrderBlock(
               </span>
               {canManage && (
                 <span className={styles.rowControls}>
-                  <button
-                    type="button"
-                    className={styles.small}
+                  <Button
+                    kind={styles.small}
                     disabled={index === 0}
-                    onClick={() => props.onMove(key, index, -1)}
+                    onClick={move(index, -1)}
                   >
                     Move up
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.small}
+                  </Button>
+                  <Button
+                    kind={styles.small}
                     disabled={index === keys.length - 1}
-                    onClick={() => props.onMove(key, index, 1)}
+                    onClick={move(index, 1)}
                   >
                     Move down
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.small}
+                  </Button>
+                  <Button
+                    kind={styles.small}
                     onClick={() => props.onRemove(key, index)}
                   >
                     Remove
-                  </button>
+                  </Button>
                 </span>
               )}
             </li>
           );
         })}
       </ol>
-      {canManage && (
-        <div className={styles.controls}>
-          {options.length > 0 && (
-            <span className={styles.field}>
-              <label className={styles.fieldLabel} htmlFor={selectId}>
-                Add provider
-              </label>
+      <SaveRow
+        save={props.orderSaves[key]}
+        shown={canManage}
+        onSave={() => props.onSaveOrder(key)}
+      >
+        {options.length > 0 && (
+          <Field label="Add provider">
+            {(id) => (
               <select
-                id={selectId}
+                id={id}
                 className={styles.select}
                 value=""
-                onChange={(event) => {
-                  if (event.target.value !== "") {
-                    props.onAdd(key, event.target.value);
-                  }
-                }}
+                onChange={(event) =>
+                  event.target.value !== "" &&
+                  props.onAdd(key, event.target.value)
+                }
               >
                 <option value=""></option>
                 {options.map((option) => (
@@ -318,95 +359,65 @@ function OrderBlock(
                   </option>
                 ))}
               </select>
-            </span>
-          )}
-          <button
-            type="button"
-            className={styles.primary}
-            disabled={save.saving}
-            onClick={() => props.onSaveOrder(key)}
-          >
-            Save
-          </button>
-          {save.saved && <span className={styles.saved}>Saved.</span>}
-        </div>
-      )}
-      <SaveLines save={save} />
+            )}
+          </Field>
+        )}
+      </SaveRow>
     </div>
   );
 }
 
-function SimilarityBlock(
-  props: AiSettingsViewProps & { task: AiTask; config: AiSettings },
-) {
-  const { task, config: settings, canManage } = props;
-  const providers = providersByKey(settings);
+function SimilarityBlock(props: BlockProps) {
+  const { task, config, canManage } = props;
+  const providers = providersByKey(config);
   const stored = task.provider_keys[0] ?? "";
-  const storedProvider = providers.get(stored);
-  const options = selectable(task, settings.providers);
-  const selectId = useId();
-  const n = settings.embedding.past_incidents;
-  const chosen = providers.get(props.similarity);
-  const save = props.similaritySave;
+  const n = config.embedding.past_incidents;
+  const name = (key: string) => {
+    const provider = providers.get(key);
+    return provider ? providerName(provider) : key;
+  };
+  const ready = config.embedding.state === "ready";
   return (
     <div className={styles.card} data-task={task.task}>
-      <p className={styles.taskName}>{taskName(task.task)}</p>
-      <p className={styles.allowed}>{allowedText(task)}</p>
+      <BlockHead task={task} />
       {canManage ? (
-        <span className={`${styles.field} ${styles.below}`}>
-          <label className={styles.fieldLabel} htmlFor={selectId}>
-            Provider
-          </label>
-          <select
-            id={selectId}
-            className={styles.select}
-            value={props.similarity}
-            onChange={(event) => props.onSelectSimilarity(event.target.value)}
-          >
-            {options.map((option) => (
-              <option key={option.provider_key} value={option.provider_key}>
-                {providerName(option)}
-              </option>
-            ))}
-          </select>
-        </span>
+        <Field label="Provider" className={styles.below}>
+          {(id) => (
+            <select
+              id={id}
+              className={styles.select}
+              value={props.similarity}
+              onChange={(event) => props.onSelectSimilarity(event.target.value)}
+            >
+              {selectable(task, config.providers).map((option) => (
+                <option key={option.provider_key} value={option.provider_key}>
+                  {providerName(option)}
+                </option>
+              ))}
+            </select>
+          )}
+        </Field>
       ) : (
         <p className={`${styles.line} ${styles.below}`}>
-          <span className={styles.label}>Provider:</span>{" "}
-          {storedProvider ? providerName(storedProvider) : stored}
+          <span className={styles.label}>Provider:</span> {name(stored)}
         </p>
       )}
       <p className={styles.note}>{similarityNote(n)}</p>
       <p className={styles.embedding}>
         <span className={styles.embeddingLabel}>Embeddings:</span>{" "}
-        <span
-          className={
-            settings.embedding.state === "ready" ? styles.ready : styles.busy
-          }
-        >
-          {settings.embedding.state === "ready" ? "Ready" : "Re-embedding"}
+        <span className={ready ? styles.ready : styles.busy}>
+          {ready ? "Ready" : "Re-embedding"}
         </span>
       </p>
-      {canManage && (
-        <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.primary}
-            disabled={save.saving || props.similarity === stored}
-            onClick={props.onSaveSimilarity}
-          >
-            Save
-          </button>
-          {save.saved && <span className={styles.saved}>Saved.</span>}
-        </div>
-      )}
-      <SaveLines save={save} />
+      <SaveRow
+        save={props.similaritySave}
+        shown={canManage}
+        disabled={props.similarity === stored}
+        onSave={props.onSaveSimilarity}
+      />
       {canManage && (
         <ConfirmDialog
-          question={similarityQuestion(
-            chosen ? providerName(chosen) : props.similarity,
-            n,
-          )}
+          question={similarityQuestion(name(props.similarity), n)}
           confirmLabel="Change provider"
           tone="primary"
           open={props.confirming}
@@ -419,13 +430,12 @@ function SimilarityBlock(
 }
 
 function RoutingCard(props: AiSettingsViewProps & { config: AiSettings }) {
-  const { config: settings, canManage } = props;
-  const columns = routingColumns(settings.providers);
+  const columns = routingColumns(props.config.providers);
   return (
     <div className={styles.card}>
       <p className={styles.sentence}>{ROUTING_SENTENCE}</p>
       <div className={styles.tableWrap}>
-        <table className={`${styles.table} ${styles.routing}`}>
+        <table className={styles.table}>
           <thead>
             <tr>
               <th></th>
@@ -442,31 +452,25 @@ function RoutingCard(props: AiSettingsViewProps & { config: AiSettings }) {
             </tr>
           </thead>
           <tbody>
-            {settings.data_routing.map((rule) => {
-              const text = categoryText(rule.data_category, props.product);
-              const checked = props.checks.get(rule.data_category);
+            {props.config.data_routing.map(({ data_category: category }) => {
+              const text = categoryText(category, props.product);
               return (
-                <tr key={rule.data_category}>
+                <tr key={category}>
                   <td>
                     <span className={styles.categoryName}>{text.name}</span>
                     <span className={styles.description}>
                       {text.description}
                     </span>
                   </td>
-                  {columns.map((provider) => (
-                    <td key={provider.provider_key} className={styles.center}>
+                  {columns.map(({ provider_key: key }) => (
+                    <td key={key} className={styles.center}>
                       <input
                         type="checkbox"
                         aria-label="allowed"
                         className={styles.checkbox}
-                        checked={checked?.has(provider.provider_key) ?? false}
-                        disabled={!canManage}
-                        onChange={() =>
-                          props.onToggle(
-                            rule.data_category,
-                            provider.provider_key,
-                          )
-                        }
+                        checked={props.checks.get(category)?.has(key) ?? false}
+                        disabled={!props.canManage}
+                        onChange={() => props.onToggle(category, key)}
                       />
                     </td>
                   ))}
@@ -476,22 +480,11 @@ function RoutingCard(props: AiSettingsViewProps & { config: AiSettings }) {
           </tbody>
         </table>
       </div>
-      {canManage && (
-        <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.primary}
-            disabled={props.routingSave.saving}
-            onClick={props.onSaveRouting}
-          >
-            Save
-          </button>
-          {props.routingSave.saved && (
-            <span className={styles.saved}>Saved.</span>
-          )}
-        </div>
-      )}
-      <SaveLines save={props.routingSave} />
+      <SaveRow
+        save={props.routingSave}
+        shown={props.canManage}
+        onSave={props.onSaveRouting}
+      />
     </div>
   );
 }
@@ -505,60 +498,50 @@ const USAGE_COLUMNS = [
   "Input units",
   "Output units",
   "Cost (USD)",
-] as const;
+];
 
-function countCells(counts: AiUsageCounts) {
-  return (
-    <>
-      <td className={styles.number}>{countText(counts.requests)}</td>
-      <td className={styles.number}>{countText(counts.succeeded)}</td>
-      <td className={styles.number}>{countText(counts.unreachable)}</td>
-      <td className={styles.number}>{countText(counts.provider_errors)}</td>
-      <td className={styles.number}>{countText(counts.not_sent)}</td>
-      <UnitsCell counts={counts} units={counts.input_units} />
-      <UnitsCell counts={counts} units={counts.output_units} />
-      <td className={styles.number}>{costText(counts.cost)}</td>
-    </>
-  );
-}
-
-function UnitsCell({
-  counts,
-  units,
-}: {
-  counts: AiUsageCounts;
-  units: number;
-}) {
-  return (
-    <td className={styles.number}>
-      {counts.units_not_reported ? (
-        <span className={styles.notReported}>{unitsText(counts, units)}</span>
-      ) : (
-        unitsText(counts, units)
-      )}
+function CountCells({ counts: c }: { counts: AiUsageCounts }) {
+  const units = (n: number) =>
+    c.units_not_reported ? (
+      <span className={styles.notReported}>{unitsText(c, n)}</span>
+    ) : (
+      unitsText(c, n)
+    );
+  const counts = [
+    c.requests,
+    c.succeeded,
+    c.unreachable,
+    c.provider_errors,
+    c.not_sent,
+  ];
+  const cells = [
+    ...counts.map(countText),
+    units(c.input_units),
+    units(c.output_units),
+    costText(c.cost),
+  ];
+  return cells.map((cell, index) => (
+    <td key={index} className={styles.number}>
+      {cell}
     </td>
-  );
+  ));
 }
 
-function UsageTable({
-  title,
-  first,
-  rows,
-  total,
-}: {
+function UsageTable(props: {
   title: string;
   first: string;
   rows: { key: string; head: ReactNode; counts: AiUsageCounts }[];
   total: AiUsageCounts;
 }) {
+  const rows = [...props.rows, { key: "", head: "Total", counts: props.total }];
   return (
-    <div className={styles.usageTable}>
-      <p className={styles.tableTitle}>{title}</p>
+    <div>
+      <p className={styles.tableTitle}>{props.title}</p>
       <div className={styles.tableWrap}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>{first}</th>
+              <th>{props.first}</th>
               {USAGE_COLUMNS.map((column) => (
                 <th key={column} className={styles.number}>
                   {column}
@@ -568,15 +551,11 @@ function UsageTable({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.key}>
+              <tr key={row.key} className={row.key ? undefined : styles.total}>
                 <td>{row.head}</td>
-                {countCells(row.counts)}
+                <CountCells counts={row.counts} />
               </tr>
             ))}
-            <tr className={styles.total}>
-              <td>Total</td>
-              {countCells(total)}
-            </tr>
           </tbody>
         </table>
       </div>
@@ -623,35 +602,36 @@ export function UsageTables({ summary }: { summary: AiUsageSummary }) {
   );
 }
 
-function LogLine({
-  line,
-  now,
-  zone,
-}: {
-  line: AiUsageLine;
-  now?: Date;
-  zone?: string;
-}) {
-  const position = positionText(line.fallback_position);
+const LOG_COLUMNS = [
+  "Time",
+  "Task",
+  "Provider",
+  "Position",
+  "Outcome",
+  "Input units",
+  "Output units",
+  "Cost",
+  "Incident",
+];
+const NUMBER_COLUMNS = ["Input units", "Output units", "Cost"];
+
+function LogLine(props: { line: AiUsageLine; now?: Date; zone?: string }) {
+  const { line } = props;
+  const chosen = line.fallback_position === 1;
   return (
     <tr>
-      <td className={styles.time}>{viewerTime(line.started_at, now, zone)}</td>
+      <td className={styles.time}>
+        {viewerTime(line.started_at, props.now, props.zone)}
+      </td>
       <td>{taskName(line.task)}</td>
       <td>
         {line.provider_kind === null
           ? line.model_name
-          : providerName({
-              provider_kind: line.provider_kind,
-              model_name: line.model_name,
-            })}{" "}
+          : providerName({ ...line, provider_kind: line.provider_kind })}{" "}
         <span className={styles.tag}>{locationTag(line.location)}</span>
       </td>
-      <td
-        className={
-          line.fallback_position === 1 ? styles.chosen : styles.fallback
-        }
-      >
-        {position}
+      <td className={chosen ? styles.chosen : styles.fallback}>
+        {positionText(line.fallback_position)}
       </td>
       <td className={styles.outcome} data-outcome={line.outcome}>
         {outcomeName(line.outcome)}
@@ -668,31 +648,12 @@ function LogLine({
   );
 }
 
-const LOG_COLUMNS = [
-  "Time",
-  "Task",
-  "Provider",
-  "Position",
-  "Outcome",
-  "Input units",
-  "Output units",
-  "Cost",
-  "Incident",
-] as const;
-
-export function UsageLogCard({
-  pages,
-  log,
-  now,
-  zone,
-}: {
-  pages: AiUsageRecords[];
-  log: UsageLog;
-  now?: Date;
-  zone?: string;
-}) {
-  const lines = pages.flatMap((page) => page.items);
-  const group = pages[0]?.group ?? null;
+export function UsageLogCard(
+  props: AiSettingsViewProps & { pages: AiUsageRecords[] },
+) {
+  const { log, now, zone } = props;
+  const lines = props.pages.flatMap((page) => page.items);
+  const group = props.pages[0]?.group ?? null;
   return (
     <div className={styles.tableCard}>
       {log.filtered && (
@@ -714,13 +675,12 @@ export function UsageLogCard({
               </span>
             </>
           )}
-          <button
-            type="button"
-            className={`${styles.small} ${styles.showAll}`}
+          <Button
+            kind={`${styles.small} ${styles.showAll}`}
             onClick={log.onShowAll}
           >
             Show all
-          </button>
+          </Button>
         </div>
       )}
       {lines.length === 0 ? (
@@ -733,11 +693,7 @@ export function UsageLogCard({
                 <th
                   key={column}
                   className={
-                    column === "Input units" ||
-                    column === "Output units" ||
-                    column === "Cost"
-                      ? styles.number
-                      : undefined
+                    NUMBER_COLUMNS.includes(column) ? styles.number : undefined
                   }
                 >
                   {column}
@@ -754,13 +710,9 @@ export function UsageLogCard({
       )}
       {log.hasMore && (
         <div className={styles.more}>
-          <button
-            type="button"
-            onClick={log.onShowMore}
-            disabled={log.loadingMore}
-          >
+          <Button kind="" onClick={log.onShowMore} disabled={log.loadingMore}>
             Show more
-          </button>
+          </Button>
           {log.moreFailure !== null && (
             <ActionFailed action="show more" reason={log.moreFailure} />
           )}
@@ -769,5 +721,3 @@ export function UsageLogCard({
     </div>
   );
 }
-
-export type { AiProvider };
