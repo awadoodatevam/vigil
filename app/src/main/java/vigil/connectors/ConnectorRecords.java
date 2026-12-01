@@ -2,6 +2,8 @@ package vigil.connectors;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -11,6 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 import vigil.connectors.api.ConnectorInstanceView;
 import vigil.connectors.api.ConnectorKind;
 import vigil.connectors.api.CredentialPurpose;
+import vigil.shared.Actor;
 import vigil.shared.TenantId;
 
 /** Reads connector instances and credential references of one tenant (DM-C-10). */
@@ -51,6 +54,24 @@ class ConnectorRecords {
         .param("kind", kind.key())
         .query(ConnectorRecords::instanceRow)
         .list();
+  }
+
+  /** Sets the instance's address and its update fields; false when the tenant has no such one. */
+  boolean updateAddress(TenantId tenantId, UUID id, String address, Actor updatedBy, Instant now) {
+    return jdbc.sql(
+                "UPDATE connectors.connector_instance SET address = :address,"
+                    + " updated_at = :now, updated_by_kind = :kind,"
+                    + " updated_by_user_id = :userId, updated_by_module = :module"
+                    + " WHERE tenant_id = :tenantId AND id = :id")
+            .param("address", address)
+            .param("now", Timestamp.from(now))
+            .param("kind", updatedBy.kind() == Actor.Kind.USER ? "user" : "module")
+            .param("userId", updatedBy.userId())
+            .param("module", updatedBy.module())
+            .param("tenantId", tenantId.value())
+            .param("id", id)
+            .update()
+        == 1;
   }
 
   Optional<StoredCredential> credential(TenantId tenantId, UUID id) {

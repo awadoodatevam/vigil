@@ -2,12 +2,11 @@
 // "Branch name" and "Conditions" (field, operator, value), "Add condition", "Move up", "Move down" and "Remove";
 // "Add branch" under the branches; then the note. Every change is one parameter change.
 import { useId } from "react";
-import { checkBranchName, checkInteger } from "./checks";
+import { checkBranchName, checkInteger, type Checked } from "./checks";
 import styles from "./editor.module.css";
 import {
   FIELDS,
   OPERATORS,
-  fieldOf,
   fieldValues,
   isListed,
   operatorText,
@@ -47,8 +46,11 @@ export function newComparison(): Comparison {
 }
 
 /** A changed field resets the operator to the field's first and clears the value. */
-export function withField(key: string): Comparison {
-  const field = fieldOf(key) ?? FIELDS[0];
+export function withField(
+  key: string,
+  fields: readonly Field[] = FIELDS,
+): Comparison {
+  const field = fields.find((f) => f.key === key) ?? fields[0];
   return { field: field.key, operator: OPERATORS[field.type][0], value: null };
 }
 
@@ -246,24 +248,33 @@ function BranchBox(props: {
   );
 }
 
-function ComparisonRow(props: {
+/**
+ * A comparison row: field, operator, value and "Remove". `fields` are the fields offered (default FIELDS);
+ * `entryChecks` false turns off DC-TX-07's integer entry check, so a typed value is kept as it is (P-38).
+ */
+export function ComparisonRow(props: {
   comparison: Comparison;
   reference: EditorReference;
   editable: boolean;
   onChange: (comparison: Comparison) => void;
   onRemove: () => void;
+  fields?: readonly Field[];
+  entryChecks?: boolean;
 }) {
   const { comparison, editable } = props;
-  const field = fieldOf(comparison.field) ?? FIELDS[0];
+  const fields = props.fields ?? FIELDS;
+  const field = fields.find((f) => f.key === comparison.field) ?? fields[0];
   return (
     <div className={styles.comparison} data-testid="comparison">
       <select
         className={styles.input}
         value={field.key}
         disabled={!editable}
-        onChange={(event) => props.onChange(withField(event.target.value))}
+        onChange={(event) =>
+          props.onChange(withField(event.target.value, fields))
+        }
       >
-        {FIELDS.map((f) => (
+        {fields.map((f) => (
           <option key={f.key} value={f.key}>
             {f.name}
           </option>
@@ -288,6 +299,7 @@ function ComparisonRow(props: {
         comparison={comparison}
         reference={props.reference}
         editable={editable}
+        entryChecks={props.entryChecks ?? true}
         onValue={(value) => props.onChange({ ...comparison, value })}
       />
       {editable && (
@@ -299,18 +311,35 @@ function ComparisonRow(props: {
   );
 }
 
+/** Without entry checks: empty is no value, a whole number its number, any other text as typed. */
+function unchecked(text: string): Checked<number | string | null> {
+  const trimmed = text.trim();
+  if (trimmed === "") {
+    return { ok: true, value: null };
+  }
+  return {
+    ok: true,
+    value:
+      /^\d+$/.test(trimmed) && Number.isSafeInteger(Number(trimmed))
+        ? Number(trimmed)
+        : text,
+  };
+}
+
 function ValueInput(props: {
   field: Field;
   comparison: Comparison;
   reference: EditorReference;
   editable: boolean;
+  entryChecks: boolean;
   onValue: (value: unknown) => void;
 }) {
   const { field, comparison, editable } = props;
   const value = comparison.value;
-  const integer = useEntry(
-    typeof value === "number" ? String(value) : "",
-    (text) => checkInteger(field.name, text),
+  const integer = useEntry<number | string | null>(
+    typeof value === "number" || typeof value === "string" ? String(value) : "",
+    (text) =>
+      props.entryChecks ? checkInteger(field.name, text) : unchecked(text),
     props.onValue,
   );
   if (field.type === "integer") {

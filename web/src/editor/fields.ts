@@ -133,6 +133,21 @@ export const FIELDS: readonly Field[] = [
   },
 ];
 
+/** The fields marked "routing: yes" in DM-R-25, in FIELDS' order (DC-TX-06; P-38 spec Section 6.7 item 1). */
+export const ROUTING_FIELDS: readonly Field[] = FIELDS.filter((field) =>
+  [
+    "hypothesis_component",
+    "hypothesis_component_kind",
+    "hypothesis_criticality",
+    "affected_services",
+    "affected_service_count",
+    "highest_service_criticality",
+    "alert_count",
+    "alert_types",
+    "alert_sources",
+  ].includes(field.key),
+);
+
 const EQUALITY = ["equals", "not_equals", "in", "not_in"];
 
 /** The operators of each value type in DM-R-26's order (complete list). */

@@ -312,3 +312,14 @@
     column-count: 1;
   }
 }
+
+/* Item (3)'s value links to the setup screen and keeps the item's colours (VD-C-05 v1.8, VD-C-08). */
+.setupLink {
+  color: inherit;
+  text-decoration: none;
+}
+
+.setupLink:hover,
+.setupLink:focus-visible {
+  text-decoration: underline;
+}

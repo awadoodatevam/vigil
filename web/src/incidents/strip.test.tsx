@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { NOW, strip } from "./fixtures";
 import styles from "./incidents.module.css";
 import { STRIP_INTERVAL_MS, stripQuery } from "./queries";
-import { Strip } from "./Strip";
+import { openOnPlainClick, Strip } from "./Strip";
 
 const render = (value: ReturnType<typeof strip>) =>
   renderToStaticMarkup(<Strip strip={value} now={NOW} zone="UTC" />);
@@ -21,7 +21,7 @@ const text = (html: string) =>
     .replace(/<span class="([^"]*)">/g, (span, name: string) =>
       SEPARATED.includes(name) ? "|" : span,
     )
-    .replace(/<span[^>]*>|<\/span>/g, "")
+    .replace(/<span[^>]*>|<\/span>|<a [^>]*>|<\/a>/g, "")
     .replace(/<[^>]+>/g, "|")
     .replace(/\|+/g, "|");
 
@@ -104,7 +104,7 @@ describe("Strip", () => {
     expect(text(html)).toContain(
       "|Monitoring: 0 of 2 sources healthy|Lab Alertmanager: Stale|Lab Zabbix: Disconnected|",
     );
-    expect(html).not.toContain("href");
+    expect(html.match(/href="[^"]*"/g)).toEqual(['href="/setup"']);
   });
 
   it("DC-S02-02 the latest alerts in the answer's order: viewer time, source kind, alert type, title", () => {
@@ -193,7 +193,7 @@ describe("Strip", () => {
       `<span class="${styles.pulse}" aria-hidden="true"></span>Grouping in progress: </span>`,
     );
     expect(storm).toContain(
-      `<span class="${styles.dot}" aria-hidden="true"></span>1 of 2 sources healthy</span>`,
+      `<span class="${styles.dot}" aria-hidden="true"></span><a href="/setup" class="${styles.setupLink}">1 of 2 sources healthy</a></span>`,
     );
     expect(storm).toContain(
       `<ol class="${styles.latest}" aria-label="Latest alerts">`,
@@ -206,5 +206,62 @@ describe("Strip", () => {
     ]);
     expect(quiet).not.toContain(styles.grouping);
     expect(quiet).not.toContain(styles.warning);
+  });
+
+  it("DC-S02-02 item 3 links to the setup screen", () => {
+    for (const sources of [
+      { healthy: 2, total: 2, not_healthy: [] },
+      {
+        healthy: 1,
+        total: 2,
+        not_healthy: [
+          {
+            source_key: "alertmanager-lab",
+            name: "Alertmanager — Jazz lab",
+            health: "disconnected" as const,
+          },
+        ],
+      },
+    ]) {
+      const html = render(strip({ sources }));
+      expect(html).toContain(
+        `<a href="/setup" class="${styles.setupLink}">${sources.healthy} of 2 sources healthy</a>`,
+      );
+    }
+    const click = (over: Partial<Parameters<typeof openOnPlainClick>[0]>) => {
+      let prevented = false;
+      let opened = 0;
+      openOnPlainClick(
+        {
+          button: 0,
+          ctrlKey: false,
+          metaKey: false,
+          shiftKey: false,
+          altKey: false,
+          preventDefault: () => {
+            prevented = true;
+          },
+          ...over,
+        },
+        () => {
+          opened++;
+        },
+      );
+      return { prevented, opened };
+    };
+    expect(click({})).toEqual({ prevented: true, opened: 1 });
+    for (const modified of [
+      { ctrlKey: true },
+      { metaKey: true },
+      { shiftKey: true },
+      { altKey: true },
+      { button: 1 },
+      { button: 2 },
+    ]) {
+      expect(click(modified), JSON.stringify(modified)).toEqual({
+        prevented: false,
+        opened: 0,
+      });
+    }
   });
 });

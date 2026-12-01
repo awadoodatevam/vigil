@@ -1,0 +1,359 @@
+/* The setup screen of docs/45-visual-design.md (VD-S-11): the sections of VD-L-09, the source cards (VD-C-42), the
+   service map part (VD-C-43) and the readiness gaps (VD-C-44). */
+
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+}
+
+.section {
+  min-width: 0;
+}
+
+/* The section heading role (Section 5), 12px below it. */
+.heading {
+  margin: 0 0 var(--vd-space-3);
+  font-size: var(--vd-size-16);
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: var(--vd-space-4);
+}
+
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--vd-space-4) var(--vd-space-5);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+/* Small buttons (as in VD-C-30). */
+.small,
+.primary {
+  min-width: 32px;
+  padding: 5px var(--vd-space-3);
+  font: inherit;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.small {
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.small:hover {
+  background: var(--vd-gray-25);
+}
+
+.primary {
+  color: #ffffff;
+  background: var(--vd-accent-500);
+  border-color: var(--vd-accent-500);
+}
+
+.primary:hover {
+  background: var(--vd-accent-600);
+}
+
+.small:disabled,
+.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* VD-C-42: the source card's lines, 6px apart. */
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lines > p {
+  margin: 0;
+}
+
+.first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2);
+}
+
+.name {
+  font-size: var(--vd-size-15);
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+/* The source-kind chip (VD-C-07). */
+.kind {
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--vd-gray-700);
+  background: var(--vd-gray-100);
+  border-radius: var(--vd-radius-pill);
+}
+
+.label {
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-text-2);
+}
+
+.address {
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  color: var(--vd-text);
+  overflow-wrap: anywhere;
+}
+
+.healthLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--vd-space-1) var(--vd-space-2);
+}
+
+.healthy,
+.notHealthy {
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+}
+
+.healthy {
+  color: var(--vd-green-700);
+}
+
+.notHealthy {
+  color: var(--vd-warning);
+}
+
+.contact {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.lastTest {
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+}
+
+.passed,
+.failed {
+  font-weight: 600;
+}
+
+.passed {
+  color: var(--vd-green-700);
+}
+
+.failed {
+  color: var(--vd-red-700);
+}
+
+.time {
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.generation .time {
+  color: inherit;
+}
+
+.notTested {
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}
+
+.thresholds {
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+  color: var(--vd-text-2);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--vd-space-2);
+  margin-top: var(--vd-space-3);
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+}
+
+.controlRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2);
+}
+
+.testing {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-accent-700);
+}
+
+.saved {
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-green-700);
+}
+
+/* An action-failed line or a refusal (VD-C-15): 4px under its control. */
+.problem {
+  margin: var(--vd-space-1) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-red-700);
+}
+
+/* The field "Address" and the file field as panel fields (VD-C-33). */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-gray-700);
+}
+
+.input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-gray-500);
+  border-radius: var(--vd-radius-sm);
+}
+
+.input:focus {
+  border-color: var(--vd-accent-500);
+}
+
+.editControls {
+  display: flex;
+  gap: var(--vd-space-2);
+  margin-top: 2px;
+}
+
+/* VD-C-43: the service map part. */
+.generation {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+.importRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--vd-space-2) var(--vd-space-3);
+  margin-top: var(--vd-space-3);
+}
+
+.file {
+  font: inherit;
+  font-size: var(--vd-size-14);
+}
+
+.note {
+  margin: var(--vd-space-3) 0 0;
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+  color: var(--vd-text-2);
+}
+
+/* The success notice (VD-C-41). */
+.success {
+  margin: var(--vd-space-3) 0 0;
+  padding: var(--vd-space-3) 14px;
+  font-size: var(--vd-size-14);
+  color: var(--vd-green-700);
+  background: var(--vd-green-50);
+  border-radius: var(--vd-radius-sm);
+}
+
+/* The refusal: an error notice (VD-C-11) with its problem lines as a list. */
+.refusal {
+  margin: var(--vd-space-3) 0 0;
+  padding: var(--vd-space-3) 14px;
+  font-size: var(--vd-size-14);
+  color: var(--vd-red-700);
+  background: var(--vd-red-50);
+  border: 1px solid var(--vd-red-200);
+  border-radius: var(--vd-radius-sm);
+}
+
+.refusalHeading {
+  margin: 0;
+  font-weight: 600;
+}
+
+.problems {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-1);
+  margin: var(--vd-space-1) 0 0;
+  padding-left: var(--vd-space-5);
+  list-style: disc;
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+}
+
+/* VD-C-44: the readiness gaps. */
+.card[data-testid="readiness-gaps"] {
+  padding: var(--vd-space-1) var(--vd-space-5);
+}
+
+.gaps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gaps > li {
+  padding: 10px 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+.gaps > li + li {
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.noGaps {
+  margin: 0;
+  padding: var(--vd-space-3) 0;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}

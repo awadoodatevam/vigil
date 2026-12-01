@@ -1,7 +1,8 @@
-// The routes of P-28, the incident workspace of P-29, the mobile pages of P-30, the dashboard of P-33 and the workflow
-// editor of P-37 (AR-W-01, complete list): every other path, the paths of AR-W-01 not built yet included, shows the
+// The routes of P-28, the incident workspace of P-29, the mobile pages of P-30, the dashboard of P-33, the workflow
+// editor of P-37 and the routing rules and setup screens of P-38 (AR-W-01, complete list): every other path, the paths of AR-W-01 not built yet included, shows the
 // not-found state (CTX-D-085 (1)). The workspace, the mobile pages and the workflow editor load as lazy screens, so a
-// mobile page loads only the code it needs (AR-W-07, CTX-D-091 (3)); the dashboard is not lazy.
+// mobile page loads only the code it needs (AR-W-07, CTX-D-091 (3)); the dashboard, the routing rules and the setup
+// screens are not lazy.
 import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, type RouteObject } from "react-router";
 import type { TenantSettings } from "../api/types";
@@ -9,6 +10,8 @@ import { DashboardPage } from "../dashboard/DashboardPage";
 import { IncidentsPage } from "../incidents/IncidentsPage";
 import { LoginPage } from "../login/LoginPage";
 import { NoAccessPage } from "../login/NoAccessPage";
+import { RoutingPage } from "../routing/RoutingPage";
+import { SetupPage } from "../setup/SetupPage";
 import { Loading } from "../states/states";
 import { NotFoundPage } from "./NotFoundPage";
 
@@ -21,6 +24,8 @@ export type Screen =
   | "approve"
   | "dashboard"
   | "workflow"
+  | "routing"
+  | "setup"
   | "to-incidents"
   | "not-found";
 
@@ -34,6 +39,8 @@ export const ROUTE_TABLE: readonly { path: string; screen: Screen }[] = [
   { path: "/m/approve/:requestId", screen: "approve" },
   { path: "/dashboard", screen: "dashboard" },
   { path: "/workflow", screen: "workflow" },
+  { path: "/routing", screen: "routing" },
+  { path: "/setup", screen: "setup" },
   { path: "/", screen: "to-incidents" },
   { path: "*", screen: "not-found" },
 ];
@@ -102,6 +109,10 @@ function element(screen: Screen, branding: TenantSettings) {
           <WorkflowPage />
         </Lazy>
       );
+    case "routing":
+      return <RoutingPage />;
+    case "setup":
+      return <SetupPage />;
     case "to-incidents":
       return <Navigate to="/incidents" replace />;
     case "not-found":

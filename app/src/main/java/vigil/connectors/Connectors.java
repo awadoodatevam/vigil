@@ -1,9 +1,12 @@
 package vigil.connectors;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import vigil.connectors.api.ConnectionTestResult;
 import vigil.connectors.api.ConnectorInstanceView;
 import vigil.connectors.api.ConnectorKind;
@@ -11,7 +14,9 @@ import vigil.connectors.api.ConnectorService;
 import vigil.connectors.api.CredentialReferenceView;
 import vigil.connectors.api.MonitoringSourceConnector;
 import vigil.connectors.api.ParseResult;
+import vigil.shared.Actor;
 import vigil.shared.TenantId;
+import vigil.shared.Timestamps;
 import vigil.shared.TransactionGuard;
 import vigil.shared.VigilError;
 
@@ -21,10 +26,12 @@ class Connectors implements ConnectorService {
 
   private final ConnectorRecords records;
   private final MonitoringConnectors monitoring;
+  private final Clock clock;
 
-  Connectors(ConnectorRecords records, MonitoringConnectors monitoring) {
+  Connectors(ConnectorRecords records, MonitoringConnectors monitoring, Clock clock) {
     this.records = records;
     this.monitoring = monitoring;
+    this.clock = clock;
   }
 
   @Override
@@ -84,6 +91,20 @@ class Connectors implements ConnectorService {
                     new IllegalArgumentException(
                         "connector instance " + instanceId + " is not a monitoring source"));
     return connector.test(instance);
+  }
+
+  @Override
+  @Transactional(propagation = Propagation.REQUIRED)
+  public ConnectorInstanceView changeAddress(
+      TenantId tenantId, UUID instanceId, String address, Actor updatedBy) {
+    required(tenantId, "tenantId");
+    required(instanceId, "instanceId");
+    required(address, "address");
+    required(updatedBy, "updatedBy");
+    if (!records.updateAddress(tenantId, instanceId, address, updatedBy, Timestamps.now(clock))) {
+      throw new VigilError(VigilError.Code.NOT_FOUND);
+    }
+    return records.instance(tenantId, instanceId).orElseThrow();
   }
 
   private static void required(Object value, String name) {

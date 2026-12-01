@@ -29,6 +29,8 @@ it("AR-W-01 the route table of P-28", () => {
     "/m/approve/:requestId",
     "/dashboard",
     "/workflow",
+    "/routing",
+    "/setup",
     "/",
     "*",
   ]);
@@ -39,13 +41,7 @@ it("AR-W-01 the route table of P-28", () => {
 });
 
 it("AR-W-01 every other path, the paths not built yet included, shows the not-found state", () => {
-  for (const path of [
-    "/setup",
-    "/routing",
-    "/ai",
-    "/audit",
-    "/anything/else",
-  ]) {
+  for (const path of ["/ai", "/audit", "/anything/else"]) {
     expect(screenOf(path), path).toBe("not-found");
   }
 });
@@ -114,7 +110,7 @@ it("AR-W-01 /workflow is the workflow editor", () => {
   expect(screenOf("/workflow")).toBe("workflow");
   expect(screenOf("/workflow/more")).toBe("not-found");
   const paths = ROUTE_TABLE.map((route) => route.path);
-  expect(paths.indexOf("/workflow")).toBe(paths.indexOf("/") - 1);
+  expect(paths.indexOf("/workflow")).toBe(paths.indexOf("/routing") - 1);
   expect(LAZY_SCREENS as readonly string[]).toContain("workflow");
 });
 
@@ -184,4 +180,24 @@ it("BP-R-13 the API client uses the generated types", () => {
 it("DC-U-15 the tab title Workflow — {product}", () => {
   expect(SCREEN_NAME).toBe("Workflow");
   expect(titleOf(SCREEN_NAME, "Techfinity")).toBe("Workflow — Techfinity");
+});
+
+it("AR-W-01 /routing and /setup", () => {
+  expect(screenOf("/routing")).toBe("routing");
+  expect(screenOf("/setup")).toBe("setup");
+  expect(screenOf("/routing/more")).toBe("not-found");
+  expect(screenOf("/setup/more")).toBe("not-found");
+  const paths = ROUTE_TABLE.map((route) => route.path);
+  expect(paths.indexOf("/routing")).toBe(paths.indexOf("/workflow") + 1);
+  expect(paths.indexOf("/setup")).toBe(paths.indexOf("/") - 1);
+  expect(LAZY_SCREENS as readonly string[]).not.toContain("routing");
+  expect(LAZY_SCREENS as readonly string[]).not.toContain("setup");
+  for (const [id, name] of [
+    ["routing", "RoutingPage"],
+    ["setup", "SetupPage"],
+  ]) {
+    const route = routes(BRANDING).find((r) => r.id === id)!;
+    const element = route.element as { type?: { name?: string } };
+    expect(element.type?.name).toBe(name);
+  }
 });

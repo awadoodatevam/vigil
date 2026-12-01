@@ -63,7 +63,7 @@ Interfaces of `vigil-connectors` for later packages (P-10):
 - P-13: `ConnectorService.parse`, `testConnection`, `instance` (to check that a source's connector instance has the source's kind), `credentialReference` (to check that a webhook token reference has purpose `webhook_token`), `Secrets.verify`.
 - P-18 (built): `Secrets.read`, `ConnectorService.instance`, `credentialReference`; the target type interface and its registration (AR-K-00b).
 - P-19, P-21, P-22: their type interfaces, kinds' implementations and registries, following `MonitoringConnectors`, and their entry points added to `ExternalCallGuardIT`.
-- P-38: the address change of an instance.
+- P-38 (built): `ConnectorService.changeAddress` (the address of an instance in the caller's transaction, with `updated_by`; no audit event of its own).
 - Test support: `TestSecrets` (a secret folder with generated values, changed with `replace` and `remove`) and `VigilTestApp.start(database, secretsFolder, extraArgs, configurations)`.
 
 Interfaces of `vigil-api` for later packages (P-09):
@@ -75,6 +75,7 @@ Interfaces of `vigil-api` for later packages (P-09):
 - P-43 (built): AR-I-25, AR-I-27, AR-I-28, AR-I-32 to AR-I-35 and AR-I-80.
 - P-35 (built): AR-I-40 to AR-I-46 and AR-I-50; the live update producer of the topic `workflow`.
 - P-36 (built): AR-I-47 to AR-I-49; the live update producer of the topic `test-replay` (test-mode run events and `TestReplayFinished`).
+- P-38 (built): `RoutingController` (AR-I-55, AR-I-56) and `SetupController` (AR-I-70 to AR-I-75, the multipart import AR-I-74).
 - P-28: the operations AR-I-10 to AR-I-16, the cookies `vigil_session` and `vigil_csrf`, the header `X-Vigil-CSRF` and the default messages of AR-I-03.
 - Test support: `VigilTestApp.start(database, extraArgs, configurations)`, `ApiClient` (requests with their own `Host` header, and streams read line by line) and `TestTenants` (`ready` tenants with users, teams and a host alias); `ApiFixture` (the application of `EngineWakeIT` with users, the storm and the workspace helpers); `ApprovalApiFixture` (the application of `ActionsEngineIT` with a `MutableClock` and the Approval helpers).
 
@@ -93,6 +94,8 @@ Interfaces of `vigil-setup` for later packages (P-11):
 - P-18 (built): parts 4 (`vigil-runner`, `RunnerAdapter`) and 12 (`vigil-diagnostics`, `DiagnosticsAdapter`) are registered, with the key checks of part 5 against part 4 (`ServiceMapTargetCheck`), part 12 against part 4 (`DiagnosticOperationCheck`) and part 16 against part 12 (`WorkflowDiagnosticCheck`).
 - P-20 (built): part 8 (`vigil-knowledge`, `KnowledgeAdapter`, reading `08-runbooks.md` and `09-past-incidents.csv`) is registered, with the key checks of part 8 against parts 6 (`KnowledgeAlertTypeCheck`), 5 (`KnowledgeServiceMapCheck`) and 7 (`KnowledgeProviderCheck`); its embedding call reaches `TestEmbedding` in tests.
 
+- P-38 (built): `SetupService` (`vigil.setup.api`): `readinessGaps` (DM-E-81, derived on every call: `ReadinessGap`, `GapType`) and `changeSourceAddress` (DC-S07-02 with its `configuration_changed` event, area `sources`). Test support: `SetupFixture` (the demo tenant with the monitoring secrets and a WireMock server that passes both connection tests).
+
 Interfaces of `vigil-intake` for later packages (P-13):
 
 - P-16 (built): `IntakeService.alertTypes` (the alert type names in the incident alert copy, BP-A-27).
@@ -101,7 +104,7 @@ Interfaces of `vigil-intake` for later packages (P-13):
 - P-17 (built): `AlertStateChanged`, `SourceHealthChanged` (wakes).
 - P-23: `IntakeService.alert`, `sources`, `healthyThroughout`.
 - P-25 (built): the topics `alerts` (AR-E-01, AR-E-02) and `sources` (AR-E-03); `IntakeService.alertsReceivedSince`, `latestAlerts`.
-- P-38: `IntakeService.sources`, `testSource`; `SourceHealthChanged`.
+- P-38 (built): `IntakeService.sources`, `testSource` (AR-I-70, AR-I-71; the readiness gaps read the sources' health on every read, so `SourceHealthChanged` has no new listener, CTX-D-109 (2)).
 - Test support: the webhook secrets `webhook-zabbix` and `webhook-alertmanager` in a `TestSecrets` folder.
 
 Interfaces of `vigil-servicemap` for later packages (P-12):
@@ -110,7 +113,7 @@ Interfaces of `vigil-servicemap` for later packages (P-12):
 - P-16 (built): `ServiceMapService.match`, `relation`, `dependents`, `affectedServices`, `component`, `service`, `currentGeneration`.
 - P-18 (built): `ServiceMapService.target`; the key check of part 5 against part 4 (target keys in the service map against runner grants, DM-R-60).
 - P-24 (built): `ServiceMapService.target`.
-- P-38: `ServiceMapService.currentGeneration`, `services`, `components`, `importFile`; the reaction of `vigil-setup` to `ServiceMapImported`.
+- P-38 (built): `ServiceMapService.currentGeneration`, `services`, `components`, `importFile` (with the nesting limit of BP-A-39); the readiness gaps are derived on every read, so `vigil-setup` has no reaction to `ServiceMapImported` (CTX-D-109 (2)).
 
 Interfaces of `vigil-incidents` for later packages (P-14):
 
@@ -134,7 +137,7 @@ Interfaces of `vigil-routing` for later packages (P-15):
 - P-22: `escalationPolicy` (the Escalation step).
 - P-25 (built), P-29: `evaluation`, `evaluations` (the rule of an assignment).
 - P-36: `evaluate` with `TEST_REPLAY`, `ruleSetRevision` (DM-R-28).
-- P-38: `ruleSet`, `saveRuleSet` (`FORBIDDEN`, `CONFLICT`, `INVALID` with `problems` and `places`; `IllegalArgumentException` → 400 `bad_request`), `escalationPolicy`, `RoutingField` (`displayName`, `allowedValues`, `operators`).
+- P-38 (built): `ruleSet`, `saveRuleSet` (`FORBIDDEN`, `CONFLICT`, `INVALID` with `problems` and `places`; `IllegalArgumentException` → 400 `bad_request`), `escalationPolicy`, `RoutingField` (`displayName`, `allowedValues`, `operators`).
 - Test support: `RoutingFixture`.
 
 Interfaces of `vigil-correlation` for later packages (P-16):
@@ -202,6 +205,7 @@ Folders of `vigil-web` for later packages (P-37):
 
 - P-37 (built): `web/src/editor/` the workflow editor (DC-S06 viewing and editing: the content model and the undo stack, the entry checks, auto layout with `elkjs`, the editing canvas on the run canvas's step cards, the palette, the top bar and the parameter panel); P-45 adds the test replay, publish and versions screens to it.
 - P-45 (built): `web/src/editor/` the rest of DC-S06: "Test replay", "Publish" and "Versions" in the top bar; the validation display (`Problems.tsx`: the Problems list and the red outlines); the test replay dialog (`ReplayDialog.tsx`) and panel (`ReplayPanel.tsx`, on the topic `test-replay:{id}` in `live/useLiveTopics.ts`); the Versions panel with rollback (`VersionsPanel.tsx`).
+- P-38 (built): `web/src/routing/` the routing rules screen (DC-S08: the rule cards, the rule forms on P-37's comparison row with `ROUTING_FIELDS`, the save with its problems by place) and `web/src/setup/` the setup screen (DC-S07: the source cards with the connection test and the address edit, the service map part with the import, the readiness gaps; polled every 3 s).
 
 ## Local installation
 
@@ -224,7 +228,7 @@ Files under `~/.vigil-local/{project}/` (`VIGIL_LOCAL_HOME` replaces `~/.vigil-l
 
 `reset` is the control panel's "Reset" (AR-B-03; `deploy/local/control_reset.py`): it signs in as `operator`, presses "Reset" and waits (at most 120 s) for its result, printing the status line; it exits 0 when the reset completed. The control panel clears all four faults and waits until no lab alert fires plus 12 s while it makes a new tenant with the seed bundle built from the data and values in its image and the mounted values; the alias moves last. The earlier tenant stays, not active. `state/bundle.zip`, `seed-import.json` and `tenant.json` keep what `up` made.
 
-`e2e` runs the Playwright tests of `tests/e2e/` in the container `e2e` (image `vigil/e2e:local`, built by `deploy/images.sh --local` from the pinned Playwright image with its `node_modules`): first every test tagged neither `@ai-down`, `@storm`, `@control`, `@live` nor `@editor`, then, with `claude-fake` and `openai-fake` stopped, the tests tagged `@ai-down`; a suite name selects the tests tagged `@{suite}` (Example: `deploy/local.sh e2e smoke`). The tests without `@storm` expect a tenant that has had no storm: run them right after `up` or `reset`. The tests tagged `@storm` (the incident list during a storm) run only with the suite `storm`, alongside the storm driver, through `tests/acceptance/storm/with-playwright.sh` (below). The container hides the host's `tests/e2e/node_modules` (made by the Maven build's lint of `tests/e2e/`) with a `tmpfs`, so Playwright sees only the image's own. Every fake lists the calls it received at `GET /_fakes/calls` (and `jira-fake` its issues at `GET /_fakes/issues`); The tests tagged `@control` (the control panel: SB-T-05's "Clear all faults" after a storm and five resets in a row, about 10 minutes) run only with the suite `control` (`deploy/local.sh e2e control`). The tests tagged `@editor` (the workflow editor of P-37 and P-45: SB-D02 steps 1, 4 and 9, the Problems list and the editor's look, after a reset through the control panel) run only with the suite `editor` (`deploy/local.sh e2e editor`). The tests tagged `@local` need the local installation (the smoke suite, the page of a host with no alias); they run locally as before and are left out against the demo installation. The test tagged `@live` (AR-SP-01 with `vigil-app`) runs only against the demo installation (`tests/acceptance/demo-host/storm.sh --live`). The base addresses come from `VIGIL_BASE_URL`, `VIGIL_CONTROL_URL` and `VIGIL_JIRA_URL` (defaults: the local installation's names and the Jira fake). `.github/workflows/e2e.yml` runs, on pull requests labelled `e2e`, `up`, then `e2e` (every suite but `@storm` and `@control`), then `with-playwright.sh --mode immediate`, then `e2e control`.
+`e2e` runs the Playwright tests of `tests/e2e/` in the container `e2e` (image `vigil/e2e:local`, built by `deploy/images.sh --local` from the pinned Playwright image with its `node_modules`): first every test tagged neither `@ai-down`, `@storm`, `@control`, `@live`, `@editor` nor `@setup`, then, with `claude-fake` and `openai-fake` stopped, the tests tagged `@ai-down`; a suite name selects the tests tagged `@{suite}` (Example: `deploy/local.sh e2e smoke`). The tests without `@storm` expect a tenant that has had no storm: run them right after `up` or `reset`. The tests tagged `@storm` (the incident list during a storm) run only with the suite `storm`, alongside the storm driver, through `tests/acceptance/storm/with-playwright.sh` (below). The container hides the host's `tests/e2e/node_modules` (made by the Maven build's lint of `tests/e2e/`) with a `tmpfs`, so Playwright sees only the image's own. Every fake lists the calls it received at `GET /_fakes/calls` (and `jira-fake` its issues at `GET /_fakes/issues`); The tests tagged `@control` (the control panel: SB-T-05's "Clear all faults" after a storm and five resets in a row, about 10 minutes) run only with the suite `control` (`deploy/local.sh e2e control`). The tests tagged `@editor` (the workflow editor of P-37 and P-45: SB-D02 steps 1, 4 and 9, the Problems list and the editor's look, after a reset through the control panel) run only with the suite `editor` (`deploy/local.sh e2e editor`). The tests tagged `@setup` (the setup and routing rules screens of P-38: SB-D01 and the routing rules refusals and save, after a reset through the control panel; the import uses `tests/e2e/fixtures/02-service-map.yaml`, a copy of `docs/31-demo-data/02-service-map.yaml` kept equal by `tools/test_e2e_fixtures.py`) run only with the suite `setup` (`deploy/local.sh e2e setup`). The tests tagged `@local` need the local installation (the smoke suite, the page of a host with no alias); they run locally as before and are left out against the demo installation. The test tagged `@live` (AR-SP-01 with `vigil-app`) runs only against the demo installation (`tests/acceptance/demo-host/storm.sh --live`). The base addresses come from `VIGIL_BASE_URL`, `VIGIL_CONTROL_URL` and `VIGIL_JIRA_URL` (defaults: the local installation's names and the Jira fake). `.github/workflows/e2e.yml` runs, on pull requests labelled `e2e`, `up`, then `e2e` (every suite but `@storm` and `@control`), then `with-playwright.sh --mode immediate`, then `e2e control`.
 
 `deploy/images.sh --test` builds the images that tests use, after pulling the pinned third-party images of `deploy/local/compose.yaml` (with retries; not the optional Ollama image of `vigil-embed`): `vigil/demo-lab:local` (the five lab hosts, `demo/lab/`), `vigil/demo-faults:local` (`demo/faults/`), `vigil/lab-zabbix-provision:local` (`demo/monitoring/provision/`), `vigil/recorder:local` (`dev/recorder/`), `vigil/storm-spike:local` (`spikes/storm-timing/`) and `vigil/sse-probe:local` (`spikes/sse-probe/`). `deploy/images.sh --test --java` builds only `vigil/demo-lab:local`, the image the Java tests use, pulling only the base images of its Dockerfile. `deploy/images.sh --local` builds `vigil/vigil-app:local` (from `app/target/vigil-app.jar`), `vigil/demo-control:local` (from `demo/control/target/demo-control.jar`), `vigil/dev-fakes:local`, `vigil/e2e:local` and the storm driver `vigil/storm-driver:local`. It is the only way to build local images: it passes the proxy variables and the CA bundle the build needs.
 

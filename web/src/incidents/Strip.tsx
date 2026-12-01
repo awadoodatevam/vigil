@@ -9,14 +9,49 @@ const HEALTH: Record<string, string> = {
   disconnected: "Disconnected",
 };
 
+/** The click parts that decide whether the link opens the screen itself. */
+interface Click {
+  button: number;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  altKey: boolean;
+  preventDefault: () => void;
+}
+
+/**
+ * Item (3)'s link: a plain main-button click opens the setup screen without a page load; a modified click (Ctrl, Cmd,
+ * Shift or Alt) or another button keeps the browser's own handling, so the link can open in a new tab.
+ */
+export function openOnPlainClick(
+  event: Click,
+  onOpenSetup: (() => void) | undefined,
+): void {
+  if (
+    onOpenSetup === undefined ||
+    event.button !== 0 ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.altKey
+  ) {
+    return;
+  }
+  event.preventDefault();
+  onOpenSetup();
+}
+
 export function Strip({
   strip,
   now,
   zone,
+  onOpenSetup,
 }: {
   strip: AlertStrip;
   now?: Date;
   zone?: string;
+  /** Opens the setup screen without a page load (item (3)'s link, CTX-D-085 (7)). */
+  onOpenSetup?: () => void;
 }) {
   const { sources } = strip;
   const received = strip.received_last_10_minutes;
@@ -54,7 +89,13 @@ export function Strip({
         <span className={styles.label}>{"Monitoring: "}</span>
         <span className={styles.health}>
           <span className={styles.dot} aria-hidden="true" />
-          {sources.healthy} of {sources.total} sources healthy
+          <a
+            href="/setup"
+            className={styles.setupLink}
+            onClick={(event) => openOnPlainClick(event, onOpenSetup)}
+          >
+            {sources.healthy} of {sources.total} sources healthy
+          </a>
         </span>
         {sources.not_healthy.map((source) => (
           <span key={source.source_key} className={styles.source}>

@@ -1,0 +1,311 @@
+/* The routing rules screen of docs/45-visual-design.md (VD-S-12): the heading row with "Refresh" (VD-S-08's), the
+   header card (VD-C-45), the rule cards (VD-C-46) and the rule forms (VD-C-47). */
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-2) var(--vd-space-4);
+  margin: 0 0 var(--vd-space-4);
+}
+
+.headingRow > h1 {
+  margin: 0;
+}
+
+/* "Refresh": the secondary button (VD-C-09). */
+.refresh {
+  padding: 9px var(--vd-space-4);
+  font: inherit;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.refresh:hover {
+  background: var(--vd-gray-25);
+}
+
+.refresh:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Small buttons (as in VD-C-30): secondary and primary. */
+.small,
+.primary {
+  min-width: 32px;
+  padding: 5px var(--vd-space-3);
+  font: inherit;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.small {
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.small:hover {
+  background: var(--vd-gray-25);
+}
+
+.primary {
+  color: #ffffff;
+  background: var(--vd-accent-500);
+  border-color: var(--vd-accent-500);
+}
+
+.primary:hover {
+  background: var(--vd-accent-600);
+}
+
+.small:disabled,
+.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The header card and the rules, one column, 16px apart (VD-L-10). */
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+}
+
+.loadingCard,
+.card {
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.card {
+  padding: 14px var(--vd-space-5);
+}
+
+/* VD-C-45: the header card. */
+.card.header {
+  padding: var(--vd-space-4) var(--vd-space-5);
+}
+
+.explanation {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+.revision {
+  margin: 6px 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.time {
+  font-family: var(--vd-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2);
+  margin-top: var(--vd-space-3);
+}
+
+.saved {
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-green-700);
+}
+
+/* A problem or an action-failed line (VD-C-15): 4px under its field, one line each. */
+.problem {
+  margin: var(--vd-space-1) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-red-700);
+}
+
+/* VD-C-46: the rule card. */
+.first {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.position {
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-accent-700);
+  background: var(--vd-accent-50);
+  border-radius: var(--vd-radius-pill);
+}
+
+.name {
+  font-size: var(--vd-size-15);
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--vd-space-2);
+}
+
+.lines > p {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.lines > p.always,
+.always {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text-2);
+}
+
+/* VD-C-47: the rule form, its fields 14px apart as panel fields (VD-C-33). */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.fieldLabel {
+  padding: 0;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-gray-700);
+}
+
+.input {
+  width: 100%;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-gray-500);
+  border-radius: var(--vd-radius-sm);
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: var(--vd-accent-500);
+}
+
+.nameInput {
+  max-width: 480px;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  border: 1px solid var(--vd-border-2);
+  border-radius: var(--vd-radius-sm);
+}
+
+.field > .box + .box,
+.field > .box + div {
+  margin-top: 2px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vd-space-3) var(--vd-space-4);
+}
+
+.severity {
+  width: 120px;
+}
+
+/* "Owner" and "Team" or "Fallback team": at least 240px, otherwise as wide as the longest option (VD-C-47 v1.9). */
+.wide {
+  min-width: 240px;
+}
+
+.wide > .input {
+  width: auto;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px var(--vd-space-4);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--vd-space-2);
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--vd-accent-500);
+}
+
+.ruleControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--vd-space-2);
+  padding-top: var(--vd-space-3);
+  border-top: 1px solid var(--vd-border-2);
+}

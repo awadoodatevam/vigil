@@ -41,6 +41,8 @@ export interface SignedInLayoutProps {
   topics: readonly string[];
   /** Whether the page shows the interrupted line (DC-U-08). */
   live: boolean;
+  /** Query keys whose last successful read also counts as the line's "Last update" (P-38: polled reads). */
+  updateKeys?: readonly QueryKey[];
   children: ReactNode;
 }
 
@@ -133,7 +135,11 @@ function SignedIn(props: SignedInProps) {
           signOutFailure={signOutFailure}
         />
       )}
-      {lineShown && <InterruptedLine keys={queriesOf(props.topics)} />}
+      {lineShown && (
+        <InterruptedLine
+          keys={[...queriesOf(props.topics), ...(props.updateKeys ?? [])]}
+        />
+      )}
       <main className={styles.content}>{props.children}</main>
     </InterruptedContext>
   );
