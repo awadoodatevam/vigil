@@ -14,7 +14,7 @@ test(
     ).toBeVisible();
     const header = page.getByRole("banner");
     await expect(header).toHaveText(
-      /^TechfinityJazzIncidentsDashboardWorkflowRouting rulesSetupTimes in UTC\+05:00Demo PresenterSign out$/,
+      /^TechfinityJazzIncidentsDashboardWorkflowRouting rulesAI settingsSetupAudit trailTimes in UTC\+05:00Demo PresenterSign out$/,
     );
     const current = header.getByRole("link", { name: "Incidents" });
     await expect(current).toHaveAttribute("aria-current", "page");
