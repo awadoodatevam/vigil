@@ -87,7 +87,7 @@ test("DC-U-04 the Dashboard item opens the dashboard and is marked", async ({
   await expect(page).toHaveURL(/\/incidents$/);
   const header = page.getByRole("banner");
   await expect(header).toHaveText(
-    /^TechfinityJazzIncidentsDashboardWorkflowRouting rulesSetupTimes in UTC\+05:00Demo PresenterSign out$/,
+    /^TechfinityJazzIncidentsDashboardWorkflowRouting rulesAI settingsSetupAudit trailTimes in UTC\+05:00Demo PresenterSign out$/,
   );
   await header.getByRole("link", { name: "Dashboard" }).click();
   await expect(page).toHaveURL(/\/dashboard$/);

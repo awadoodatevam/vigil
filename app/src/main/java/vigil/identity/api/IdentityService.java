@@ -32,6 +32,9 @@ public interface IdentityService {
 
   Optional<UserView> user(TenantId tenantId, UUID userId);
 
+  /** Every user of the tenant, active or not, by username (AR-I-82). */
+  List<UserView> users(TenantId tenantId);
+
   Optional<UserView> userByUsername(TenantId tenantId, Key username);
 
   Optional<TeamView> team(TenantId tenantId, Key teamKey);

@@ -28,6 +28,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import vigil.aigateway.AiFixture;
+import vigil.aigateway.api.AiGatewayService;
 import vigil.aigateway.api.AiTask;
 import vigil.aigateway.api.TaskProviderChanged;
 import vigil.knowledge.api.EmbeddingState;
@@ -280,6 +281,25 @@ class ReembeddingIT {
     publish(f.tenant, AiTask.SL_T_1, "openai-embed");
     awaitPublications();
     assertThat(settingsRow(f)).isEqualTo(before);
+  }
+
+  @Test
+  @Order(9)
+  @DisplayName("DM-E72-R1 a saved SL-T-3 change starts re-embedding after the commit")
+  void savedChange() {
+    KnowledgeFixture f = tenant();
+    TestEmbedding.shared().stop();
+    try {
+      app.context()
+          .getBean(AiGatewayService.class)
+          .saveTaskAssignment(f.tenant, Ids.newId(), AiTask.SL_T_3, List.of("openai-embed"));
+      await(() -> reembeddingToward(f, "openai-embed"));
+      assertThat(f.settings().embeddingProviderKey()).isEqualTo("local-embed");
+      await(() -> reembedding.workerThread(f.tenant).isPresent());
+      awaitWorkerEnded(f.tenant);
+    } finally {
+      TestEmbedding.shared().start();
+    }
   }
 
   private static List<Map<String, Object>> settingsRow(KnowledgeFixture f) {

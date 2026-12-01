@@ -13,7 +13,9 @@ export const NAVIGATION = [
   { label: "Dashboard", path: "/dashboard" },
   { label: "Workflow", path: "/workflow" },
   { label: "Routing rules", path: "/routing" },
+  { label: "AI settings", path: "/ai" },
   { label: "Setup", path: "/setup" },
+  { label: "Audit trail", path: "/audit" },
 ] as const;
 
 export interface HeaderProps {

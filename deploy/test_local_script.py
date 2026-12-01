@@ -7,6 +7,7 @@ whose arguments contain this text exits 1).
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -155,18 +156,21 @@ def stop_start(calls):
     return [call[len(COMPOSE) :] for call in calls if call[len(COMPOSE) : len(COMPOSE) + 1] in (["stop"], ["start"])]
 
 
+ALONE = "^(?=.*@ai-down)(?!.*(@storm|@control|@live|@editor|@setup))"
+
+
 def test_e2e_stops_the_ai_fakes(local):
     """BP-R-28 e2e stops claude-fake and openai-fake around the @ai-down run and starts them again."""
     result, calls = local("e2e", STUB_LIST="  [chromium] › a.spec.ts:3:1 › x @ai-down\nTotal: 1 test in 1 file")
     assert result.returncode == 0, result.stdout + result.stderr
     assert playwright_runs(calls) == [
         ["--grep-invert", "@ai-down|@storm|@control|@live|@editor|@setup"],
-        ["--list", "--grep", "@ai-down"],
-        ["--grep", "@ai-down"],
+        ["--list", "--grep", ALONE],
+        ["--grep", ALONE],
     ]
     assert stop_start(calls) == [["stop", "claude-fake", "openai-fake"], ["start", "claude-fake", "openai-fake"]]
     stop = calls.index([*COMPOSE, "stop", "claude-fake", "openai-fake"])
-    run = calls.index([*PW, "--grep", "@ai-down"])
+    run = calls.index([*PW, "--grep", ALONE])
     start = calls.index([*COMPOSE, "start", "claude-fake", "openai-fake"])
     assert stop < run < start
     assert (local.home / "vigil-local" / "e2e").is_dir()
@@ -174,7 +178,7 @@ def test_e2e_stops_the_ai_fakes(local):
 
 def test_e2e_restarts_after_a_failure(local):
     """BP-R-28 the AI fakes are started again when the @ai-down run fails, and the exit status is 1."""
-    result, calls = local("e2e", STUB_LIST="Total: 3 tests in 2 files", STUB_FAIL="@ai-down")
+    result, calls = local("e2e", STUB_LIST="Total: 3 tests in 2 files", STUB_FAIL=ALONE)
     assert result.returncode == 1
     assert stop_start(calls) == [["stop", "claude-fake", "openai-fake"], ["start", "claude-fake", "openai-fake"]]
 
@@ -183,7 +187,7 @@ def test_e2e_first_run_failure(local):
     """BP-R-28 a failed first run gives exit status 1 and the @ai-down run still runs."""
     result, calls = local("e2e", STUB_LIST="Total: 1 test in 1 file", STUB_FAIL="--grep-invert")
     assert result.returncode == 1
-    assert ["--grep", "@ai-down"] in playwright_runs(calls)
+    assert ["--grep", ALONE] in playwright_runs(calls)
 
 
 def test_e2e_without_ai_down_tests(local):
@@ -192,7 +196,7 @@ def test_e2e_without_ai_down_tests(local):
     assert result.returncode == 0, result.stdout + result.stderr
     assert playwright_runs(calls) == [
         ["--grep-invert", "@ai-down|@storm|@control|@live|@editor|@setup"],
-        ["--list", "--grep", "@ai-down"],
+        ["--list", "--grep", ALONE],
     ]
     assert stop_start(calls) == []
 
@@ -217,6 +221,29 @@ def test_e2e_storm_suite(local):
         ["--grep-invert", "@ai-down", "--grep", "@storm"],
         ["--list", "--grep", "(?=.*@ai-down)(?=.*@storm)"],
     ]
+
+
+def test_e2e_ai_down_without_suite_leaves_the_suites_out(local):
+    """BP-W-02 without a suite, the @ai-down part runs only the @ai-down tests of none of the left-out suites (P-39)."""
+    result, calls = local("e2e", STUB_LIST="Total: 1 test in 1 file")
+    assert result.returncode == 0, result.stdout + result.stderr
+    runs = playwright_runs(calls)
+    assert runs[-1] == ["--grep", ALONE]
+    pattern = re.compile(ALONE)
+    assert pattern.search("chromium deep-dives.spec.ts SL-A2-05 SB-D03 @storm @ai-down") is None
+    assert pattern.search("chromium setup.spec.ts x @setup @ai-down") is None
+    assert pattern.search("chromium a.spec.ts x @ai-down") is not None
+    assert pattern.search("chromium a.spec.ts x @smoke") is None
+
+
+def test_e2e_storm_suite_runs_the_deep_dives(local):
+    """BP-W-02 with the suite storm, the @ai-down part runs the tests tagged both @storm and @ai-down (P-39)."""
+    result, calls = local("e2e", "storm", STUB_LIST="Total: 21 tests in 1 file")
+    assert result.returncode == 0, result.stdout + result.stderr
+    pattern = "(?=.*@ai-down)(?=.*@storm)"
+    assert playwright_runs(calls)[-1] == ["--grep", pattern]
+    assert re.search(pattern, "chromium deep-dives.spec.ts SL-A2-05 SB-D03 @storm @ai-down")
+    assert stop_start(calls) == [["stop", "claude-fake", "openai-fake"], ["start", "claude-fake", "openai-fake"]]
 
 
 def test_e2e_makes_the_node_modules_mount_point(local):
@@ -301,7 +328,7 @@ def test_e2e_leaves_out_live(local):
     assert result.returncode == 0, result.stdout + result.stderr
     first = playwright_runs(calls)[0]
     assert first[0] == "--grep-invert" and "@live" in first[1].split("|")
-    assert not any("@live" in " ".join(run) for run in playwright_runs(calls)[1:])
+    assert not any(re.search(run[-1], "chromium live.spec.ts x @live @ai-down") for run in playwright_runs(calls)[1:])
 
 
 def test_up_prints_the_control_panel_address(tmp_path):

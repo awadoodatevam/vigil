@@ -657,12 +657,15 @@ e2e() {
   if [ ! -d "$base/$PROJECT/e2e" ]; then
     mkdir -p "$base/$PROJECT/e2e"
   fi
-  local status=0 pattern=@ai-down listing count
+  # The suites a run without a suite leaves out; its @ai-down part runs only the @ai-down tests of none of them (P-39).
+  local left_out="@storm|@control|@live|@editor|@setup"
+  local status=0 pattern listing count
   if [ -n "$suite" ]; then
     playwright --grep-invert @ai-down --grep "@$suite" || status=1
     pattern="(?=.*@ai-down)(?=.*@$suite)"
   else
-    playwright --grep-invert "@ai-down|@storm|@control|@live|@editor|@setup" || status=1
+    playwright --grep-invert "@ai-down|$left_out" || status=1
+    pattern="^(?=.*@ai-down)(?!.*($left_out))"
   fi
   listing=$(playwright --list --grep "$pattern" 2>&1 || true)
   count=$(printf '%s\n' "$listing" | sed -n 's/^Total: \([0-9][0-9]*\) test.*/\1/p' | head -n 1)

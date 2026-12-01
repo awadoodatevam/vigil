@@ -55,7 +55,7 @@ Interfaces of the platform modules for later packages (P-08):
 - P-09: `TenantService.resolveHost`, `settings`, `logo`; `IdentityService.login`, `authenticate`, `logout`, `hasPermission`, `user`.
 - P-11: `TenantService.createTenant`, `markReady`, `markFailed`, `setAlias`; `TenantImport` and `IdentityImport` (their problems lists become the part's `error`).
 - P-13 to P-24: `AuditService.append` inside their transactions; `TenantService.activeTenants` and their own `TenantAliasChanged` listeners; `IdentityService.team`, `isMember`, `teamMembers`.
-- P-39: `AuditService.query`.
+- P-39 (built): `AuditService.query` (AR-I-81); `IdentityService.users` (AR-I-82).
 
 Interfaces of `vigil-connectors` for later packages (P-10):
 
@@ -76,6 +76,7 @@ Interfaces of `vigil-api` for later packages (P-09):
 - P-35 (built): AR-I-40 to AR-I-46 and AR-I-50; the live update producer of the topic `workflow`.
 - P-36 (built): AR-I-47 to AR-I-49; the live update producer of the topic `test-replay` (test-mode run events and `TestReplayFinished`).
 - P-38 (built): `RoutingController` (AR-I-55, AR-I-56) and `SetupController` (AR-I-70 to AR-I-75, the multipart import AR-I-74).
+- P-39 (built): `AiSettingsController` (AR-I-60 to AR-I-64), `AuditController` (AR-I-81, AR-I-82; the opaque cursors of `PageCursor`), AR-I-26 and AR-I-25's `rerun_running` on `SectionsController`.
 - P-28: the operations AR-I-10 to AR-I-16, the cookies `vigil_session` and `vigil_csrf`, the header `X-Vigil-CSRF` and the default messages of AR-I-03.
 - Test support: `VigilTestApp.start(database, extraArgs, configurations)`, `ApiClient` (requests with their own `Host` header, and streams read line by line) and `TestTenants` (`ready` tenants with users, teams and a host alias); `ApiFixture` (the application of `EngineWakeIT` with users, the storm and the workspace helpers); `ApprovalApiFixture` (the application of `ActionsEngineIT` with a `MutableClock` and the Approval helpers).
 
@@ -182,19 +183,23 @@ Interfaces of `vigil-diagnostics` for later packages (P-18):
 - P-36: `DiagnosticsService.results` (DM-R-49).
 - Test support: `DiagnosticsFixture`.
 
+Interfaces of `vigil-ai-gateway` (P-19, P-20):
+
+- P-39 (built): `AiGatewayService.settings` (DC-S09-02, DC-S09-03), `saveTaskAssignment` (DC-TX-11's refusals as `INVALID` with `problems`; an unknown key `IllegalArgumentException`; one `configuration_changed` event per changed save; `TaskProviderChanged` for a changed SL-T-3 provider), `saveDataRouting` (one event for the changed categories), `usageSummary` and `usageRecords` (DC-S09-04, DC-S09-05).
+
 Interfaces of `vigil-knowledge` for later packages (P-20):
 
 - P-23: `KnowledgeService.pastIncidents` (the seeded history, DM-R-52, DM-R-53).
 - P-24 (built): `KnowledgeService.latestSearchResult` (DM-E66-R2) and `pastIncident`; the key check of part 8 against part 14 (action keys).
 - P-36: `KnowledgeService.latestSearchResult` (DM-R-48).
-- P-39: `TaskProviderChanged` starts re-embedding; `KnowledgeService.settings` (the embedding state).
+- P-39 (built): `TaskProviderChanged`, published by `AiGatewayService.saveTaskAssignment`, starts re-embedding; `KnowledgeService.settings` (the embedding state) and `pastIncidents` (AR-I-60).
 - Test support: `TestEmbedding`, `KnowledgeFixture`.
 
 Interfaces of `vigil-investigation` for later packages (P-20):
 
 - P-21, P-22: `InvestigationService.summaryForMessage` (DM-E69-R2).
 - P-43 (built), P-29: `InvestigationService.latestAccepted`, `results`, `latestSummary` (DC-S03-09).
-- P-39: `InvestigationService.requestRerun` (refusals `NOT_FOUND`, `REFUSED` `not_rerunnable`).
+- P-39 (built): `InvestigationService.requestRerun` (refusals `NOT_FOUND`, `REFUSED` `not_rerunnable`; AR-I-26) and `rerunRunning` (true while a re-run thread of the incident is alive; AR-I-25's `rerun_running`).
 - Test support: `InvestigationFixture`.
 
 Interfaces of `vigil-actions` for later packages (P-24):
@@ -206,6 +211,7 @@ Folders of `vigil-web` for later packages (P-37):
 - P-37 (built): `web/src/editor/` the workflow editor (DC-S06 viewing and editing: the content model and the undo stack, the entry checks, auto layout with `elkjs`, the editing canvas on the run canvas's step cards, the palette, the top bar and the parameter panel); P-45 adds the test replay, publish and versions screens to it.
 - P-45 (built): `web/src/editor/` the rest of DC-S06: "Test replay", "Publish" and "Versions" in the top bar; the validation display (`Problems.tsx`: the Problems list and the red outlines); the test replay dialog (`ReplayDialog.tsx`) and panel (`ReplayPanel.tsx`, on the topic `test-replay:{id}` in `live/useLiveTopics.ts`); the Versions panel with rollback (`VersionsPanel.tsx`).
 - P-38 (built): `web/src/routing/` the routing rules screen (DC-S08: the rule cards, the rule forms on P-37's comparison row with `ROUTING_FIELDS`, the save with its problems by place) and `web/src/setup/` the setup screen (DC-S07: the source cards with the connection test and the address edit, the service map part with the import, the readiness gaps; polled every 3 s).
+- P-39 (built): `web/src/ai/` the AI settings screen (DC-S09: the provider blocks with their saves and the SL-T-3 confirmation, the data routing table, the usage tables, the usage log filtered by `request_group_id`) and `web/src/audit/` the audit trail screen (DC-S11: the filters, the rows and their details with the differing lines marked); the re-run control and the usage link of DC-S03-09 in `web/src/workspace/Investigation.tsx`.
 
 ## Local installation
 
@@ -248,7 +254,7 @@ The Playwright suite `storm` (the incident list while the storm builds, P-28) ru
 tests/acceptance/storm/with-playwright.sh [--mode immediate|script] [--project NAME]
 ```
 
-It starts `deploy/local.sh e2e storm` in the background, waits (at most `VIGIL_STORM_READY_WAIT`, default 180 s) until the suite's first test has signed in (the marker `~/.vigil-local/{project}/e2e/storm-ready`), then runs `run.sh --mode {mode} --acts {acts}` (default mode `immediate`; `--acts pages` in mode `immediate`, so the suite's mobile tests acknowledge and approve, and `--acts driver` in mode `script`), and exits 0 only when both pass; when one fails it stops the other (the suite's `e2e` container is removed). The suite's test signs in again after the driver's reset ends its session.
+It starts `deploy/local.sh e2e storm` in the background, waits (at most `VIGIL_STORM_READY_WAIT`, default 180 s) until the suite's first test has signed in (the marker `~/.vigil-local/{project}/e2e/storm-ready`), then runs `run.sh --mode {mode} --acts {acts}` (default mode `immediate`; `--acts pages` in mode `immediate`, so the suite's mobile tests acknowledge and approve, and `--acts driver` in mode `script`), and exits 0 only when both pass; when one fails it stops the other (the suite's `e2e` container is removed). The suite's test signs in again after the driver's reset ends its session. When the driver has ended the script writes `storm-driver-done` (exit 0) or `storm-driver-failed` beside `storm-ready`; the deep-dive tests of P-39 (`tests/e2e/deep-dives.spec.ts`, tagged `@storm` and `@ai-down`: SB-D03 to SB-D06 on the AI settings and audit trail screens) run in the suite's `@ai-down` part, after the storm tests and with `claude-fake` and `openai-fake` stopped, and wait for that marker; `deploy/local.sh e2e` without a suite leaves them out.
 
 The storm timing spike (SB-T-01, development run) runs against the lab that is up:
 

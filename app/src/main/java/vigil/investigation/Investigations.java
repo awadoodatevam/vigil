@@ -73,7 +73,10 @@ class Investigations implements InvestigationService {
   private final AuditService audit;
   private final TransactionTemplate tx;
   private final Clock clock;
-  private final Map<UUID, Thread> reruns = new HashMap<>();
+  private final Map<UUID, Rerun> reruns = new HashMap<>();
+
+  /** A re-run's tenant, incident and thread (P-39 spec Section 6.5). */
+  private record Rerun(TenantId tenantId, UUID incidentId, Thread thread) {}
 
   Investigations(
       InvestigationRecords records,
@@ -329,7 +332,7 @@ class Investigations implements InvestigationService {
                   }
                 });
     synchronized (reruns) {
-      reruns.put(group, thread);
+      reruns.put(group, new Rerun(tenantId, incidentId, thread));
     }
     thread.start();
     return group;
@@ -338,7 +341,20 @@ class Investigations implements InvestigationService {
   /** The thread of a re-run, kept after it ended (for tests). */
   Optional<Thread> rerunThread(UUID requestGroupId) {
     synchronized (reruns) {
-      return Optional.ofNullable(reruns.get(requestGroupId));
+      return Optional.ofNullable(reruns.get(requestGroupId)).map(Rerun::thread);
+    }
+  }
+
+  @Override
+  public boolean rerunRunning(TenantId tenantId, UUID incidentId) {
+    required(tenantId, incidentId);
+    synchronized (reruns) {
+      return reruns.values().stream()
+          .anyMatch(
+              rerun ->
+                  rerun.tenantId().equals(tenantId)
+                      && rerun.incidentId().equals(incidentId)
+                      && rerun.thread().isAlive());
     }
   }
 

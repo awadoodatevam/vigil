@@ -3,7 +3,9 @@
 # driver's mode into the run folder (storm-mode, P-29 spec Section 6.11 item 3), starts deploy/local.sh e2e storm, waits
 # until its test has signed in (the marker storm-ready in the run folder), then runs tests/acceptance/storm/run.sh with
 # --acts pages in mode immediate (the pages acknowledge and approve) and --acts driver in mode script (P-30 spec
-# Section 6.10 item 2); exits 0 only when both pass.
+# Section 6.10 item 2); after the driver exits it writes storm-driver-done (exit 0) or storm-driver-failed into the
+# run folder, which the deep-dive tests of the suite wait for (P-39 spec Section 6.9 item 4); exits 0 only when both
+# pass.
 #   tests/acceptance/storm/with-playwright.sh [--mode immediate|script] [--project NAME]
 # Runs with macOS's bash 3.2: no empty arrays under set -u.
 set -euo pipefail
@@ -49,7 +51,9 @@ if [ ! -f "$base/$project/state/values-file" ]; then
 fi
 
 marker="$base/$project/e2e/storm-ready"
-rm -f "$marker"
+done_marker="$base/$project/e2e/storm-driver-done"
+failed_marker="$base/$project/e2e/storm-driver-failed"
+rm -f "$marker" "$done_marker" "$failed_marker"
 mkdir -p "$base/$project/e2e"
 printf '%s\n' "$mode" > "$base/$project/e2e/storm-mode"
 
@@ -86,9 +90,11 @@ if [ "$mode" = script ]; then
   acts=driver
 fi
 if ! tests/acceptance/storm/run.sh --mode "$mode" --acts "$acts" --project "$project"; then
+  : > "$failed_marker"
   stop_suite
   exit 1
 fi
+: > "$done_marker"
 
 if wait "$suite"; then
   exit 0

@@ -281,6 +281,7 @@ export function investigation(
       requested_by: null,
     },
     summary: { text: "Subscriber DB /data is full.", source: "ai" },
+    rerun_running: false,
     ...over,
   };
 }

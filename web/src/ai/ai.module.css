@@ -1,0 +1,521 @@
+/* The AI settings screen of docs/45-visual-design.md (VD-S-13): the heading row (VD-S-08), the sections of VD-L-11,
+   the provider blocks (VD-C-48, VD-C-49), the data routing table (VD-C-50), the usage tables (VD-C-51) and the usage
+   log (VD-C-52). */
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-2) var(--vd-space-4);
+  margin: 0 0 var(--vd-space-4);
+}
+
+.headingRow > h1 {
+  margin: 0;
+}
+
+/* "Refresh": the secondary button (VD-C-09). */
+.refresh {
+  padding: 9px var(--vd-space-4);
+  font: inherit;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.refresh:hover {
+  background: var(--vd-gray-25);
+}
+
+.refresh:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The four sections, 16px apart, each an h2 in the section heading role with 12px below it (VD-L-11). */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+}
+
+.section {
+  min-width: 0;
+}
+
+.heading {
+  margin: 0 0 var(--vd-space-3);
+  font-size: var(--vd-size-16);
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+}
+
+.loadingCard,
+.card,
+.tableCard {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.card {
+  padding: var(--vd-space-4) var(--vd-space-5);
+}
+
+.tableCard {
+  overflow-x: auto;
+}
+
+/* Small buttons (as in VD-C-30): secondary and primary. */
+.small,
+.primary {
+  min-width: 32px;
+  padding: 5px var(--vd-space-3);
+  font: inherit;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.small {
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.small:hover {
+  background: var(--vd-gray-25);
+}
+
+.primary {
+  color: #ffffff;
+  background: var(--vd-accent-500);
+  border-color: var(--vd-accent-500);
+}
+
+.primary:hover {
+  background: var(--vd-accent-600);
+}
+
+.small:disabled,
+.primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* VD-C-48: the provider order block. */
+.taskName {
+  margin: 0;
+  font-size: var(--vd-size-15);
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.allowed {
+  margin: var(--vd-space-1) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.list {
+  margin: var(--vd-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.providerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: var(--vd-space-2) 0;
+}
+
+.providerRow + .providerRow {
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.providerName {
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+/* The location tag: the stage chip (VD-C-07). */
+.tag {
+  display: inline-block;
+  padding: 2px var(--vd-space-2);
+  font-size: var(--vd-size-12);
+  font-weight: 600;
+  color: var(--vd-text-2);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+}
+
+.chosen {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-accent-700);
+}
+
+.fallback {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.rowControls {
+  display: flex;
+  gap: var(--vd-space-2);
+  margin-left: auto;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--vd-space-2) var(--vd-space-3);
+  margin-top: var(--vd-space-3);
+}
+
+/* Panel fields (VD-C-33): the label 6px above a select at least 240px wide. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+}
+
+.fieldLabel {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-gray-700);
+}
+
+.select {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-gray-500);
+  border-radius: var(--vd-radius-sm);
+}
+
+.select:focus {
+  border-color: var(--vd-accent-500);
+}
+
+.saved {
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-green-700);
+}
+
+/* A refusal or an action-failed line (VD-C-15), 4px apart. */
+.problem {
+  margin: var(--vd-space-1) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-red-700);
+}
+
+/* VD-C-49: the similar-incident search block. */
+.below {
+  margin-top: var(--vd-space-3);
+}
+
+/* VD-C-49: the "Provider" field keeps the select at least 240px and otherwise as wide as its longest option. */
+.field.below {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.line {
+  margin-bottom: 0;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+}
+
+.label {
+  font-weight: 600;
+}
+
+.note {
+  margin: var(--vd-space-2) 0 0;
+  font-size: var(--vd-size-13);
+  line-height: 18px;
+  color: var(--vd-text-2);
+}
+
+.embedding {
+  margin: var(--vd-space-2) 0 0;
+}
+
+.embeddingLabel {
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-text-2);
+}
+
+.ready,
+.busy {
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+}
+
+.ready {
+  color: var(--vd-green-700);
+}
+
+.busy {
+  color: var(--vd-accent-700);
+}
+
+/* VD-C-50: the data routing table inside its card. */
+.sentence {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  line-height: 20px;
+  color: var(--vd-text);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.card > .tableWrap {
+  margin-top: var(--vd-space-3);
+}
+
+/* The table of VD-C-06, no row hover. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th {
+  padding: 10px 14px;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  text-align: left;
+  color: var(--vd-text-2);
+  background: var(--vd-surface-2);
+  border-bottom: 1px solid var(--vd-border);
+  vertical-align: bottom;
+}
+
+.table td {
+  padding: 13px 14px;
+  font-size: var(--vd-size-14);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--vd-border-2);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table th.center,
+.table td.center {
+  text-align: center;
+}
+
+.columnName {
+  display: block;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-text-2);
+}
+
+.columnName + .tag {
+  margin-top: var(--vd-space-1);
+}
+
+.categoryName {
+  display: block;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+.description {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.checkbox {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--vd-accent-500);
+}
+
+.checkbox:disabled {
+  cursor: not-allowed;
+}
+
+/* VD-C-51: the usage tables, 20px apart, each with its title 8px above it. */
+.usage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-5);
+}
+
+.tableTitle {
+  margin: 0 0 var(--vd-space-2);
+  font-size: var(--vd-size-14);
+  font-weight: 650;
+  color: var(--vd-text);
+}
+
+.table th.number,
+.table td.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.notReported {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-3);
+}
+
+.table .total td {
+  font-weight: 600;
+  border-top: 1px solid var(--vd-border);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--vd-space-3) 0;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}
+
+/* VD-C-52: the usage log. */
+.groupHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-1) var(--vd-space-4);
+  padding: var(--vd-space-3) var(--vd-space-5);
+  border-bottom: 1px solid var(--vd-border-2);
+}
+
+.groupTitle {
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+.external {
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+}
+
+.showAll {
+  margin-left: auto;
+}
+
+.time {
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  font-weight: 400;
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.log .tag {
+  margin-left: 6px;
+}
+
+.log td.chosen,
+.log td.fallback {
+  font-size: var(--vd-size-13);
+}
+
+.outcome {
+  font-weight: 600;
+}
+
+.outcome[data-outcome="succeeded"] {
+  color: var(--vd-green-700);
+}
+
+.outcome[data-outcome="unreachable"],
+.outcome[data-outcome="provider_error"] {
+  color: var(--vd-warning);
+}
+
+.outcome[data-outcome="refused_by_data_routing"] {
+  color: var(--vd-text-2);
+}
+
+.incident {
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-accent-700);
+  white-space: nowrap;
+}
+
+.logEmpty {
+  margin: 0;
+  padding: var(--vd-space-4) var(--vd-space-5);
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}
+
+/* "Show more" in the card's footer, a secondary button (VD-C-06, VD-C-09). */
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--vd-space-3);
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.more > button {
+  padding: 9px var(--vd-space-4);
+  font: inherit;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.more > button:hover {
+  background: var(--vd-gray-25);
+}
+
+.more > button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

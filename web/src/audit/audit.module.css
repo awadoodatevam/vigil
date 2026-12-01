@@ -1,0 +1,312 @@
+/* The audit trail screen of docs/45-visual-design.md (VD-S-14): the heading row (VD-S-08), the filters (VD-C-53), the
+   count line (VD-L-12) and the rows with their details (VD-C-54). */
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vd-space-2) var(--vd-space-4);
+  margin: 0 0 var(--vd-space-4);
+}
+
+.headingRow > h1 {
+  margin: 0;
+}
+
+/* "Refresh": the secondary button (VD-C-09). */
+.refresh {
+  padding: 9px var(--vd-space-4);
+  font: inherit;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.refresh:hover {
+  background: var(--vd-gray-25);
+}
+
+.refresh:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The filters, the count line and the rows, 16px apart (VD-L-12). */
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vd-space-4);
+}
+
+.card,
+.tableCard {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius);
+  box-shadow: var(--vd-shadow-1);
+}
+
+.tableCard {
+  overflow-x: auto;
+}
+
+/* VD-C-53: the five fields in one row that wraps, aligned at their bottom. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--vd-space-3) var(--vd-space-4);
+  padding: var(--vd-space-4) var(--vd-space-5);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 200px;
+}
+
+.fieldLabel {
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-gray-700);
+}
+
+.select {
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--vd-size-14);
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-gray-500);
+  border-radius: var(--vd-radius-sm);
+}
+
+.select:focus {
+  border-color: var(--vd-accent-500);
+}
+
+.field:has(.time) {
+  min-width: 0;
+}
+
+.time {
+  box-sizing: border-box;
+  width: 220px;
+}
+
+/* The count line (VD-L-12). */
+.count {
+  margin: 0;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+}
+
+/* VD-C-54: the rows as the table of VD-C-06. */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table th {
+  padding: 10px 14px;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  color: var(--vd-text-2);
+  background: var(--vd-surface-2);
+  border-bottom: 1px solid var(--vd-border);
+}
+
+.table td {
+  padding: 13px 14px;
+  font-size: var(--vd-size-14);
+  vertical-align: middle;
+  border-bottom: 1px solid var(--vd-border-2);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.row {
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.row:hover {
+  background: var(--vd-accent-50);
+}
+
+.timeCell {
+  white-space: nowrap;
+}
+
+/* The row's disclosure (VD-C-20) holding the time, mono 13px. */
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vd-space-2);
+  padding: 0;
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  color: var(--vd-text-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: left;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.chevron,
+.chevronOpen {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.chevron {
+  transform: rotate(-45deg);
+}
+
+.chevronOpen {
+  transform: rotate(45deg);
+}
+
+.event {
+  font-weight: 600;
+}
+
+.subjectNumber {
+  white-space: nowrap;
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  font-weight: 500;
+  color: var(--vd-accent-700);
+}
+
+.forming {
+  color: var(--vd-text-2);
+}
+
+/* An open row's details: one cell over all columns. */
+.detailsRow > td {
+  padding: var(--vd-space-3) var(--vd-space-5) 14px;
+  background: var(--vd-gray-25);
+}
+
+.area {
+  margin: 0;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-gray-700);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--vd-space-6);
+  margin-top: var(--vd-space-2);
+}
+
+.columnHead {
+  margin: 0;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-text-2);
+}
+
+.line {
+  margin: 0;
+  font-family: var(--vd-mono);
+  font-size: var(--vd-size-13);
+  line-height: 20px;
+  color: var(--vd-text);
+  overflow-wrap: anywhere;
+}
+
+.line[data-depth="1"] {
+  padding-left: var(--vd-space-4);
+}
+
+.line[data-depth="2"] {
+  padding-left: var(--vd-space-8);
+}
+
+.line[data-depth="3"] {
+  padding-left: 48px;
+}
+
+.line[data-depth="4"] {
+  padding-left: 64px;
+}
+
+.line[data-depth="5"] {
+  padding-left: 80px;
+}
+
+.line[data-depth="6"] {
+  padding-left: 96px;
+}
+
+.marked {
+  padding: 0 var(--vd-space-1);
+  font-weight: 600;
+  color: var(--vd-accent-700);
+  background: var(--vd-accent-50);
+  border-radius: var(--vd-radius-sm);
+}
+
+.empty {
+  margin: 0;
+  padding: var(--vd-space-4) var(--vd-space-5);
+  font-size: var(--vd-size-14);
+  color: var(--vd-text-3);
+}
+
+/* "Show more" in the card's footer, a secondary button (VD-C-06, VD-C-09). */
+.more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--vd-space-3);
+  border-top: 1px solid var(--vd-border-2);
+}
+
+.more > button {
+  padding: 9px var(--vd-space-4);
+  font: inherit;
+  font-size: var(--vd-size-14);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.more > button:hover {
+  background: var(--vd-gray-25);
+}
+
+.more > button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

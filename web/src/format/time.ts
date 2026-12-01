@@ -115,3 +115,44 @@ export function expiresIn(dueAt: string, now: number): string | null {
   const seconds = Math.ceil(left / 1000);
   return `in ${Math.floor(seconds / 60)} min ${seconds % 60} s`;
 }
+
+/** `D Mon YYYY, HH:MM:SS` in the zone, seconds always shown (DC-S11-03). */
+export function fullTime(instant: string | Date, zone?: string): string {
+  const at = partsOf(
+    typeof instant === "string" ? new Date(instant) : instant,
+    zone,
+  );
+  return `${at.day} ${MONTHS[at.month - 1]} ${at.year}, ${two(at.hour)}:${two(at.minute)}:${two(at.second)}`;
+}
+
+const LOCAL_VALUE =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
+
+/**
+ * The instant of a `datetime-local` value (`YYYY-MM-DDTHH:MM` or with `:SS`) read as a wall-clock time in the zone
+ * (DC-S11-02, CTX-D-111 (10)); null for a value that is not a complete date and time.
+ */
+export function localInstant(value: string, zone?: string): Date | null {
+  const match = LOCAL_VALUE.exec(value);
+  if (match === null) {
+    return null;
+  }
+  const [year, month, day, hour, minute, second] = match
+    .slice(1, 7)
+    .map((part) => Number(part ?? "0"));
+  const wall = Date.UTC(year, month - 1, day, hour, minute, second);
+  let guess = wall;
+  for (let i = 0; i < 2; i++) {
+    const p = partsOf(new Date(guess), zone);
+    const shown = Date.UTC(
+      p.year,
+      p.month - 1,
+      p.day,
+      p.hour,
+      p.minute,
+      p.second,
+    );
+    guess += wall - shown;
+  }
+  return new Date(guess);
+}

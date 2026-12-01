@@ -372,3 +372,60 @@ p + .block,
 .held > li + li {
   margin-top: var(--vd-space-2);
 }
+
+/* VD-C-55: the re-run control and the usage link, 12px under the summary, in a row that wraps. */
+.rerun {
+  margin-top: var(--vd-space-3);
+}
+
+.rerunRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--vd-space-2) var(--vd-space-4);
+}
+
+/* "Re-run AI investigation": a small secondary button (as VD-C-30). */
+.rerunButton {
+  min-width: 32px;
+  padding: 5px var(--vd-space-3);
+  font: inherit;
+  font-size: var(--vd-size-13);
+  font-weight: 600;
+  color: var(--vd-text);
+  background: var(--vd-surface);
+  border: 1px solid var(--vd-border);
+  border-radius: var(--vd-radius-sm);
+  box-shadow: var(--vd-shadow-1);
+  cursor: pointer;
+  transition: background var(--vd-fast);
+}
+
+.rerunButton:hover {
+  background: var(--vd-gray-25);
+}
+
+.rerunButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* The link "AI usage of the latest investigation" (VD-C-08), 14px weight 500. */
+.usageLink {
+  font-size: var(--vd-size-14);
+  font-weight: 500;
+  color: var(--vd-accent-600);
+  text-decoration: none;
+}
+
+.usageLink:hover,
+.usageLink:focus-visible {
+  text-decoration: underline;
+}
+
+/* A refusal or an action-failed line (VD-C-15), 4px under the row. */
+.rerunFailure {
+  margin: var(--vd-space-1) 0 0;
+  font-size: var(--vd-size-13);
+  color: var(--vd-red-700);
+}

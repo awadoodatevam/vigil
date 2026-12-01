@@ -722,6 +722,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/v1/incidents/{incident_id}/investigation-reruns:
+    post:
+      security:
+        - session: []
+      parameters:
+        - name: incident_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '202':
+          description: The re-run started (AR-I-26)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvestigationRerun'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: refused (details.refusal not_rerunnable)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/incidents/{incident_id}/response:
     get:
       security:
@@ -1683,6 +1724,309 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReadinessGaps'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ai/settings:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The AI settings (AR-I-60)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiSettings'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no knowledge settings) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ai/task-assignments/{task}:
+    put:
+      security:
+        - session: []
+      parameters:
+        - name: task
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiTaskAssignmentSave'
+      responses:
+        '200':
+          description: The saved task assignment (AR-I-61)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiTask'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (unknown task) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: invalid; details.problems (DC-TX-11)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ai/data-routing:
+    put:
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiDataRoutingSave'
+      responses:
+        '200':
+          description: The saved data routing (AR-I-62)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiDataRouting'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ai/usage/summary:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The usage tables (AR-I-63)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiUsageSummary'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/ai/usage/records:
+    get:
+      security:
+        - session: []
+      parameters:
+        - name: request_group_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of the usage log (AR-I-64)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiUsageRecords'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/audit-events:
+    get:
+      security:
+        - session: []
+      parameters:
+        - name: incident_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: event_type
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: actor
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: after
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of the audit trail (AR-I-81)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEvents'
+        '400':
+          description: bad_request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: session_ended or not_signed_in
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: not_found (no such incident) or unknown_host
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/v1/reference/audit-filters:
+    get:
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The audit trail's filter options (AR-I-82)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditFilters'
         '401':
           description: session_ended or not_signed_in
           content:
@@ -2766,7 +3110,10 @@ components:
         - ai_last_request_group_id
         - result
         - summary
+        - rerun_running
       properties:
+        rerun_running:
+          type: boolean
         ai_status:
           type: string
           enum:
@@ -4364,3 +4711,514 @@ components:
                 type: string
               name:
                 type: string
+    InvestigationRerun:
+      type: object
+      additionalProperties: false
+      required:
+        - request_group_id
+      properties:
+        request_group_id:
+          type: string
+    AiSettings:
+      type: object
+      additionalProperties: false
+      required:
+        - providers
+        - tasks
+        - data_routing
+        - embedding
+      properties:
+        providers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiProvider'
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiTask'
+        data_routing:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiRoutingRule'
+        embedding:
+          type: object
+          additionalProperties: false
+          required:
+            - state
+            - past_incidents
+          properties:
+            state:
+              type: string
+              enum:
+                - ready
+                - reembedding
+            past_incidents:
+              type: integer
+              minimum: 0
+    AiProvider:
+      type: object
+      additionalProperties: false
+      required:
+        - provider_key
+        - provider_kind
+        - model_name
+        - location
+        - active
+      properties:
+        provider_key:
+          type: string
+        provider_kind:
+          type: string
+          enum:
+            - claude
+            - openai
+            - local_model
+            - local_embedding
+        model_name:
+          type: string
+        location:
+          type: string
+          enum:
+            - external
+            - in_house
+        active:
+          type: boolean
+    AiTask:
+      type: object
+      additionalProperties: false
+      required:
+        - task
+        - allowed_kinds
+        - provider_keys
+      properties:
+        task:
+          type: string
+          enum:
+            - SL-T-1
+            - SL-T-2
+            - SL-T-3
+        allowed_kinds:
+          type: array
+          items:
+            type: string
+        provider_keys:
+          type: array
+          items:
+            type: string
+    AiRoutingRule:
+      type: object
+      additionalProperties: false
+      required:
+        - data_category
+        - allowed_provider_keys
+      properties:
+        data_category:
+          type: string
+          enum:
+            - alert_data
+            - service_context
+            - diagnostic_output
+            - runbook_text
+            - incident_history
+            - incident_record
+        allowed_provider_keys:
+          type: array
+          items:
+            type: string
+    AiTaskAssignmentSave:
+      type: object
+      required:
+        - provider_keys
+      properties:
+        provider_keys:
+          type: array
+          items:
+            type: string
+    AiDataRoutingSave:
+      type: object
+      required:
+        - rules
+      properties:
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiRoutingRule'
+    AiDataRouting:
+      type: object
+      additionalProperties: false
+      required:
+        - data_routing
+      properties:
+        data_routing:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiRoutingRule'
+    AiUsageCounts:
+      type: object
+      additionalProperties: false
+      required:
+        - requests
+        - succeeded
+        - unreachable
+        - provider_errors
+        - not_sent
+        - input_units
+        - output_units
+        - cost
+        - units_not_reported
+      properties:
+        requests:
+          type: integer
+          minimum: 0
+        succeeded:
+          type: integer
+          minimum: 0
+        unreachable:
+          type: integer
+          minimum: 0
+        provider_errors:
+          type: integer
+          minimum: 0
+        not_sent:
+          type: integer
+          minimum: 0
+        input_units:
+          type: integer
+          minimum: 0
+        output_units:
+          type: integer
+          minimum: 0
+        cost:
+          type: string
+          pattern: '^[0-9]+\.[0-9]{6}$'
+        units_not_reported:
+          type: boolean
+    AiUsageSummary:
+      type: object
+      additionalProperties: false
+      required:
+        - by_provider
+        - by_task
+        - total
+      properties:
+        by_provider:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - provider_key
+              - provider_kind
+              - model_name
+              - location
+              - requests
+              - succeeded
+              - unreachable
+              - provider_errors
+              - not_sent
+              - input_units
+              - output_units
+              - cost
+              - units_not_reported
+            properties:
+              provider_key:
+                type: string
+              provider_kind:
+                type: string
+                enum:
+                  - claude
+                  - openai
+                  - local_model
+                  - local_embedding
+              model_name:
+                type: string
+              location:
+                type: string
+                enum:
+                  - external
+                  - in_house
+              requests:
+                type: integer
+                minimum: 0
+              succeeded:
+                type: integer
+                minimum: 0
+              unreachable:
+                type: integer
+                minimum: 0
+              provider_errors:
+                type: integer
+                minimum: 0
+              not_sent:
+                type: integer
+                minimum: 0
+              input_units:
+                type: integer
+                minimum: 0
+              output_units:
+                type: integer
+                minimum: 0
+              cost:
+                type: string
+                pattern: '^[0-9]+\.[0-9]{6}$'
+              units_not_reported:
+                type: boolean
+        by_task:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - task
+              - requests
+              - succeeded
+              - unreachable
+              - provider_errors
+              - not_sent
+              - input_units
+              - output_units
+              - cost
+              - units_not_reported
+            properties:
+              task:
+                type: string
+                enum:
+                  - SL-T-1
+                  - SL-T-2
+                  - SL-T-3
+              requests:
+                type: integer
+                minimum: 0
+              succeeded:
+                type: integer
+                minimum: 0
+              unreachable:
+                type: integer
+                minimum: 0
+              provider_errors:
+                type: integer
+                minimum: 0
+              not_sent:
+                type: integer
+                minimum: 0
+              input_units:
+                type: integer
+                minimum: 0
+              output_units:
+                type: integer
+                minimum: 0
+              cost:
+                type: string
+                pattern: '^[0-9]+\.[0-9]{6}$'
+              units_not_reported:
+                type: boolean
+        total:
+          $ref: '#/components/schemas/AiUsageCounts'
+    AiUsageRecords:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - next_cursor
+        - group
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AiUsageLine'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+        group:
+          oneOf:
+            - type: 'null'
+            - type: object
+              additionalProperties: false
+              required:
+                - incident_number
+                - started_at
+                - external_requests
+              properties:
+                incident_number:
+                  type:
+                    - integer
+                    - 'null'
+                started_at:
+                  type: string
+                  format: date-time
+                external_requests:
+                  type: integer
+                  minimum: 0
+    AiUsageLine:
+      type: object
+      additionalProperties: false
+      required:
+        - started_at
+        - task
+        - provider_key
+        - provider_kind
+        - model_name
+        - location
+        - fallback_position
+        - outcome
+        - input_units
+        - output_units
+        - cost
+        - incident_number
+      properties:
+        started_at:
+          type: string
+          format: date-time
+        task:
+          type: string
+          enum:
+            - SL-T-1
+            - SL-T-2
+            - SL-T-3
+        provider_key:
+          type: string
+        provider_kind:
+          type:
+            - string
+            - 'null'
+        model_name:
+          type: string
+        location:
+          type: string
+          enum:
+            - external
+            - in_house
+        fallback_position:
+          type: integer
+          minimum: 1
+        outcome:
+          type: string
+          enum:
+            - succeeded
+            - unreachable
+            - provider_error
+            - refused_by_data_routing
+        input_units:
+          type: integer
+          minimum: 0
+        output_units:
+          type: integer
+          minimum: 0
+        cost:
+          type: string
+          pattern: '^[0-9]+\.[0-9]{6}$'
+        incident_number:
+          type:
+            - integer
+            - 'null'
+    AuditEvents:
+      type: object
+      additionalProperties: false
+      required:
+        - total
+        - items
+        - next_cursor
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        next_cursor:
+          type:
+            - string
+            - 'null'
+    AuditEvent:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - occurred_at
+        - actor
+        - event_type
+        - subject
+        - summary
+        - details
+      properties:
+        id:
+          type: string
+        occurred_at:
+          type: string
+          format: date-time
+        actor:
+          $ref: '#/components/schemas/ActorName'
+        event_type:
+          type: string
+        subject:
+          type: object
+          additionalProperties: false
+          required:
+            - kind
+            - incident_number
+            - area
+          properties:
+            kind:
+              type: string
+              enum:
+                - incident
+                - merged
+                - forming
+                - area
+                - none
+            incident_number:
+              type:
+                - integer
+                - 'null'
+            area:
+              type:
+                - string
+                - 'null'
+        summary:
+          type: string
+        details:
+          type:
+            - object
+            - 'null'
+          additionalProperties: true
+    AuditFilters:
+      type: object
+      additionalProperties: false
+      required:
+        - users
+        - incidents
+        - event_types
+      properties:
+        users:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - user_id
+              - display_name
+            properties:
+              user_id:
+                type: string
+              display_name:
+                type: string
+        incidents:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - incident_id
+              - number
+            properties:
+              incident_id:
+                type: string
+              number:
+                type: integer
+                minimum: 1
+        event_types:
+          type: array
+          items:
+            type: string
