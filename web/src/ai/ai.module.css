@@ -243,7 +243,9 @@
   margin-top: var(--vd-space-3);
 }
 
+/* VD-C-49: the "Provider" field keeps the select at least 240px and otherwise as wide as its longest option. */
 .field.below {
+  display: inline-flex;
   align-self: flex-start;
 }
 
