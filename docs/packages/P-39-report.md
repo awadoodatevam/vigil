@@ -84,7 +84,9 @@ Screenshots (`docs/packages/P-39-screens/`, 6 files, 8 to 97 kB each, from the d
 
 ## 10. Gate command result
 
-@@GATE@@
+`tools/check-all.sh` in this session at commit `fc9361f` (the last code commit; later commits change only this report): **all checks passed** (exit 0). Step (2) `./mvnw -B verify`: BUILD SUCCESS (Java unit tests 219, integration tests 879 + 13 + 37, no failure; web: lint, Prettier, `tsc --noEmit`, Vitest 72 files with 308 tests, build). Step (3): `ruff` clean; pytest 626 passed, 1 skipped, 6 deselected, with the tests marked `lab` (the branch changes `deploy/local.sh`). Steps (4) to (7): shellcheck clean; data checks 49, 0 failed; compose validation; traceability.
+
+An earlier run at `27a6c4a` (before the compaction of deviation 8) also passed.
 
 ## 11. Follow-up items for later packages
 
