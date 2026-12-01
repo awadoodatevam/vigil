@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.43 |
-| Date | 30 November 2026 |
+| Version | 1.44 |
+| Date | 1 December 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
 
@@ -630,7 +630,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | L (estimate about 2,300, CTX-D-109 (1)); P-45; none |
+| Size; depends on; owner tasks | L (`tools/loc.sh` 2,493, CTX-D-110 (1)); P-45; none |
 | Builds | DC-S08 with AR-I-55 and AR-I-56 (on `vigil-routing`'s save of P-15); DC-S07 with AR-I-70 to AR-I-75: source cards, address edit through `vigil-setup` and `vigil-connectors` with its audit event, connection test, service map import with the nesting limit of BP-A-39, readiness gaps (DM-E-81) derived on every read (CTX-D-109 (2), BP-A-40: no listener of AR-E-03 or AR-E-04); the "Saved." feedback (DC-U-16); the navigation items "Routing rules" and "Setup"; the link of DC-S02-02 item (3) to DC-S07 (CTX-D-085 (7)); the look of `45-visual-design` v1.8; the Playwright suite `setup`. |
 | Requirements built | SL-A2-01, SL-A4-07, SL-A4-08; PM-M07-01 (screen), PM-M10-01 (screen), PM-M22-01, PM-M22-02; DM-E-81; DM-C-07 (sources); DC-S07-01 to DC-S07-04, DC-S08-01 to DC-S08-04; DC-S02-02 (item (3)'s link); DC-U-04, DC-U-15 (Routing rules, Setup), DC-U-16; DC-TX-06, DC-TX-10 (sources), DC-TX-11 (service map import, readiness gaps, routing rules); AR-I-05 (setup), AR-I-55, AR-I-56, AR-I-70 to AR-I-75; AR-B-06 (BP-A-39); AR-W-01 (`/routing`, `/setup`); SL-A2-06 (routing change); VD-L-09, VD-L-10, VD-C-42 to VD-C-47, VD-S-11, VD-S-12. |
 | Tests | Playwright (suite `setup`, after a reset): SB-D01 steps 1 to 5 with their exact values; the seeded rule cards; refusals of DC-TX-11; a rule added, moved and saved. Suite `storm`: SB-D02 step 2 and the card text, then the replays of step 3 with Customer Care informed. Integration: the eight operations, the readiness gaps, the address change's audit event, the nesting limit. |
@@ -640,10 +640,10 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 | Item | Content |
 | --- | --- |
-| Size; depends on; owner tasks | M; P-38; none |
-| Builds | DC-S09 with AR-I-60 to AR-I-64 (task assignments, the SL-T-3 provider change with re-embedding and the publication of `TaskProviderChanged` (AR-E-11, DM-E72-R1), data routing, usage summary, usage log with the request group filter); the re-run control, its confirmation and the usage link of DC-S03-09 with AR-I-26; DC-S11 with AR-I-81 and AR-I-82 (filters including merged incidents, details). |
-| Requirements built | SL-A2-02, SL-A2-05 (screens), SL-A2-07, SL-A2-08, SL-A4-03 (re-run control), SL-A4-09, SL-A4-11; DC-S03-09 (control and link), DC-S09-01 to DC-S09-05, DC-S11-01 to DC-S11-04; DC-TX-10; DC-U-11 (Re-run, provider change); AR-I-26, AR-I-60 to AR-I-64, AR-I-81, AR-I-82. |
-| Tests | Playwright on the local installation with the cloud AI fakes stopped (Section 11.3): SB-D03 and SB-D04 outcomes; SB-D05 data routing save; SB-D06 filters and counts (126 "Alert grouped"). |
+| Size; depends on; owner tasks | L (estimate about 3,000, CTX-D-111 (1)); P-38; none |
+| Builds | DC-S09 with AR-I-60 to AR-I-64: task assignments (`vigil-ai-gateway`'s saves with the refusals of DC-TX-11 and one `configuration_changed` event per changed save), the SL-T-3 provider change with its confirmation and the publication of `TaskProviderChanged` (AR-E-11, DM-E72-R1), to which `vigil-knowledge` re-embeds (P-20), data routing, the usage summary and the usage log with the request group filter; the re-run control, its confirmation and "Re-running…" (AR-I-25's `rerun_running`, CTX-D-111 (5)) and the usage link of DC-S03-09 with AR-I-26; DC-S11 with AR-I-81 and AR-I-82 (filters including merged incidents, details); the navigation items "AI settings" and "Audit trail"; the look of `45-visual-design` v1.10; the Playwright file `deep-dives.spec.ts` in the suite `storm` (CTX-D-111 (12)). |
+| Requirements built | SL-A2-02, SL-A2-05 (screens), SL-A2-07, SL-A2-08, SL-A4-03 (re-run control), SL-A4-09, SL-A4-11; PM-M03-03, PM-M17-07, PM-M18-01, PM-M18-04 (screens); DM-E72-R1; DM-C-07 (AI settings); DC-S03-09 (control and link), DC-S09-01 to DC-S09-05, DC-S11-01 to DC-S11-04; DC-TX-10; DC-TX-11 (AI settings refusals); DC-U-04, DC-U-15 (AI settings, Audit trail); DC-U-11 (Re-run, provider change); DC-U-12 (audit trail, usage log); DC-U-16; AR-I-26, AR-I-60 to AR-I-64, AR-I-81, AR-I-82; AR-W-01 (`/ai`, `/audit`); VD-L-11, VD-L-12, VD-C-48 to VD-C-55, VD-S-13, VD-S-14. |
+| Tests | Playwright (`deep-dives.spec.ts`, suite `storm`, after the driver, the cloud AI fakes stopped, Section 11.3): SB-D03 and SB-D04 with their exact values; SB-D05 allowed providers, the data routing save and the usage tables; SB-D06 filters and counts (126 "Alert grouped") and a configuration change's details. Integration: the eight operations, the saves' audit events, `TaskProviderChanged` on an SL-T-3 change, the usage sums, the audit filter with merged incidents, `rerun_running`. Vitest: both screens and the re-run control. |
 | Runs in | BP-E-01, BP-E-02 |
 
 #### P-40 Full demo hardening
@@ -666,7 +666,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 
 ### 7.7 Size summary
 
-8 packages S, 19 packages M, 18 packages L, 45 packages in all (P-38 became L in v1.43, from its estimate, CTX-D-109 (1); P-37 was split into P-37 (L) and P-45 (M) in v1.41, CTX-D-105 (1); P-34 became S in v1.38, from its estimate; P-31 became L in v1.36, from its line count, and P-32 S, from its estimate; P-44 added in v1.32; P-27 became S in v1.30, from its estimate; P-43 became M in v1.29, from its line count, and P-26 from its estimate; P-25 became M in v1.28, from its line count; P-25 was split into P-25 (L) and P-43 (L) in v1.27, and the S and M counts corrected to the entries; P-42 added in v1.22; P-23 became L in v1.25, from its estimate; P-21 became L in v1.24, from its line count; P-05 became L in v1.7, P-13 in v1.12; P-15 became M in v1.14 and L in v1.15, from its line count; P-16 became L in v1.15; P-17 was split into P-17 and P-41 in v1.16; P-18 became L in v1.17; P-19 became L in v1.20, from its line count). With one cloud session for S, one to two for M and two to three for L, the estimate is about 68 cloud sessions, plus review time and owner-run steps. This is an effort estimate for planning, not a date (CTX-C-05).
+8 packages S, 18 packages M, 19 packages L, 45 packages in all (P-39 became L in v1.44, from its estimate, CTX-D-111 (1); P-38 became L in v1.43, from its estimate, CTX-D-109 (1); P-37 was split into P-37 (L) and P-45 (M) in v1.41, CTX-D-105 (1); P-34 became S in v1.38, from its estimate; P-31 became L in v1.36, from its line count, and P-32 S, from its estimate; P-44 added in v1.32; P-27 became S in v1.30, from its estimate; P-43 became M in v1.29, from its line count, and P-26 from its estimate; P-25 became M in v1.28, from its line count; P-25 was split into P-25 (L) and P-43 (L) in v1.27, and the S and M counts corrected to the entries; P-42 added in v1.22; P-23 became L in v1.25, from its estimate; P-21 became L in v1.24, from its line count; P-05 became L in v1.7, P-13 in v1.12; P-15 became M in v1.14 and L in v1.15, from its line count; P-16 became L in v1.15; P-17 was split into P-17 and P-41 in v1.16; P-18 became L in v1.17; P-19 became L in v1.20, from its line count). With one cloud session for S, one to two for M and two to three for L, the estimate is about 68 cloud sessions, plus review time and owner-run steps. This is an effort estimate for planning, not a date (CTX-C-05).
 
 ## 8. Phases, order and checkpoints
 
@@ -1127,3 +1127,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.41 | 30 Nov 2026 | From the P-36 report (BP-L-8, CTX-D-104): the P-36 entry records `tools/loc.sh` 1,977 (M). The owner's decision (CTX-D-105 (1)): P-37 is split into P-37 Workflow editor screen (L) and the new package P-45 Workflow test replay, publish and versions screens (M), after P-37 and before P-38; the P-37 and P-38 entries, the new P-45 entry, Sections 7.7, 8.1, 10.1 (BP-W-02) and 13. For the P-37 spec (BP-L-1, CTX-D-105): the P-37 entry; amendment BP-A-37 (`40-demo-cut` DC-TX-07, the "Branch name" message). No behaviour of Vigil changes. |
 | 1.42 | 30 Nov 2026 | From the P-37 report (BP-L-8, CTX-D-106): the P-37 entry records `tools/loc.sh` 2,999 (L); amendment BP-A-38 (`40-demo-cut` DC-TX-06, set fields take one value). For the P-45 spec (BP-L-1, CTX-D-107): the P-45 entry's size (estimate) and requirements. No behaviour of Vigil changes. |
 | 1.43 | 30 Nov 2026 | From the P-45 report (BP-L-8, CTX-D-108): the P-45 entry records `tools/loc.sh` 1,057 (M). For the P-38 spec (BP-L-1, CTX-D-109): the P-38 entry's size (L, from its estimate), builds, requirements and tests; Section 7.7; amendment BP-A-39 (`50-architecture` AR-B-06, the service map nesting limit, resolving CTX-D-046 (3)); amendment BP-A-40 (`10-product-map` PM-M22, PM-EV-03, PM-EV-04; `50-architecture` AR-E-03, AR-E-04: `vigil-setup` reacts to no event). Vigil's behaviour changes only by BP-A-39, when P-38 builds it. |
+| 1.44 | 1 Dec 2026 | From the P-38 report (BP-L-8, CTX-D-110): the P-38 entry records `tools/loc.sh` 2,493 (L). For the P-39 spec (BP-L-1, CTX-D-111): the P-39 entry's size (L, from its estimate), builds, requirements and tests; Section 7.7. No amendment. |
