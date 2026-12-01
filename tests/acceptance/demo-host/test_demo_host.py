@@ -1,5 +1,6 @@
 """Tests of the demo-host tooling (P-32 spec Section 7; P-34 spec Section 7: assets-gzip, series.sh, series.py,
-rehearsal.py): the scripts run in a temporary copy of the repository with the
+rehearsal.py; P-40 spec Section 7: e2e.sh's suites deep-dives and storm, storm.sh's markers and --ai-cut, --package,
+rehearsal.py --deep-dives): the scripts run in a temporary copy of the repository with the
 fakes of deploy/tests (the AWS CLI, whose ssm send-command runs the host part locally, docker and curl), a docker stub
 of their own where a container must leave a file, stubs of the host's tools, and an in-process control panel."""
 
@@ -106,7 +107,7 @@ def test_e2e_urls(harness):
         "-v", f"{base}/e2e:/e2e/run", "-v", f"{base}/secrets:/run/secrets/vigil:ro",
         "-v", f"{base}/state:/run/state:ro", "vigil/e2e:local",
         "/e2e/node_modules/.bin/playwright", "test", "-c", "/e2e/tests/playwright.config.ts",
-        "--grep-invert", "@local|@ai-down|@storm|@control|@live",
+        "--grep-invert", "@local|@ai-down|@storm|@control|@live|@editor|@setup",
     ]  # fmt: skip
     assert (base / "state" / "lab-profile").read_text() == "demo\n"
 
@@ -942,3 +943,232 @@ def test_rehearsal_assumptions(tmp_path):
         assert result.returncode == 1, item
         assert report["criteria"] == {"scenes_within_30": True, "length_900": True, "assumptions_yes": False}
         assert report["assumptions"][item] == "no"
+
+
+# P-40: the deep dives on the demo host, storm.sh's markers and --ai-cut, series --package, rehearsal.py --deep-dives
+
+DRIVER_STUB = (
+    DOCKER_STUB
+    + """
+if arguments[:1] == ["run"] and "vigil/storm-driver:local" in arguments:
+    sys.exit(int(os.environ.get("STUB_DRIVER_EXIT", "0")))
+"""
+)
+
+
+def playwright_greps(harness):
+    """The grep arguments of each docker run of e2e.sh (everything after the config)."""
+    calls = [c["args"] for c in harness.fake_calls("docker") if c["args"][0] == "run"]
+    return [call[call.index("/e2e/tests/playwright.config.ts") + 1 :] for call in calls]
+
+
+def test_e2e_deep_dives(harness):
+    """SL-A2-05 e2e.sh's suite deep-dives refuses without SL-F-4 and without storm-driver-done, and greps the @storm
+    @ai-down tests"""
+    write_secrets(harness)
+    run_folder = harness.home / ".vigil-demo" / "demo" / "e2e"
+    control = Control(["SL-F-1"])
+    try:
+        result = run(harness, "e2e.sh", "demo", "deep-dives", VIGIL_CONTROL_URL=control.url)
+        assert result.returncode == 1
+        assert result.stdout.strip() == 'SL-F-4 is not active: press "Cut cloud AI: SL-F-4" first.'
+        assert playwright_greps(harness) == []
+
+        control.active = ["SL-F-4"]
+        result = run(harness, "e2e.sh", "demo", "deep-dives", VIGIL_CONTROL_URL=control.url)
+        assert result.returncode == 1 and result.stdout.strip() == "Run storm.sh first."
+        assert playwright_greps(harness) == []
+        assert ("POST", "/api/session") in control.calls and ("GET", "/api/state") in control.calls
+
+        run_folder.mkdir(parents=True, exist_ok=True)
+        (run_folder / "storm-driver-done").write_text("")
+        result = run(harness, "e2e.sh", "demo", "deep-dives", VIGIL_CONTROL_URL=control.url)
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert playwright_greps(harness) == [["--grep", "(?=.*@storm)(?=.*@ai-down)"]]
+        call = [c["args"] for c in harness.fake_calls("docker") if c["args"][0] == "run"][0]
+        assert call[3] == "vigil-demo-e2e-deep-dives" and f"{run_folder}:/e2e/run" in call
+        assert "value-of-control-password" not in result.stdout + result.stderr
+    finally:
+        control.server.shutdown()
+
+
+def test_e2e_storm_and_default_greps(harness):
+    """SB-T-02 e2e.sh's suite storm leaves out the deep dives and the run without a suite leaves out editor and setup"""
+    write_secrets(harness)
+    run(harness, "e2e.sh", "demo", "storm")
+    run(harness, "e2e.sh", "demo")
+    run(harness, "e2e.sh", "demo", "editor")
+    run(harness, "e2e.sh", "demo", "setup")
+    assert playwright_greps(harness) == [
+        ["--grep", "@storm", "--grep-invert", "@ai-down"],
+        ["--grep-invert", "@local|@ai-down|@storm|@control|@live|@editor|@setup"],
+        ["--grep", "@editor"],
+        ["--grep", "@setup"],
+    ]
+
+
+def storm_runs(log):
+    return [json.loads(line)["args"] for line in log.read_text().splitlines() if json.loads(line)["args"][0] == "run"]
+
+
+def test_storm_ai_cut(harness):
+    """SB-T-09 storm.sh passes --ai-cut and refuses it with --with-playwright, --live or --mode script"""
+    write_secrets(harness)
+    log = harness.base / "stub.log"
+    log.write_text("")
+    path = tool_stubs(harness, {"docker": DRIVER_STUB})
+    result = run(harness, "storm.sh", "demo", "--mode", "immediate", "--ai-cut", PATH=path, STUB_LOG=str(log))
+    assert result.returncode == 0, result.stdout + result.stderr
+    runs = storm_runs(log)
+    assert len(runs) == 1
+    assert runs[0][runs[0].index("vigil/storm-driver:local") + 1 :] == [
+        "--mode", "immediate", "--deliveries", "checklist", "--acts", "driver", "--via", "control", "--ai-cut",
+    ]  # fmt: skip
+    usage = (
+        "Usage: tests/acceptance/demo-host/storm.sh {installation} [--mode immediate|script] [--acts driver|pages]"
+        " [--with-playwright] [--live] [--measured FILE] [--ai-cut]"
+    )
+    for arguments in (["--ai-cut", "--with-playwright"], ["--live", "--ai-cut"], ["--mode", "script", "--ai-cut"]):
+        log.write_text("")
+        result = run(harness, "storm.sh", "demo", *arguments, PATH=path, STUB_LOG=str(log))
+        assert result.returncode == 2 and result.stdout.strip() == usage, arguments
+        assert storm_runs(log) == []
+
+
+def test_storm_driver_markers(harness):
+    """SB-T-02 storm.sh writes storm-driver-done or storm-driver-failed after the driver"""
+    write_secrets(harness)
+    folder = harness.home / ".vigil-demo" / "demo" / "e2e"
+    log = harness.base / "stub.log"
+    log.write_text("")
+    path = tool_stubs(harness, {"docker": DRIVER_STUB})
+    folder.mkdir(parents=True)
+    (folder / "storm-driver-failed").write_text("")
+    result = run(harness, "storm.sh", "demo", PATH=path, STUB_LOG=str(log))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert sorted(p.name for p in folder.glob("storm-driver-*")) == ["storm-driver-done"]
+
+    result = run(harness, "storm.sh", "demo", "--with-playwright", PATH=path, STUB_LOG=str(log), STUB_DRIVER_EXIT="1")
+    assert result.returncode == 1 and result.stdout.strip() == "The storm driver failed (exit 1)."
+    assert sorted(p.name for p in folder.glob("storm-driver-*")) == ["storm-driver-failed"]
+    runs = storm_runs(log)
+    assert runs[-1][runs[-1].index("vigil/storm-driver:local") + 1 :][:2] == ["--mode", "immediate"]
+
+
+def test_series_package(harness, tmp_path):
+    """SB-T-02 series.sh and series.py with --package P-40 write P-40 files, and P-34 stays the default"""
+    results, log = series_harness(harness)
+    result = run(harness, "series.sh", "demo", "--runs", "1", "--package", "P-40", FAKE_STORM_LOG=str(log))
+    assert result.returncode == 0, result.stdout + result.stderr
+    manifests = sorted(p.name for p in results.glob("*-series-*.txt"))
+    assert len(manifests) == 1 and manifests[0].startswith("P-40-series-")
+    text = (results / manifests[0]).read_text()
+    assert text.startswith("# P-40 SB-T-02 series ") and log.read_text().splitlines() == [
+        "demo --mode script --with-playwright"
+    ]
+    result = run(harness, "series.sh", "demo", "--runs", "1", FAKE_STORM_LOG=str(log))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert sorted(p.name[:12] for p in results.glob("*-series-*.txt")) == ["P-34-series-", "P-40-series-"]
+    for arguments in (["demo", "--package"], ["demo", "--package", "P-35"]):
+        assert run(harness, "series.sh", *arguments).returncode == 2, arguments
+
+    manifest = write_series(tmp_path, [driver_run(k) for k in range(1, 6)])
+    script = [sys.executable, str(HERE / "series.py")]
+    result = subprocess.run([*script, "--package", "P-40", str(manifest)], capture_output=True, text=True, check=False)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert sorted(p.name for p in tmp_path.glob("*-SB-T-02.json")) == ["P-40-SB-T-02.json"]
+    assert result.stdout.splitlines()[-1] == f"result {tmp_path / 'P-40-SB-T-02.json'}"
+    result, report = series_py(manifest)
+    assert result.returncode == 0 and report["passed"] is True
+    assert sorted(p.name for p in tmp_path.glob("*-SB-T-02.json")) == ["P-34-SB-T-02.json", "P-40-SB-T-02.json"]
+    for arguments in (["--package", "P-35", str(manifest)], ["--package", str(manifest)], [str(manifest), "--package"]):
+        assert subprocess.run([*script, *arguments], capture_output=True, check=False).returncode == 2, arguments
+
+
+DEEP_STARTS = ["0:10", "3:10", "21:10", "25:10", "27:10", "29:10", "31:10"]
+
+
+def deep_dives_file(folder, starts=None, end="43:10", escalations=("10:20:00", "10:22:00"), answers=None, order=None):
+    lines = ["# Deep dives, from the Teams recording of rehearsal 2", "date 2026-12-08"]
+    lines += [f"SB-D{n:02d} {start}" for n, start in enumerate(starts or DEEP_STARTS, 1)]
+    lines.append(f"end {end}")
+    lines += [f"escalation-{n} {at}" for n, at in enumerate(escalations, 1)]
+    answers = answers or {}
+    items = ["approval-2-only-dbops-lead", *[f"SB-D{n:02d}-values" for n in range(1, 8)]]
+    lines += [f"{item} {answers.get(item, 'yes')}" for item in items]
+    if order:
+        order(lines)
+    path = folder / "P-40-deep-dives-1.txt"
+    path.write_text("\n".join(lines) + "\n")
+    return path
+
+
+def deep_dives_py(path):
+    result = subprocess.run(
+        [sys.executable, str(HERE / "rehearsal.py"), "--deep-dives", str(path)], capture_output=True, text=True,
+        check=False,
+    )  # fmt: skip
+    report = path.with_suffix(".json")
+    return result, json.loads(report.read_text()) if report.exists() and result.returncode != 2 else None
+
+
+def test_deep_dives_criteria(tmp_path):
+    """SB-T-10 rehearsal.py --deep-dives: the SB-D02 budget, the escalation gap 120 ± 5 s, the second approval and the
+    values"""
+    result, report = deep_dives_py(deep_dives_file(tmp_path))
+    assert result.returncode == 0, result.stdout
+    assert list(report) == ["date", "scenes", "escalation_gap_s", "criteria", "passed"]
+    assert report["date"] == "2026-12-08" and report["escalation_gap_s"] == 120 and report["passed"] is True
+    assert report["scenes"][1] == {"id": "SB-D02", "start_s": 190, "duration_s": 1080, "budget_s": 1080}
+    assert [s["budget_s"] for s in report["scenes"]] == [180, 1080, 240, 120, 120, 120, 720]
+    assert [s["duration_s"] for s in report["scenes"]] == [180, 1080, 240, 120, 120, 120, 720]
+    assert list(report["criteria"]) == ["d02_within_budget", "escalations_120", "approval_2_lead_only", "values_yes"]
+    assert result.stdout.splitlines()[-5:] == [
+        "PASS d02_within_budget", "PASS escalations_120", "PASS approval_2_lead_only", "PASS values_yes",
+        f"result {tmp_path / 'P-40-deep-dives-1.json'}",
+    ]  # fmt: skip
+
+    def failed(**options):
+        result, report = deep_dives_py(deep_dives_file(tmp_path, **options))
+        assert result.returncode == (1 if report and not report["passed"] else 0), result.stdout
+        return [name for name, passed in report["criteria"].items() if not passed]
+
+    # SB-D02 one second over 18:00 fails; the other scenes' budgets are recorded, not judged.
+    assert failed(starts=["0:10", "3:10", "21:11", "25:11", "27:11", "29:11", "31:11"]) == ["d02_within_budget"]
+    assert failed(starts=["0:10", "5:10", "23:10", "40:10", "42:10", "44:10", "46:10"], end="59:10") == []
+    assert failed(escalations=("10:20:00", "10:22:05")) == []
+    assert failed(escalations=("10:20:00", "10:21:55")) == []
+    assert failed(escalations=("10:20:00", "10:22:06")) == ["escalations_120"]
+    assert failed(escalations=("10:20:00", "10:21:54")) == ["escalations_120"]
+    assert failed(escalations=("10:22:00", "10:20:00")) == ["escalations_120"]
+    assert failed(answers={"approval-2-only-dbops-lead": "no"}) == ["approval_2_lead_only"]
+    for n in range(1, 8):
+        assert failed(answers={f"SB-D{n:02d}-values": "no"}) == ["values_yes"]
+
+
+def test_deep_dives_order(tmp_path):
+    """SB-T-10 rehearsal.py --deep-dives refuses an item out of order"""
+
+    def swap(lines):
+        lines[3], lines[4] = lines[4], lines[3]
+
+    cases = [
+        (swap, "Line 4: expected SB-D02, found SB-D03"),
+        (lambda lines: lines.insert(4, "SB-D02 3:10"), "Line 5: SB-D02 repeated"),
+        (lambda lines: lines.pop(9), "Line 10: expected end, found escalation-1"),
+        (lambda lines: lines.__setitem__(10, "escalation-1 10:20"), "Line 11: unreadable time '10:20' (HH:MM:SS)"),
+        (lambda lines: lines.__setitem__(11, "escalation-2 24:00:00"),
+         "Line 12: unreadable time '24:00:00' (HH:MM:SS)"),
+        (lambda lines: lines.__setitem__(5, "SB-D04 20:00"), "Line 6: SB-D04 20:00 is earlier than SB-D03"),
+        (lambda lines: lines.__setitem__(12, "approval-2-only-dbops-lead maybe"),
+         "Line 13: approval-2-only-dbops-lead must be yes or no"),
+        (lambda lines: lines.pop(), "Line 20: SB-D07-values missing"),
+        (lambda lines: lines.append("extra 1"), "Line 21: unexpected extra"),
+        (lambda lines: lines.__setitem__(1, "date 8 Dec 2026"), "Line 2: unreadable date '8 Dec 2026' (YYYY-MM-DD)"),
+    ]  # fmt: skip
+    for order, message in cases:
+        result, report = deep_dives_py(deep_dives_file(tmp_path, order=order))
+        assert result.returncode == 2 and result.stdout.strip() == message, (message, result.stdout)
+    rehearsal = rehearsal_file(tmp_path)
+    assert deep_dives_py(rehearsal)[0].returncode == 2
+    assert subprocess.run([sys.executable, str(HERE / "rehearsal.py"), "--deep-dives"], check=False).returncode == 2
