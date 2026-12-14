@@ -133,3 +133,659 @@ Running 31 tests using 1 worker
   ✓  31 [chromium] › tests/editor.spec.ts:1433:1 › VD-R-10 the editor with the Versions panel at 1280 px @editor (228ms)
 
   31 passed (2.1m)
+== run 1 of 5
+
+Running 36 tests using 1 worker
+
+step 1 Reset: through the control panel, {"branch_a_seconds": 12.143, "quiet_seconds": 0.021, "branch_b_seconds": 5.055, "total_seconds": 12.16}
+  ✓   1 [chromium] › tests/storm.spec.ts:158:1 › DC-S01-04 the reset ends the session and sign-in returns to the list @storm (22.9s)
+  ✓   2 [chromium] › tests/storm.spec.ts:187:1 › DC-S02-05 the new tenant's list is empty @storm (884ms)
+step 2 Starting state: three users logged in, sources healthy
+step 3 Script start: the storm is injected at once (T0 is the script's 01:00)
+step 4 Storm: the storm button pressed, SL-F-1 and SL-F-3 active (T0 2026-12-14T19:05:58.484Z)
+step 5 Incidents: storm INC-0002, report INC-0001
+  ✓   3 [chromium] › tests/storm.spec.ts:202:1 › DC-S02-03 the storm builds and no forming incident is a row @storm (1.4m)
+  ✓   4 [chromium] › tests/storm.spec.ts:249:1 › SL-A1-08 the storm workspace opens and records the run @storm (5.6s)
+  ✓   5 [chromium] › tests/storm.spec.ts:409:1 › SL-A1-05 noc-l1 acknowledges on the page @storm (5.2m)
+step 6 Acknowledge: https://demo.vigil.solviclabs.com/m/acknowledge/01a275f2-8fdd-701a-a412-7b816635b390 at 2026-12-14T19:12:29.913Z
+  ✘   6 [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm (1.2m)
+  -   7 [chromium] › tests/storm.spec.ts:644:1 › SL-A1-02 the storm and report rows @storm
+  -   8 [chromium] › tests/storm.spec.ts:680:1 › DC-U-08 the list changed without a reload @storm
+  -   9 [chromium] › tests/storm.spec.ts:692:1 › VD-L-03 the incident table fits 1280 px @storm
+  -  10 [chromium] › tests/storm.spec.ts:707:1 › VD-C-07 the badge and chip colours @storm
+  -  11 [chromium] › tests/storm.spec.ts:730:1 › SL-A1-08 the highlight followed every step change within 2 s @storm
+  -  12 [chromium] › tests/storm.spec.ts:755:1 › DC-S03-06 follow mode keeps the current step in view @storm
+  -  13 [chromium] › tests/storm.spec.ts:769:1 › DC-S03-07 countdowns and the observation window were counted @storm
+  -  14 [chromium] › tests/storm.spec.ts:789:1 › SL-A1-02 the storm workspace header, hypothesis, impact and alerts @storm
+  -  15 [chromium] › tests/storm.spec.ts:861:1 › SL-A1-03 the evidence lines @storm
+  -  16 [chromium] › tests/storm.spec.ts:913:1 › SL-A1-04 the AI investigation section @storm
+  -  17 [chromium] › tests/storm.spec.ts:938:1 › SL-A1-06 the Response section @storm
+  -  18 [chromium] › tests/storm.spec.ts:991:1 › SL-A1-07 the Recovery section @storm
+  -  19 [chromium] › tests/storm.spec.ts:1011:1 › SB-S08 the finished run on the canvas and in the run steps @storm
+  -  20 [chromium] › tests/storm.spec.ts:1102:1 › VD-C-18 the band and the expanded canvas @storm
+  -  21 [chromium] › tests/storm.spec.ts:1151:1 › DC-S03-13 the timeline and notified teams @storm
+  -  22 [chromium] › tests/storm.spec.ts:1200:1 › DC-U-08 the workspace changed without a reload @storm
+  -  23 [chromium] › tests/storm.spec.ts:1212:1 › DC-U-15 the workspace tab title @storm
+  -  24 [chromium] › tests/storm.spec.ts:1218:1 › VD-S-05 the workspace fits 1280 px with its two columns @storm
+  -  25 [chromium] › tests/storm.spec.ts:1239:1 › VD-C-22 the section cards and their headings @storm
+  -  26 [chromium] › tests/storm.spec.ts:1262:1 › VD-C-23 the outcome words in their colours @storm
+  -  27 [chromium] › tests/storm.spec.ts:1285:1 › DC-S04-05 the refusals of the Acknowledge page @storm
+  -  28 [chromium] › tests/storm.spec.ts:1329:1 › DC-S05-06 a decided request @storm
+  -  29 [chromium] › tests/storm.spec.ts:1354:1 › PM-M24-03 the Acknowledge page is usable at 360 px @storm
+  -  30 [chromium] › tests/storm.spec.ts:1373:1 › VD-S-07 the Approval page at 360 px @storm
+  -  31 [chromium] › tests/storm.spec.ts:1406:1 › DC-S03-01 the report incident's workspace @storm
+  -  32 [chromium] › tests/storm.spec.ts:1462:1 › DC-S02-04 a click on a row opens the incident's address @storm
+  -  33 [chromium] › tests/storm.spec.ts:1474:1 › SB-S09 the dashboard after the run @storm
+  -  34 [chromium] › tests/storm.spec.ts:1640:1 › SL-A2-06 SB-D02 step 2 on the routing rules screen @storm
+  -  35 [chromium] › tests/storm.spec.ts:1676:1 › SL-A2-06 a test replay of the storm incident on the draft of version 2 @storm
+  -  36 [chromium] › tests/storm.spec.ts:1750:1 › DC-S06-13 a version replay of the storm incident shows its path @storm
+
+
+  1) [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "AI analysis",
+        "History match",
+        "Observation",
+        "Observation",
+        "Observation",
+      ]
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      400 |       "Observation",
+      401 |     ]);
+    > 402 |   }).toPass({ timeout: MINUTE });
+          |      ^
+      403 | }
+      404 |
+      405 | /** The page's own buttons in its action area (not the dialog's). */
+        at approvalContent (/e2e/tests/storm.spec.ts:402:6)
+        at /e2e/tests/storm.spec.ts:517:11
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+  30 did not run
+  5 passed (8.3m)
+step 7 Approve: https://demo.vigil.solviclabs.com/m/approve/01a275f8-81fa-73cb-943e-de5d760d9409 approved at 2026-12-14T19:14:00.407Z
+step 8 Recovery: resolved at 2026-12-14T19:15:26.797Z, ticket NOC-45 Done
+PASS SB-SET-07 incident list empty
+PASS SB-SET-07 sources healthy
+PASS SB-V-38 seeded dashboard
+PASS SB-V-39 baselines
+PASS SB-R-06 two incidents
+PASS SB-S01 storm alerts
+PASS SB-S01 storm alert types
+PASS SB-S01 report alert
+PASS SB-S01 storm within 120 s
+PASS SB-S02 storm header
+PASS SB-S02 grouping reasons
+PASS SB-S02 report incident
+PASS SB-S03 diagnostics
+PASS SB-S03 diagnostic values
+PASS SB-S04 routing
+FAIL SB-S04 investigation: ai_status unavailable; provider_kind None; verdict None; likely_cause or uncertainty empty; runbooks_supplied []; runbooks_cited []; evidence_used holds no diagnostic_result entry; summary {'text': 'Subscriber DB server: Disk full — 3 services affected. 126 alerts (Balance-check API errors, Bundle-purchase API errors, Database write errors, Disk full, SMS queue growth, Synthetic USSD session failed, USSD gateway timeouts). Customer impact: Balance Check (USSD), Bundle Purchase, SMS Notifications. Hypothesis: Subscriber DB server. Evidence: 3 items.', 'source': 'template'}; runbooks_cited []
+PASS SB-S05 acknowledge page
+PASS SB-S05 timeline acknowledgement
+PASS SB-S06 similar incident
+PASS SB-S06 proposal
+FAIL SB-S06 approval page: evidence kinds {'diagnostic_result': 3, 'similarity_match': 1}
+PASS SB-S06 decision
+PASS SB-S06 action executed once
+PASS SB-S06 action result
+PASS SB-S06 action values
+PASS SB-S07 recovery
+PASS SB-S07 resolved
+PASS SB-S07 ticket resolved
+PASS SB-S08 storm run
+PASS SB-S09 dashboard formulas
+PASS SB-S09 dashboard values
+PASS SB-TL-05 no escalation
+PASS SB-R-06 repeatability result
+checklist storm-checklist-20261214T191544Z.md
+result file storm-script-20261214T190530Z.json
+The storm driver failed (exit 1).
+run 1 exit 1 result storm-script-20261214T190530Z.json checklist storm-checklist-20261214T191544Z.md
+== run 2 of 5
+
+Running 36 tests using 1 worker
+
+step 1 Reset: through the control panel, {"branch_a_seconds": 20.132, "quiet_seconds": 8.025, "branch_b_seconds": 5.035, "total_seconds": 20.139}
+  ✓   1 [chromium] › tests/storm.spec.ts:158:1 › DC-S01-04 the reset ends the session and sign-in returns to the list @storm (29.3s)
+  ✓   2 [chromium] › tests/storm.spec.ts:187:1 › DC-S02-05 the new tenant's list is empty @storm (382ms)
+step 2 Starting state: three users logged in, sources healthy
+step 3 Script start: the storm is injected at once (T0 is the script's 01:00)
+step 4 Storm: the storm button pressed, SL-F-1 and SL-F-3 active (T0 2026-12-14T19:16:20.188Z)
+step 5 Incidents: storm INC-0002, report INC-0001
+  ✓   3 [chromium] › tests/storm.spec.ts:202:1 › DC-S02-03 the storm builds and no forming incident is a row @storm (1.3m)
+  ✓   4 [chromium] › tests/storm.spec.ts:249:1 › SL-A1-08 the storm workspace opens and records the run @storm (7.1s)
+step 6 Acknowledge: https://demo.vigil.solviclabs.com/m/acknowledge/01a275fc-0d82-7275-9194-83b92ecb0e53 at 2026-12-14T19:22:51.684Z
+  ✓   5 [chromium] › tests/storm.spec.ts:409:1 › SL-A1-05 noc-l1 acknowledges on the page @storm (5.2m)
+  ✘   6 [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm (1.2m)
+  -   7 [chromium] › tests/storm.spec.ts:644:1 › SL-A1-02 the storm and report rows @storm
+  -   8 [chromium] › tests/storm.spec.ts:680:1 › DC-U-08 the list changed without a reload @storm
+  -   9 [chromium] › tests/storm.spec.ts:692:1 › VD-L-03 the incident table fits 1280 px @storm
+  -  10 [chromium] › tests/storm.spec.ts:707:1 › VD-C-07 the badge and chip colours @storm
+  -  11 [chromium] › tests/storm.spec.ts:730:1 › SL-A1-08 the highlight followed every step change within 2 s @storm
+  -  12 [chromium] › tests/storm.spec.ts:755:1 › DC-S03-06 follow mode keeps the current step in view @storm
+  -  13 [chromium] › tests/storm.spec.ts:769:1 › DC-S03-07 countdowns and the observation window were counted @storm
+  -  14 [chromium] › tests/storm.spec.ts:789:1 › SL-A1-02 the storm workspace header, hypothesis, impact and alerts @storm
+  -  15 [chromium] › tests/storm.spec.ts:861:1 › SL-A1-03 the evidence lines @storm
+  -  16 [chromium] › tests/storm.spec.ts:913:1 › SL-A1-04 the AI investigation section @storm
+  -  17 [chromium] › tests/storm.spec.ts:938:1 › SL-A1-06 the Response section @storm
+  -  18 [chromium] › tests/storm.spec.ts:991:1 › SL-A1-07 the Recovery section @storm
+  -  19 [chromium] › tests/storm.spec.ts:1011:1 › SB-S08 the finished run on the canvas and in the run steps @storm
+  -  20 [chromium] › tests/storm.spec.ts:1102:1 › VD-C-18 the band and the expanded canvas @storm
+  -  21 [chromium] › tests/storm.spec.ts:1151:1 › DC-S03-13 the timeline and notified teams @storm
+  -  22 [chromium] › tests/storm.spec.ts:1200:1 › DC-U-08 the workspace changed without a reload @storm
+  -  23 [chromium] › tests/storm.spec.ts:1212:1 › DC-U-15 the workspace tab title @storm
+  -  24 [chromium] › tests/storm.spec.ts:1218:1 › VD-S-05 the workspace fits 1280 px with its two columns @storm
+  -  25 [chromium] › tests/storm.spec.ts:1239:1 › VD-C-22 the section cards and their headings @storm
+  -  26 [chromium] › tests/storm.spec.ts:1262:1 › VD-C-23 the outcome words in their colours @storm
+  -  27 [chromium] › tests/storm.spec.ts:1285:1 › DC-S04-05 the refusals of the Acknowledge page @storm
+  -  28 [chromium] › tests/storm.spec.ts:1329:1 › DC-S05-06 a decided request @storm
+  -  29 [chromium] › tests/storm.spec.ts:1354:1 › PM-M24-03 the Acknowledge page is usable at 360 px @storm
+  -  30 [chromium] › tests/storm.spec.ts:1373:1 › VD-S-07 the Approval page at 360 px @storm
+  -  31 [chromium] › tests/storm.spec.ts:1406:1 › DC-S03-01 the report incident's workspace @storm
+  -  32 [chromium] › tests/storm.spec.ts:1462:1 › DC-S02-04 a click on a row opens the incident's address @storm
+  -  33 [chromium] › tests/storm.spec.ts:1474:1 › SB-S09 the dashboard after the run @storm
+  -  34 [chromium] › tests/storm.spec.ts:1640:1 › SL-A2-06 SB-D02 step 2 on the routing rules screen @storm
+  -  35 [chromium] › tests/storm.spec.ts:1676:1 › SL-A2-06 a test replay of the storm incident on the draft of version 2 @storm
+  -  36 [chromium] › tests/storm.spec.ts:1750:1 › DC-S06-13 a version replay of the storm incident shows its path @storm
+
+
+  1) [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "AI analysis",
+        "History match",
+        "Observation",
+        "Observation",
+        "Observation",
+      ]
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      400 |       "Observation",
+      401 |     ]);
+    > 402 |   }).toPass({ timeout: MINUTE });
+          |      ^
+      403 | }
+      404 |
+      405 | /** The page's own buttons in its action area (not the dialog's). */
+        at approvalContent (/e2e/tests/storm.spec.ts:402:6)
+        at /e2e/tests/storm.spec.ts:517:11
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+  30 did not run
+  5 passed (8.4m)
+step 7 Approve: https://demo.vigil.solviclabs.com/m/approve/01a27601-fe82-74de-8f40-9e0b1969a776 approved at 2026-12-14T19:24:21.877Z
+step 8 Recovery: resolved at 2026-12-14T19:25:47.450Z, ticket NOC-47 Done
+PASS SB-SET-07 incident list empty
+PASS SB-SET-07 sources healthy
+PASS SB-V-38 seeded dashboard
+PASS SB-V-39 baselines
+PASS SB-R-06 two incidents
+PASS SB-S01 storm alerts
+PASS SB-S01 storm alert types
+PASS SB-S01 report alert
+PASS SB-S01 storm within 120 s
+PASS SB-S02 storm header
+PASS SB-S02 grouping reasons
+PASS SB-S02 report incident
+PASS SB-S03 diagnostics
+PASS SB-S03 diagnostic values
+PASS SB-S04 routing
+FAIL SB-S04 investigation: ai_status unavailable; provider_kind None; verdict None; likely_cause or uncertainty empty; runbooks_supplied []; runbooks_cited []; evidence_used holds no diagnostic_result entry; summary {'text': 'Subscriber DB server: Disk full — 3 services affected. 126 alerts (Balance-check API errors, Bundle-purchase API errors, Database write errors, Disk full, SMS queue growth, Synthetic USSD session failed, USSD gateway timeouts). Customer impact: Balance Check (USSD), Bundle Purchase, SMS Notifications. Hypothesis: Subscriber DB server. Evidence: 3 items.', 'source': 'template'}; runbooks_cited []
+PASS SB-S05 acknowledge page
+PASS SB-S05 timeline acknowledgement
+PASS SB-S06 similar incident
+PASS SB-S06 proposal
+FAIL SB-S06 approval page: evidence kinds {'diagnostic_result': 3, 'similarity_match': 1}
+PASS SB-S06 decision
+PASS SB-S06 action executed once
+PASS SB-S06 action result
+PASS SB-S06 action values
+PASS SB-S07 recovery
+PASS SB-S07 resolved
+PASS SB-S07 ticket resolved
+PASS SB-S08 storm run
+PASS SB-S09 dashboard formulas
+PASS SB-S09 dashboard values
+PASS SB-TL-05 no escalation
+PASS SB-R-06 repeatability result
+checklist storm-checklist-20261214T192605Z.md
+result file storm-script-20261214T191552Z.json
+The storm driver failed (exit 1).
+run 2 exit 1 result storm-script-20261214T191552Z.json checklist storm-checklist-20261214T192605Z.md
+== run 3 of 5
+
+Running 36 tests using 1 worker
+
+step 1 Reset: through the control panel, {"branch_a_seconds": 18.118, "quiet_seconds": 6.022, "branch_b_seconds": 4.035, "total_seconds": 18.138}
+  ✓   1 [chromium] › tests/storm.spec.ts:158:1 › DC-S01-04 the reset ends the session and sign-in returns to the list @storm (28.7s)
+  ✓   2 [chromium] › tests/storm.spec.ts:187:1 › DC-S02-05 the new tenant's list is empty @storm (128ms)
+step 2 Starting state: three users logged in, sources healthy
+step 3 Script start: the storm is injected at once (T0 is the script's 01:00)
+step 4 Storm: the storm button pressed, SL-F-1 and SL-F-3 active (T0 2026-12-14T19:26:39.670Z)
+  ✓   3 [chromium] › tests/storm.spec.ts:202:1 › DC-S02-03 the storm builds and no forming incident is a row @storm (1.3m)
+step 5 Incidents: storm INC-0002, report INC-0001
+  ✓   4 [chromium] › tests/storm.spec.ts:249:1 › SL-A1-08 the storm workspace opens and records the run @storm (5.7s)
+step 6 Acknowledge: https://demo.vigil.solviclabs.com/m/acknowledge/01a27605-7b97-762c-90e1-3274ae18db25 at 2026-12-14T19:33:11.150Z
+  ✓   5 [chromium] › tests/storm.spec.ts:409:1 › SL-A1-05 noc-l1 acknowledges on the page @storm (5.2m)
+  ✘   6 [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm (1.2m)
+  -   7 [chromium] › tests/storm.spec.ts:644:1 › SL-A1-02 the storm and report rows @storm
+  -   8 [chromium] › tests/storm.spec.ts:680:1 › DC-U-08 the list changed without a reload @storm
+  -   9 [chromium] › tests/storm.spec.ts:692:1 › VD-L-03 the incident table fits 1280 px @storm
+  -  10 [chromium] › tests/storm.spec.ts:707:1 › VD-C-07 the badge and chip colours @storm
+  -  11 [chromium] › tests/storm.spec.ts:730:1 › SL-A1-08 the highlight followed every step change within 2 s @storm
+  -  12 [chromium] › tests/storm.spec.ts:755:1 › DC-S03-06 follow mode keeps the current step in view @storm
+  -  13 [chromium] › tests/storm.spec.ts:769:1 › DC-S03-07 countdowns and the observation window were counted @storm
+  -  14 [chromium] › tests/storm.spec.ts:789:1 › SL-A1-02 the storm workspace header, hypothesis, impact and alerts @storm
+  -  15 [chromium] › tests/storm.spec.ts:861:1 › SL-A1-03 the evidence lines @storm
+  -  16 [chromium] › tests/storm.spec.ts:913:1 › SL-A1-04 the AI investigation section @storm
+  -  17 [chromium] › tests/storm.spec.ts:938:1 › SL-A1-06 the Response section @storm
+  -  18 [chromium] › tests/storm.spec.ts:991:1 › SL-A1-07 the Recovery section @storm
+  -  19 [chromium] › tests/storm.spec.ts:1011:1 › SB-S08 the finished run on the canvas and in the run steps @storm
+  -  20 [chromium] › tests/storm.spec.ts:1102:1 › VD-C-18 the band and the expanded canvas @storm
+  -  21 [chromium] › tests/storm.spec.ts:1151:1 › DC-S03-13 the timeline and notified teams @storm
+  -  22 [chromium] › tests/storm.spec.ts:1200:1 › DC-U-08 the workspace changed without a reload @storm
+  -  23 [chromium] › tests/storm.spec.ts:1212:1 › DC-U-15 the workspace tab title @storm
+  -  24 [chromium] › tests/storm.spec.ts:1218:1 › VD-S-05 the workspace fits 1280 px with its two columns @storm
+  -  25 [chromium] › tests/storm.spec.ts:1239:1 › VD-C-22 the section cards and their headings @storm
+  -  26 [chromium] › tests/storm.spec.ts:1262:1 › VD-C-23 the outcome words in their colours @storm
+  -  27 [chromium] › tests/storm.spec.ts:1285:1 › DC-S04-05 the refusals of the Acknowledge page @storm
+  -  28 [chromium] › tests/storm.spec.ts:1329:1 › DC-S05-06 a decided request @storm
+  -  29 [chromium] › tests/storm.spec.ts:1354:1 › PM-M24-03 the Acknowledge page is usable at 360 px @storm
+  -  30 [chromium] › tests/storm.spec.ts:1373:1 › VD-S-07 the Approval page at 360 px @storm
+  -  31 [chromium] › tests/storm.spec.ts:1406:1 › DC-S03-01 the report incident's workspace @storm
+  -  32 [chromium] › tests/storm.spec.ts:1462:1 › DC-S02-04 a click on a row opens the incident's address @storm
+  -  33 [chromium] › tests/storm.spec.ts:1474:1 › SB-S09 the dashboard after the run @storm
+  -  34 [chromium] › tests/storm.spec.ts:1640:1 › SL-A2-06 SB-D02 step 2 on the routing rules screen @storm
+  -  35 [chromium] › tests/storm.spec.ts:1676:1 › SL-A2-06 a test replay of the storm incident on the draft of version 2 @storm
+  -  36 [chromium] › tests/storm.spec.ts:1750:1 › DC-S06-13 a version replay of the storm incident shows its path @storm
+
+
+  1) [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "AI analysis",
+        "History match",
+        "Observation",
+        "Observation",
+        "Observation",
+      ]
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      400 |       "Observation",
+      401 |     ]);
+    > 402 |   }).toPass({ timeout: MINUTE });
+          |      ^
+      403 | }
+      404 |
+      405 | /** The page's own buttons in its action area (not the dialog's). */
+        at approvalContent (/e2e/tests/storm.spec.ts:402:6)
+        at /e2e/tests/storm.spec.ts:517:11
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+  30 did not run
+  5 passed (8.3m)
+step 7 Approve: https://demo.vigil.solviclabs.com/m/approve/01a2760b-7256-7625-9088-0acb063ea1b6 approved at 2026-12-14T19:34:41.502Z
+step 8 Recovery: resolved at 2026-12-14T19:36:11.548Z, ticket NOC-49 Done
+PASS SB-SET-07 incident list empty
+PASS SB-SET-07 sources healthy
+PASS SB-V-38 seeded dashboard
+PASS SB-V-39 baselines
+PASS SB-R-06 two incidents
+PASS SB-S01 storm alerts
+PASS SB-S01 storm alert types
+PASS SB-S01 report alert
+PASS SB-S01 storm within 120 s
+PASS SB-S02 storm header
+PASS SB-S02 grouping reasons
+PASS SB-S02 report incident
+PASS SB-S03 diagnostics
+PASS SB-S03 diagnostic values
+PASS SB-S04 routing
+FAIL SB-S04 investigation: ai_status unavailable; provider_kind None; verdict None; likely_cause or uncertainty empty; runbooks_supplied []; runbooks_cited []; evidence_used holds no diagnostic_result entry; summary {'text': 'Subscriber DB server: Disk full — 3 services affected. 126 alerts (Balance-check API errors, Bundle-purchase API errors, Database write errors, Disk full, SMS queue growth, Synthetic USSD session failed, USSD gateway timeouts). Customer impact: Balance Check (USSD), Bundle Purchase, SMS Notifications. Hypothesis: Subscriber DB server. Evidence: 3 items.', 'source': 'template'}; runbooks_cited []
+PASS SB-S05 acknowledge page
+PASS SB-S05 timeline acknowledgement
+PASS SB-S06 similar incident
+PASS SB-S06 proposal
+FAIL SB-S06 approval page: evidence kinds {'diagnostic_result': 3, 'similarity_match': 1}
+PASS SB-S06 decision
+PASS SB-S06 action executed once
+PASS SB-S06 action result
+PASS SB-S06 action values
+PASS SB-S07 recovery
+PASS SB-S07 resolved
+PASS SB-S07 ticket resolved
+PASS SB-S08 storm run
+PASS SB-S09 dashboard formulas
+PASS SB-S09 dashboard values
+PASS SB-TL-05 no escalation
+PASS SB-R-06 repeatability result
+checklist storm-checklist-20261214T193632Z.md
+result file storm-script-20261214T192614Z.json
+The storm driver failed (exit 1).
+run 3 exit 1 result storm-script-20261214T192614Z.json checklist storm-checklist-20261214T193632Z.md
+== run 4 of 5
+
+Running 36 tests using 1 worker
+
+  ✓   1 [chromium] › tests/storm.spec.ts:158:1 › DC-S01-04 the reset ends the session and sign-in returns to the list @storm (31.3s)
+step 1 Reset: through the control panel, {"branch_a_seconds": 22.12, "quiet_seconds": 10.027, "branch_b_seconds": 5.026, "total_seconds": 22.13}
+  ✓   2 [chromium] › tests/storm.spec.ts:187:1 › DC-S02-05 the new tenant's list is empty @storm (390ms)
+step 2 Starting state: three users logged in, sources healthy
+step 3 Script start: the storm is injected at once (T0 is the script's 01:00)
+step 4 Storm: the storm button pressed, SL-F-1 and SL-F-3 active (T0 2026-12-14T19:37:10.791Z)
+step 5 Incidents: storm INC-0002, report INC-0001
+  ✓   3 [chromium] › tests/storm.spec.ts:202:1 › DC-S02-03 the storm builds and no forming incident is a row @storm (1.3m)
+  ✓   4 [chromium] › tests/storm.spec.ts:249:1 › SL-A1-08 the storm workspace opens and records the run @storm (6.5s)
+step 6 Acknowledge: https://demo.vigil.solviclabs.com/m/acknowledge/01a2760f-2054-726e-9387-563dada69f98 at 2026-12-14T19:43:42.314Z
+  ✓   5 [chromium] › tests/storm.spec.ts:409:1 › SL-A1-05 noc-l1 acknowledges on the page @storm (5.2m)
+  ✘   6 [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm (1.2m)
+  -   7 [chromium] › tests/storm.spec.ts:644:1 › SL-A1-02 the storm and report rows @storm
+  -   8 [chromium] › tests/storm.spec.ts:680:1 › DC-U-08 the list changed without a reload @storm
+  -   9 [chromium] › tests/storm.spec.ts:692:1 › VD-L-03 the incident table fits 1280 px @storm
+  -  10 [chromium] › tests/storm.spec.ts:707:1 › VD-C-07 the badge and chip colours @storm
+  -  11 [chromium] › tests/storm.spec.ts:730:1 › SL-A1-08 the highlight followed every step change within 2 s @storm
+  -  12 [chromium] › tests/storm.spec.ts:755:1 › DC-S03-06 follow mode keeps the current step in view @storm
+  -  13 [chromium] › tests/storm.spec.ts:769:1 › DC-S03-07 countdowns and the observation window were counted @storm
+  -  14 [chromium] › tests/storm.spec.ts:789:1 › SL-A1-02 the storm workspace header, hypothesis, impact and alerts @storm
+  -  15 [chromium] › tests/storm.spec.ts:861:1 › SL-A1-03 the evidence lines @storm
+  -  16 [chromium] › tests/storm.spec.ts:913:1 › SL-A1-04 the AI investigation section @storm
+  -  17 [chromium] › tests/storm.spec.ts:938:1 › SL-A1-06 the Response section @storm
+  -  18 [chromium] › tests/storm.spec.ts:991:1 › SL-A1-07 the Recovery section @storm
+  -  19 [chromium] › tests/storm.spec.ts:1011:1 › SB-S08 the finished run on the canvas and in the run steps @storm
+  -  20 [chromium] › tests/storm.spec.ts:1102:1 › VD-C-18 the band and the expanded canvas @storm
+  -  21 [chromium] › tests/storm.spec.ts:1151:1 › DC-S03-13 the timeline and notified teams @storm
+  -  22 [chromium] › tests/storm.spec.ts:1200:1 › DC-U-08 the workspace changed without a reload @storm
+  -  23 [chromium] › tests/storm.spec.ts:1212:1 › DC-U-15 the workspace tab title @storm
+  -  24 [chromium] › tests/storm.spec.ts:1218:1 › VD-S-05 the workspace fits 1280 px with its two columns @storm
+  -  25 [chromium] › tests/storm.spec.ts:1239:1 › VD-C-22 the section cards and their headings @storm
+  -  26 [chromium] › tests/storm.spec.ts:1262:1 › VD-C-23 the outcome words in their colours @storm
+  -  27 [chromium] › tests/storm.spec.ts:1285:1 › DC-S04-05 the refusals of the Acknowledge page @storm
+  -  28 [chromium] › tests/storm.spec.ts:1329:1 › DC-S05-06 a decided request @storm
+  -  29 [chromium] › tests/storm.spec.ts:1354:1 › PM-M24-03 the Acknowledge page is usable at 360 px @storm
+  -  30 [chromium] › tests/storm.spec.ts:1373:1 › VD-S-07 the Approval page at 360 px @storm
+  -  31 [chromium] › tests/storm.spec.ts:1406:1 › DC-S03-01 the report incident's workspace @storm
+  -  32 [chromium] › tests/storm.spec.ts:1462:1 › DC-S02-04 a click on a row opens the incident's address @storm
+  -  33 [chromium] › tests/storm.spec.ts:1474:1 › SB-S09 the dashboard after the run @storm
+  -  34 [chromium] › tests/storm.spec.ts:1640:1 › SL-A2-06 SB-D02 step 2 on the routing rules screen @storm
+  -  35 [chromium] › tests/storm.spec.ts:1676:1 › SL-A2-06 a test replay of the storm incident on the draft of version 2 @storm
+  -  36 [chromium] › tests/storm.spec.ts:1750:1 › DC-S06-13 a version replay of the storm incident shows its path @storm
+
+
+  1) [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "AI analysis",
+        "History match",
+        "Observation",
+        "Observation",
+        "Observation",
+      ]
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      400 |       "Observation",
+      401 |     ]);
+    > 402 |   }).toPass({ timeout: MINUTE });
+          |      ^
+      403 | }
+      404 |
+      405 | /** The page's own buttons in its action area (not the dialog's). */
+        at approvalContent (/e2e/tests/storm.spec.ts:402:6)
+        at /e2e/tests/storm.spec.ts:517:11
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+  30 did not run
+  5 passed (8.4m)
+step 7 Approve: https://demo.vigil.solviclabs.com/m/approve/01a27615-13e1-75d1-ae9b-f0f77841ed40 approved at 2026-12-14T19:45:12.184Z
+step 8 Recovery: resolved at 2026-12-14T19:46:37.567Z, ticket NOC-51 Done
+PASS SB-SET-07 incident list empty
+PASS SB-SET-07 sources healthy
+PASS SB-V-38 seeded dashboard
+PASS SB-V-39 baselines
+PASS SB-R-06 two incidents
+PASS SB-S01 storm alerts
+PASS SB-S01 storm alert types
+PASS SB-S01 report alert
+PASS SB-S01 storm within 120 s
+PASS SB-S02 storm header
+PASS SB-S02 grouping reasons
+PASS SB-S02 report incident
+PASS SB-S03 diagnostics
+PASS SB-S03 diagnostic values
+PASS SB-S04 routing
+FAIL SB-S04 investigation: ai_status unavailable; provider_kind None; verdict None; likely_cause or uncertainty empty; runbooks_supplied []; runbooks_cited []; evidence_used holds no diagnostic_result entry; summary {'text': 'Subscriber DB server: Disk full — 3 services affected. 126 alerts (Balance-check API errors, Bundle-purchase API errors, Database write errors, Disk full, SMS queue growth, Synthetic USSD session failed, USSD gateway timeouts). Customer impact: Balance Check (USSD), Bundle Purchase, SMS Notifications. Hypothesis: Subscriber DB server. Evidence: 3 items.', 'source': 'template'}; runbooks_cited []
+PASS SB-S05 acknowledge page
+PASS SB-S05 timeline acknowledgement
+PASS SB-S06 similar incident
+PASS SB-S06 proposal
+FAIL SB-S06 approval page: evidence kinds {'diagnostic_result': 3, 'similarity_match': 1}
+PASS SB-S06 decision
+PASS SB-S06 action executed once
+PASS SB-S06 action result
+PASS SB-S06 action values
+PASS SB-S07 recovery
+PASS SB-S07 resolved
+PASS SB-S07 ticket resolved
+PASS SB-S08 storm run
+PASS SB-S09 dashboard formulas
+PASS SB-S09 dashboard values
+PASS SB-TL-05 no escalation
+PASS SB-R-06 repeatability result
+checklist storm-checklist-20261214T194658Z.md
+result file storm-script-20261214T193640Z.json
+The storm driver failed (exit 1).
+run 4 exit 1 result storm-script-20261214T193640Z.json checklist storm-checklist-20261214T194658Z.md
+== run 5 of 5
+
+Running 36 tests using 1 worker
+
+step 1 Reset: through the control panel, {"branch_a_seconds": 16.124, "quiet_seconds": 4.027, "branch_b_seconds": 5.035, "total_seconds": 16.132}
+  ✓   1 [chromium] › tests/storm.spec.ts:158:1 › DC-S01-04 the reset ends the session and sign-in returns to the list @storm (25.7s)
+  ✓   2 [chromium] › tests/storm.spec.ts:187:1 › DC-S02-05 the new tenant's list is empty @storm (124ms)
+step 2 Starting state: three users logged in, sources healthy
+step 3 Script start: the storm is injected at once (T0 is the script's 01:00)
+step 4 Storm: the storm button pressed, SL-F-1 and SL-F-3 active (T0 2026-12-14T19:47:29.734Z)
+  ✓   3 [chromium] › tests/storm.spec.ts:202:1 › DC-S02-03 the storm builds and no forming incident is a row @storm (1.3m)
+step 5 Incidents: storm INC-0002, report INC-0001
+  ✓   4 [chromium] › tests/storm.spec.ts:249:1 › SL-A1-08 the storm workspace opens and records the run @storm (7.0s)
+  ✓   5 [chromium] › tests/storm.spec.ts:409:1 › SL-A1-05 noc-l1 acknowledges on the page @storm (5.2m)
+step 6 Acknowledge: https://demo.vigil.solviclabs.com/m/acknowledge/01a27618-962c-728c-b21a-b2cf85f2bdef at 2026-12-14T19:54:01.187Z
+  ✘   6 [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm (1.2m)
+  -   7 [chromium] › tests/storm.spec.ts:644:1 › SL-A1-02 the storm and report rows @storm
+  -   8 [chromium] › tests/storm.spec.ts:680:1 › DC-U-08 the list changed without a reload @storm
+  -   9 [chromium] › tests/storm.spec.ts:692:1 › VD-L-03 the incident table fits 1280 px @storm
+  -  10 [chromium] › tests/storm.spec.ts:707:1 › VD-C-07 the badge and chip colours @storm
+  -  11 [chromium] › tests/storm.spec.ts:730:1 › SL-A1-08 the highlight followed every step change within 2 s @storm
+  -  12 [chromium] › tests/storm.spec.ts:755:1 › DC-S03-06 follow mode keeps the current step in view @storm
+  -  13 [chromium] › tests/storm.spec.ts:769:1 › DC-S03-07 countdowns and the observation window were counted @storm
+  -  14 [chromium] › tests/storm.spec.ts:789:1 › SL-A1-02 the storm workspace header, hypothesis, impact and alerts @storm
+  -  15 [chromium] › tests/storm.spec.ts:861:1 › SL-A1-03 the evidence lines @storm
+  -  16 [chromium] › tests/storm.spec.ts:913:1 › SL-A1-04 the AI investigation section @storm
+  -  17 [chromium] › tests/storm.spec.ts:938:1 › SL-A1-06 the Response section @storm
+  -  18 [chromium] › tests/storm.spec.ts:991:1 › SL-A1-07 the Recovery section @storm
+  -  19 [chromium] › tests/storm.spec.ts:1011:1 › SB-S08 the finished run on the canvas and in the run steps @storm
+  -  20 [chromium] › tests/storm.spec.ts:1102:1 › VD-C-18 the band and the expanded canvas @storm
+  -  21 [chromium] › tests/storm.spec.ts:1151:1 › DC-S03-13 the timeline and notified teams @storm
+  -  22 [chromium] › tests/storm.spec.ts:1200:1 › DC-U-08 the workspace changed without a reload @storm
+  -  23 [chromium] › tests/storm.spec.ts:1212:1 › DC-U-15 the workspace tab title @storm
+  -  24 [chromium] › tests/storm.spec.ts:1218:1 › VD-S-05 the workspace fits 1280 px with its two columns @storm
+  -  25 [chromium] › tests/storm.spec.ts:1239:1 › VD-C-22 the section cards and their headings @storm
+  -  26 [chromium] › tests/storm.spec.ts:1262:1 › VD-C-23 the outcome words in their colours @storm
+  -  27 [chromium] › tests/storm.spec.ts:1285:1 › DC-S04-05 the refusals of the Acknowledge page @storm
+  -  28 [chromium] › tests/storm.spec.ts:1329:1 › DC-S05-06 a decided request @storm
+  -  29 [chromium] › tests/storm.spec.ts:1354:1 › PM-M24-03 the Acknowledge page is usable at 360 px @storm
+  -  30 [chromium] › tests/storm.spec.ts:1373:1 › VD-S-07 the Approval page at 360 px @storm
+  -  31 [chromium] › tests/storm.spec.ts:1406:1 › DC-S03-01 the report incident's workspace @storm
+  -  32 [chromium] › tests/storm.spec.ts:1462:1 › DC-S02-04 a click on a row opens the incident's address @storm
+  -  33 [chromium] › tests/storm.spec.ts:1474:1 › SB-S09 the dashboard after the run @storm
+  -  34 [chromium] › tests/storm.spec.ts:1640:1 › SL-A2-06 SB-D02 step 2 on the routing rules screen @storm
+  -  35 [chromium] › tests/storm.spec.ts:1676:1 › SL-A2-06 a test replay of the storm incident on the draft of version 2 @storm
+  -  36 [chromium] › tests/storm.spec.ts:1750:1 › DC-S06-13 a version replay of the storm incident shows its path @storm
+
+
+  1) [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Array [
+    -   "AI analysis",
+        "History match",
+        "Observation",
+        "Observation",
+        "Observation",
+      ]
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      400 |       "Observation",
+      401 |     ]);
+    > 402 |   }).toPass({ timeout: MINUTE });
+          |      ^
+      403 | }
+      404 |
+      405 | /** The page's own buttons in its action area (not the dialog's). */
+        at approvalContent (/e2e/tests/storm.spec.ts:402:6)
+        at /e2e/tests/storm.spec.ts:517:11
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    Error Context: run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/storm-SL-A1-06-dbops-engineer-approves-with-confirmation-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/storm.spec.ts:488:1 › SL-A1-06 dbops-engineer approves with confirmation @storm 
+  30 did not run
+  5 passed (8.3m)
+step 7 Approve: https://demo.vigil.solviclabs.com/m/approve/01a2761e-8550-706d-a674-b5b16fe112c5 approved at 2026-12-14T19:55:31.152Z
+step 8 Recovery: resolved at 2026-12-14T19:57:02.238Z, ticket NOC-53 Done
+PASS SB-SET-07 incident list empty
+PASS SB-SET-07 sources healthy
+PASS SB-V-38 seeded dashboard
+PASS SB-V-39 baselines
+PASS SB-R-06 two incidents
+PASS SB-S01 storm alerts
+PASS SB-S01 storm alert types
+PASS SB-S01 report alert
+PASS SB-S01 storm within 120 s
+PASS SB-S02 storm header
+PASS SB-S02 grouping reasons
+PASS SB-S02 report incident
+PASS SB-S03 diagnostics
+PASS SB-S03 diagnostic values
+PASS SB-S04 routing
+FAIL SB-S04 investigation: ai_status unavailable; provider_kind None; verdict None; likely_cause or uncertainty empty; runbooks_supplied []; runbooks_cited []; evidence_used holds no diagnostic_result entry; summary {'text': 'Subscriber DB server: Disk full — 3 services affected. 126 alerts (Balance-check API errors, Bundle-purchase API errors, Database write errors, Disk full, SMS queue growth, Synthetic USSD session failed, USSD gateway timeouts). Customer impact: Balance Check (USSD), Bundle Purchase, SMS Notifications. Hypothesis: Subscriber DB server. Evidence: 3 items.', 'source': 'template'}; runbooks_cited []
+PASS SB-S05 acknowledge page
+PASS SB-S05 timeline acknowledgement
+PASS SB-S06 similar incident
+PASS SB-S06 proposal
+FAIL SB-S06 approval page: evidence kinds {'diagnostic_result': 3, 'similarity_match': 1}
+PASS SB-S06 decision
+PASS SB-S06 action executed once
+PASS SB-S06 action result
+PASS SB-S06 action values
+PASS SB-S07 recovery
+PASS SB-S07 resolved
+PASS SB-S07 ticket resolved
+PASS SB-S08 storm run
+PASS SB-S09 dashboard formulas
+PASS SB-S09 dashboard values
+PASS SB-TL-05 no escalation
+PASS SB-R-06 repeatability result
+checklist storm-checklist-20261214T195719Z.md
+result file storm-script-20261214T194705Z.json
+The storm driver failed (exit 1).
+run 5 exit 1 result storm-script-20261214T194705Z.json checklist storm-checklist-20261214T195719Z.md
+manifest tests/acceptance/results/P-40-series-20261214T190522Z.txt
