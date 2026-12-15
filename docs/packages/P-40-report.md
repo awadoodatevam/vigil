@@ -146,6 +146,15 @@ All of them run on the Mac and AWS; none ran here. In order, with the corrected 
 | 3 Python checks and tests | ruff clean; pytest 600 passed, 1 skipped, 42 deselected |
 | 4 shellcheck, 5 data checks (49 checks, 0 failed), 6 compose validation, 7 traceability (`tools/trace.py --check`) | passed |
 
+**Fix round** (commit `03a8b3a`'s tree), 15 Dec 2026: `tools/check-all.sh` `== all checks passed`, exit 0.
+
+| Step | Result |
+| --- | --- |
+| 0 docker daemon, 1 setup version, 1a test images | passed |
+| 2 Java and web build and tests (`./mvnw -B verify`, 29:57 min) | BUILD SUCCESS: `app` 879 tests (0 failures, 0 errors, 0 skipped), `demo/control` 38 (37 plus `ClosingFaultAgentIT`); web: Vitest 72 files, 308 tests |
+| 3 Python checks and tests | ruff clean; pytest 637 passed, 1 skipped, 6 deselected (more run than in the build session because `demo/faults/` changed, which brings the lab's tests into the gate, CTX-D-036) |
+| 4 shellcheck, 5 data checks (49 checks, 0 failed), 6 compose validation, 7 traceability | passed |
+
 **The cloud environment.** The environment's setup script (`tools/cloud-setup.sh`, setup version 1) failed when this session's container was built: `curl: (22) The requested URL returned error: 618` from the proxy while downloading Docker Compose, after Temurin 25 had been installed. The same download succeeded later in the session, so the failure was transient and the script needs no change. Its re-run in the session was refused by the session's permission check; with the owner's agreement, its steps were run by hand with the script's pins (Docker Compose 2.40.3 into `/usr/local/lib/docker/cli-plugins`, `shellcheck` from Ubuntu, `/opt/vigil-tools` from `tools/requirements-dev.txt`, gitleaks 8.30.1, each download checked against its checksum file) and `/etc/vigil-cloud-setup.version` written as `1` (`/etc/vigil-cloud-setup.seconds` `0`: the script's run time was not measured).
 
 ## 11. Follow-up items for later packages
