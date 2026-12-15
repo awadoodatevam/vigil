@@ -1,0 +1,99 @@
+{
+  "driver": "storm",
+  "mode": "script",
+  "deliveries": "checklist",
+  "acts": "driver",
+  "profile": "demo",
+  "started_at": "2026-12-15T08:27:01.198Z",
+  "finished_at": "2026-12-15T08:33:35.557Z",
+  "finished": false,
+  "t0": "2026-12-15T08:27:32.948Z",
+  "tenant_id": null,
+  "reset": {
+    "branch_a_seconds": 22.13,
+    "quiet_seconds": 10.023,
+    "branch_b_seconds": 5.024,
+    "total_seconds": 22.144
+  },
+  "incidents": {
+    "storm": {
+      "incident_id": null,
+      "number": null,
+      "ticket_key": null
+    },
+    "report": {
+      "incident_id": null,
+      "number": null,
+      "ticket_key": null
+    }
+  },
+  "times": {
+    "SB-TL-01": null,
+    "SB-TL-02": null,
+    "SB-TL-03": null,
+    "SB-TL-04": null,
+    "SB-TL-06": null,
+    "SB-TL-07": null,
+    "approved": null,
+    "SB-TL-08": null,
+    "SB-TL-10": null
+  },
+  "investigation": {
+    "runbooks_cited": null,
+    "likely_cause": null,
+    "summary_length": null
+  },
+  "checklist": "storm-checklist-20261215T083335Z.md",
+  "measured": "storm-timing-20261125T111259Z.json",
+  "checks": [
+    {
+      "id": "SB-SET-07",
+      "name": "incident list empty",
+      "passed": true,
+      "detail": "expected [], found []"
+    },
+    {
+      "id": "SB-SET-07",
+      "name": "sources healthy",
+      "passed": true,
+      "detail": "expected (2, 2), found (2, 2)"
+    },
+    {
+      "id": "SB-V-38",
+      "name": "seeded dashboard",
+      "passed": true,
+      "detail": "as expected"
+    },
+    {
+      "id": "SB-V-39",
+      "name": "baselines",
+      "passed": true,
+      "detail": "as expected"
+    },
+    {
+      "id": "SB-S09",
+      "name": "dashboard values",
+      "passed": false,
+      "detail": "expected ['5.7', '40.5', '650', '47'], found ['5.7', '41.1', '650', '47']"
+    },
+    {
+      "id": "SB-R-06",
+      "name": "repeatability result",
+      "passed": false,
+      "detail": "not passed: SB-R-06 two incidents, SB-S01 storm alerts, SB-S02 storm header, SB-S04 routing, SB-S06 similar incident, SB-S06 action executed once, SB-S07 resolved, SB-S07 ticket resolved"
+    },
+    {
+      "id": "SB-T-02",
+      "name": "step 5 Incidents finished within T0 + 360 s",
+      "passed": false,
+      "detail": "the wait ran out"
+    }
+  ],
+  "not_run": [
+    "SB-S05 ticket",
+    "SB-S05 incident messages",
+    "SB-S06 approval messages",
+    "SB-S07 ticket comment"
+  ],
+  "passed": false
+}

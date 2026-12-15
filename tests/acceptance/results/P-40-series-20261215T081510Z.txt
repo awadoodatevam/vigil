@@ -1,0 +1,7 @@
+# P-40 SB-T-02 series 20261215T081510Z: installation demo, 5 runs, measured storm-timing-20261125T111259Z.json
+# Each run: tests/acceptance/demo-host/storm.sh demo --mode script --with-playwright; copies in /Users/awadood/.vigil-demo/demo/series/20261215T081510Z
+run 1 exit 0 result storm-script-20261215T081519Z.json checklist storm-checklist-20261215T082544Z.md
+run 2 exit 1 result storm-script-20261215T082701Z.json checklist storm-checklist-20261215T083335Z.md
+run 3 exit 1 result storm-script-20261215T083343Z.json checklist storm-checklist-20261215T084519Z.md
+run 4 exit 1 result storm-script-20261215T084554Z.json checklist storm-checklist-20261215T085646Z.md
+run 5 exit 1 result storm-script-20261215T085706Z.json checklist storm-checklist-20261215T090735Z.md

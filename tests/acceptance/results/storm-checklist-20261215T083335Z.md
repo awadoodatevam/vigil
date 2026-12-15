@@ -1,0 +1,6 @@
+- [ ] no message in Teams channel NOC Shift Lead
+- [ ] no message in Teams channel NOC Management
+- [ ] no message in Teams channel Customer Care
+- [ ] no message in mailbox of NOC Shift Lead
+- [ ] no message in mailbox of NOC Management
+- [ ] no message in mailbox of Customer Care
