@@ -1,6 +1,7 @@
 """Unit tests of demo-faults (P-04 spec Section 7): the HTTP interface with a fake Docker exec."""
 
 import ast
+import http.client
 import json
 import subprocess
 import sys
@@ -119,6 +120,30 @@ def test_interface(tmp_path, server, fake):
     assert fake.ran == []
     assert any(line.startswith("POST /faults/clear 200 ") and line.endswith(" ms") for line in server.lines)
     assert not any(TOKEN in line for line in server.lines)
+
+
+def test_connection_close(server, fake):
+    """AR-X-03 every answer of demo-faults carries Connection: close."""
+    cases = [
+        ("POST", "/faults/SL-F-2/inject", {}, TOKEN, 200),
+        ("POST", "/faults/clear", {"faults": ["SL-F-2"]}, TOKEN, 200),
+        ("POST", "/faults/SL-F-5/inject", {}, TOKEN, 500),
+        ("POST", "/faults/clear", {"faults": []}, "wrong", 401),
+        ("GET", "/faults", None, TOKEN, 404),
+    ]
+    host, port = server.url.removeprefix("http://").split(":")
+    for method, path, body, token, status in cases:
+        connection = http.client.HTTPConnection(host, int(port), timeout=5)
+        headers = {"Authorization": f"Bearer {token}"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        connection.request(method, path, None if body is None else json.dumps(body), headers)
+        response = connection.getresponse()
+        response.read()
+        assert response.status == status, (method, path)
+        assert response.getheader("Connection") == "close", (method, path)
+        assert response.will_close is True
+        connection.close()
 
 
 def test_failures(tmp_path, server, fake):

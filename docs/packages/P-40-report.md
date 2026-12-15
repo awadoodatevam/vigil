@@ -6,11 +6,11 @@
 | Branch | `p-40-full-demo-hardening` |
 | Pin date (BP-R-08) | 1 December 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1); the environment's setup script failed at container start (Section 10) and its steps were run by hand |
-| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. `tools/loc.sh` 0. The owner-run steps of spec Section 6.7 are open; the SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. Next: the owner builds `p40-2` and runs spec 6.7 steps 2 to 6 again (Section 8). `tools/loc.sh` 4. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
 
 ## 1. What was built
 
-The demo-host and driver tooling of spec Section 6 (CTX-D-113 (2) to (7)); nothing under `app/`, `web/`, `demo/` or `deploy/` changed.
+The demo-host and driver tooling of spec Section 6 (CTX-D-113 (2) to (7)); nothing under `app/`, `web/`, `demo/` or `deploy/` changed in the build (the fix round changed `demo/faults/faults.py` and added a `demo-control` test: Section 1a).
 
 | Requirement | Built |
 | --- | --- |
@@ -21,6 +21,18 @@ The demo-host and driver tooling of spec Section 6 (CTX-D-113 (2) to (7)); nothi
 | SB-T-10, DM-R-24 (a) to (c) (tooling) | `rehearsal.py --deep-dives {file}` (spec 6.6 item 2): the items `date`, `SB-D01` to `SB-D07`, `end`, `escalation-1`, `escalation-2` (`HH:MM:SS`), `approval-2-only-dbops-lead`, `SB-D01-values` to `SB-D07-values` in this order; writes `{file}.json` with `date`, `scenes` (`id`, `start_s`, `duration_s`, `budget_s` 180, 1080, 240, 120, 120, 120, 720), `escalation_gap_s`, `criteria` (`d02_within_budget`, `escalations_120`, `approval_2_lead_only`, `values_yes`) and `passed`; errors `Line {n}: {reason}`, exit 2. Without the option it is P-34's (spec 6.6 item 1). |
 | SB-T-08, DC-ASM-01, DC-ASM-03, DC-ASM-04, SB-ASM-01, SB-ASM-03, SL-A3-04, SL-CP-3 | Owner-run (Section 8); P-34's `rehearsal.py`, `ai-cut.sh` and the series scripts are used as they are. |
 | Done-check 1 | `CLAUDE.md`'s Commands row "Runs against the demo installation" names `e2e.sh … deep-dives`, `storm.sh … --ai-cut`, `series.sh --package`, `series.py --package`, `rehearsal.py --deep-dives` (`docs/packages/P-40.md` Section 6.7); `README.md`'s demo-host line; `tests/acceptance/storm/README.md`. |
+
+## 1a. Fix round (spec Section 6.8, CTX-D-114), 15 Dec 2026
+
+The session "Fix the failed owner-run results of P-40" changed only what CTX-D-114 (2) and (3) allow (complete list):
+
+| Fix | Cause (CTX-D-114) | Change | Test |
+| --- | --- | --- | --- |
+| `demo-faults` announces its closes | Series `P-40-series-20261215T081510Z.txt` run 2: `demo-control`'s storm operation injected SL-F-1, then failed 7 ms after SL-F-1's answer with "demo-faults: HTTP/1.1 header parser received no bytes" (`P-40-run2-host-logs.txt`), so SL-F-3 was never injected and the storm stopped at two alerts. `demo-faults` (HTTP/1.0) closed every connection after its answer without `Connection: close`; `demo-control`'s `HttpClient` kept the connection and sent SL-F-3's request on it before it saw the close. | `demo/faults/faults.py`: every answer (200, 401, 404, 500, …; all go through `_send`) carries `Connection: close`, and the handler closes the connection (`close_connection`). | `demo/faults/test_faults.py::test_connection_close` "AR-X-03 every answer of demo-faults carries Connection: close": an inject, a clear, a failing inject (500), a wrong token (401) and an unknown path (404), each on its own connection; each answer's `Connection` header is `close` and `http.client` sees the connection as closing. Fails on `p40-1`'s `faults.py`, passes now. |
+| `demo-control`: the storm against a closing fault agent | As above. No change to `demo-control`'s code (CTX-D-114 (2)). | Test only. | `demo/control/src/test/java/democontrol/ClosingFaultAgentIT.java` "AR-X-03 the storm injects SL-F-3 after SL-F-1 on a fault agent that closes its connections": a fault agent on a plain `ServerSocket` (HTTP/1.0, `Connection: close`, closes 100 ms after each answer, so a request sent on a kept connection gets no answer, as on the demo host); the button `storm` sends `POST /faults/SL-F-1/inject` and `POST /faults/SL-F-3/inject` back to back, each with the bearer faults token and on its own connection; no failed last result; status `Idle`. Without the `Connection: close` line the same test fails with the demo host's error "Storm: SL-F-1 + SL-F-3 failed after 0 s: demo-faults: HTTP/1.1 header parser received no bytes" (checked in this session, twice); with it, it passes (five runs). |
+| The storm suite's "DC-S04-05 the refusals of the Acknowledge page" | Run 4: the viewer's Acknowledge page was still "Loading…" when the default 5 s `expect` ended (a font and `/api/v1/public/branding` took 3.5 s across the Mac's link; the page's data arrived at 08:56:49.8). A wait too short for the link, not a product fault (CTX-D-114 (3)). | `tests/e2e/storm.spec.ts`: the first "View only." check on the viewer's page waits `MINUTE`, as the test's noc-l1 page check already does. Its other checks are unchanged. | The test itself (its name starts with DC-S04-05). |
+
+Not fixed, recorded with their evidence (CTX-D-114 (3), spec 6.8 item 1, the Mac's link, CTX-D-096 (3) item 6): run 3's "SL-A1-08 …" (s-resolve 8,095 ms: the workspace's connection stalled from 08:43:53.6 to 08:44:03.2 UTC, one recovery request 9.6 s, then every request and the live update released together; the other steps 363 to 896 ms) and run 5's "SL-A1-05 …" (2,157 ms against 2,000 ms measured from the Mac's browser; requests 350 to 800 ms against about 250 ms on a good link). SL-A1-05's and SL-A1-08's 2 s limits are unchanged. The storm driver's step 4 (`--via control`) is unchanged (CTX-D-114 (2)).
 
 ## 2. Tests added
 
@@ -39,6 +51,8 @@ pytest, fakes only (docstrings start with the ID):
 | `test_ai_cut_run` "SB-T-09 --ai-cut cuts, sets the SL-T-1 order, runs the storm, checks the AI unavailable and routing values, and clears also after a failed step" (a passing run; failing routing and AI values; a refused SL-T-1 order; a failed reset with the clear refused as "No active faults.") | SB-T-09 |
 | `test_ai_cut_files` "SB-T-09 --ai-cut writes storm-ai-cut files" | SB-T-09 |
 
+Fix round (Section 1a): `demo/faults/test_faults.py::test_connection_close` "AR-X-03 every answer of demo-faults carries Connection: close"; `demo/control/.../ClosingFaultAgentIT` "AR-X-03 the storm injects SL-F-3 after SL-F-1 on a fault agent that closes its connections"; the storm suite's "DC-S04-05 the refusals of the Acknowledge page" with its longer first wait.
+
 `test_storm.py` gains the fake `AiCutWorld` (a subclass of the existing `World`: the cut and clear buttons, AR-I-61, AR-I-25 unavailable, AR-I-63 counts, the `created` timeline entry). Playwright: `deep-dives.spec.ts`'s waits (Section 1); its tests keep their names and their local results (Section 8).
 
 ## 3. Deviations from the spec
@@ -49,6 +63,9 @@ pytest, fakes only (docstrings start with the ID):
 4. **The "AI unavailable" wait counts from step 5.** Spec 6.4 item 3 says "within 120 s after the incident opens". AR-I-22's incident header has no opening time, so the check `SB-T-09 AI unavailable` compares the investigation's `ai_status_changed_at` with the incident's `created` timeline entry (AR-I-30); the driver's wait for it ends 120 s after step 5 first saw the incident (no earlier than 120 s after the opening).
 5. **`parse_arguments`' answer.** It still answers the 5-tuple `(mode, deliveries, acts, via, measured)` (as a tuple subclass with the attribute `ai_cut`), so P-27's to P-32's tests that compare it with plain tuples are unchanged; for `--ai-cut` without `--via control` it answers the refusal text, which `main` prints with exit 2. The driver's `USAGE` line is unchanged (`test_usage` asserts it); `--ai-cut` is described in the module's docstring and the README.
 6. **`Session.put` in `storm_api.py`.** AR-I-61 is a `PUT`; the driver's session had only `get` and `post`.
+7. **Fix round: `demo-faults` changed** (spec 6.8 item 1's list as extended by CTX-D-114 (2)). Cause: the storm button lost its SL-F-3 call on the demo host (series of 15 Dec 2026, run 2) because `demo-faults` closed its connections without `Connection: close` and `demo-control`'s HTTP client reused one. Every answer of `demo-faults` now carries `Connection: close`. Test: "AR-X-03 every answer of demo-faults carries Connection: close". Section 1's statement that nothing under `demo/` changed no longer holds: `demo/faults/faults.py` gains 4 lines and `demo/control/src/test/` one test class.
+8. **Fix round: a `demo-control` test** (CTX-D-114 (2)), "AR-X-03 the storm injects SL-F-3 after SL-F-1 on a fault agent that closes its connections"; no change to `demo-control`'s code. Its fault agent closes each connection 100 ms after its answer: on the loopback interface the JDK client sees an immediate close before its next call, so without that delay the test would pass with or without the header and prove nothing; the delay makes the demo host's race deterministic (Section 1a).
+9. **Fix round: "DC-S04-05 the refusals of the Acknowledge page"'s first "View only." check waits `MINUTE`** (CTX-D-114 (3)). Cause: run 4's suite failed on the Mac's slow link while the viewer's page was still loading; a flaky wait, not a product fault.
 
 ## 4. Document feedback (CTX-Q-8)
 
@@ -66,7 +83,7 @@ None (no new dependency).
 
 ## 7. Values recorded under `docs/`
 
-None; spec Section 9 names only owner-run result files and the SL-CP-3 section.
+None; spec Section 9 names only owner-run result files and the SL-CP-3 section. The owner committed the day 1 result files (Section 8) and CTX-D-114 themselves.
 
 ## 8. Owner-run results
 
@@ -81,7 +98,7 @@ Run on the tooling of `d9bff12` (`a3ff067` adds only this report's draft), 1 Dec
 | `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | the storm driver 33 of 33 `PASS` (`storm-immediate-20261201T183148Z.json`), AR-Q-07 no secret in the log; the suite `storm` 36 passed (3.6 min) and the deep dives 16 passed (28.5 s), exit 0: the same counts as P-39's run (CTX-D-112 (4)) |
 | `deploy/local.sh down --volumes` | exit 0; containers and volumes removed |
 
-### Owner-run steps (spec Section 6.7, open)
+### Owner-run steps (spec Section 6.7)
 
 All of them run on the Mac and AWS; none ran here. In order, with the corrected `series.py` command of Section 4 item 1:
 
@@ -96,9 +113,27 @@ All of them run on the Mac and AWS; none ran here. In order, with the corrected 
 9. SB-T-08 and SB-T-10: the two recorded rehearsals; `P-40-rehearsal-{n}.txt` with `python3 tests/acceptance/demo-host/rehearsal.py`, `P-40-deep-dives-1.txt` with `python3 tests/acceptance/demo-host/rehearsal.py --deep-dives`.
 10. `tests/acceptance/demo-host/secrets.sh demo --remove`; commit; "Record the owner-run results of P-40".
 
+### Owner-run results on `p40-1` (recorded in the fix round, CTX-D-114)
+
+| Step | Date | Result | Files |
+| --- | --- | --- | --- |
+| 2 `check.sh demo` | 1 Dec 2026 | 16 of 16 `PASS` | `P-40-aws.txt` |
+| 4 suites | 1 Dec 2026 | default 50 passed, `control` 8 passed, `setup` 17 passed, `editor` 31 passed | `P-40-demo-host.txt` |
+| 6 series (day 1, first try) | 14 Dec 2026 | Not counted (`5ee06b4`): Claude and OpenAI answered HTTP 401 (expired keys) and the local model's GPU host was down, so every run failed `SB-S04 investigation` (`ai_status unavailable`) and `SB-S06 approval page`. Checklists not ticked. | `P-40-series-20261214T190522Z.txt`, `storm-script-20261214T*.json` |
+| 6 series (day 1) | 15 Dec 2026 | **Failed.** Run 1: driver 33 of 33, suite 36 passed. Run 2: driver failed at "step 5 Incidents finished within T0 + 360 s" (4 of 7 checks; then SB-S09 and SB-R-06): the storm button lost SL-F-3 (Section 1a; fixed). Runs 3, 4, 5: driver 33 of 33 each; the suite failed one test each from the Mac's link: run 3 "SL-A1-08 …", run 4 "DC-S04-05 …" (its wait fixed), run 5 "SL-A1-05 …" (Section 1a). The five checklists are not ticked. | `P-40-series-20261215T081510Z.txt`, `storm-script-20261215T081519Z.json` to `…085706Z.json`, `storm-checklist-20261215T082544Z.md` to `…090735Z.md`, `P-40-run2-host-logs.txt` |
+| 6 `ai-cut.sh` (SB-T-09 part one) | 15 Dec 2026 | `PASS SB-T-09 part one` (control panel faults SL-F-1, SL-F-3, SL-F-4; Claude and OpenAI unreachable in all 20 rounds, Jira, the public name, Teams and SES connected). Counts as one of SB-T-09's three days: the fix touches no AI call, intake or delivery (CTX-D-114 (4), spec 6.8 item 2). | `P-40-ai-cut-1.txt` |
+| 6 `e2e.sh demo deep-dives` | 15 Dec 2026 | The first run after the series failed "SL-A2-08 SB-D06" (no audit row "Routing rules saved as revision 2:"): run 5's suite had stopped before "SL-A2-06 SB-D02 step 2 on the routing rules screen" saves revision 2, so the deep dives need a storm whose suite ran to its end. After "Clear all faults", a Reset, `storm.sh demo --mode immediate --acts pages --with-playwright` (driver 29 of 29 `PASS`, suite 36 passed) and the cut again: **16 of 16 passed**; counts with the `ai-cut.sh` run as day 1 of SB-T-09. | `storm-immediate-20261215T110327Z.json`, `storm-checklist-20261215T110711Z.md`, `P-40-demo-host.txt` |
+
+### Next owner-run steps (on `p40-2`, CTX-D-114 (4), spec 6.8 item 2)
+
+1. On the Mac, on this branch after the fix round's push: `deploy/build.sh p40-2`; `deploy/deploy.sh demo p40-2`; `deploy/status.sh demo`.
+2. Spec 6.7 steps 2 to 6 again: `check.sh` into `P-40-aws.txt`; `secrets.sh demo`; Reset; the four suites; `deploy/gpu.sh start`; a new series of five with `series.sh demo --package P-40 …`, its checklists ticked, and `series.py --package P-40 tests/acceptance/results/P-40-series-{time}.txt` (Section 4 item 1).
+3. SB-T-09 days 2 and 3 (spec 6.7 step 7): day 1 is the 15 Dec 2026 run above. Before each day's deep dives, a storm whose suite ran to its end (`storm.sh demo --mode immediate --acts pages --with-playwright`), as day 1 showed.
+4. Then steps 8 to 10 as listed above.
+
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
-0 (S: at most 800). The package changes only `tests/`, `README.md`, `CLAUDE.md` and this report.
+4 (S: at most 800): the fix round's `Connection: close` in `demo/faults/faults.py` (two lines of code, two of comment). Everything else the package changes is under `tests/`, `demo/control/src/test/`, `README.md`, `CLAUDE.md` and this report.
 
 ## 10. Gate command result
 
