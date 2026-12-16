@@ -1,6 +1,7 @@
 // The suite control (P-31 spec Section 6.8, CTX-D-093 (11)): the demo control panel at control.vigil.test:8090 on the
 // local installation — its login, buttons and guards, SB-T-05's "Clear all faults" after a storm and five resets in a
-// row (the first after SL-F-1 with SL-F-2), and the new tenant of a reset. Run by deploy/local.sh e2e control; on the
+// row (the first after SL-F-1 with SL-F-2), the new tenant of a reset, and the client names of DC-S12-08 (P-40 spec
+// Section 6.9: other names through a reset into Vigil's header, then the defaults again). Run by deploy/local.sh e2e control; on the
 // demo installation by tests/acceptance/demo-host/e2e.sh {installation} control, with VIGIL_CONTROL_URL and
 // VIGIL_BASE_URL (P-32 spec Section 6.8).
 import { mkdirSync, readFileSync } from "node:fs";
@@ -11,7 +12,12 @@ import {
   type APIRequestContext,
   type Page,
 } from "@playwright/test";
-import { SCREENS, password as seedPassword, screenshot } from "./helpers";
+import {
+  SCREENS,
+  password as seedPassword,
+  screenshot,
+  signIn as signInVigil,
+} from "./helpers";
 
 const CONTROL =
   process.env.VIGIL_CONTROL_URL ?? "http://control.vigil.test:8090";
@@ -530,3 +536,104 @@ test("AR-B-02 a reset gives Vigil a new tenant", TAG, async () => {
     await fresh.dispose();
   }
 });
+
+/** The client names card's field of a label (DC-S12-08). */
+function field(label: string) {
+  return page.locator("#client-form").getByLabel(label, { exact: true });
+}
+
+async function fillNames(names: string[]): Promise<void> {
+  const labels = [
+    "Client",
+    "NOC L1 engineer",
+    "DB Ops engineer",
+    "DB Ops lead",
+  ];
+  for (const [index, label] of labels.entries()) {
+    await field(label).fill(names[index]);
+  }
+}
+
+test(
+  "DC-S12-08 client names: other names saved, Reset, the header's customer chip and Hira's display name show them; then the defaults again",
+  TAG,
+  async ({ browser }) => {
+    test.setTimeout(10 * MINUTE);
+    const defaults = "Jazz; Hira Baig, Usman Tariq, Farah Naqvi.";
+    const other = "Asiacell; Ali Hassan, Sara Karim, Noor Jabbar.";
+    const card = page.locator(".client-card");
+    await expect(
+      card.getByRole("heading", { name: "Client names" }),
+    ).toBeVisible();
+    await expect(field("Client")).toHaveValue("Jazz");
+    await expect(field("NOC L1 engineer")).toHaveValue("Hira Baig");
+    await expect(field("DB Ops engineer")).toHaveValue("Usman Tariq");
+    await expect(field("DB Ops lead")).toHaveValue("Farah Naqvi");
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${defaults}`,
+    );
+    await expect(page.locator("#client-run")).toBeHidden();
+
+    await fillNames(['Asia"cell', "Ali Hassan", "Sara Karim", "Noor Jabbar"]);
+    await card.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("#problem-client")).toHaveText(
+      'Client: 1 to 40 characters, without " \\ $ { }',
+    );
+    await expect(page.locator("#client-saved")).toBeHidden();
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${defaults}`,
+    );
+
+    await field("Client").fill("Asiacell");
+    await card.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("#client-saved")).toHaveText(
+      "Saved. Press Reset to use these names.",
+    );
+    await expect(page.locator("#problem-client")).toBeHidden();
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${other}`,
+    );
+    await expect(page.locator("#client-run")).toHaveText(
+      `This run uses: ${defaults}`,
+    );
+    await screenshot(page, "control-client-names");
+    await reset();
+    await expect(page.locator("#client-run")).toBeHidden();
+    await expect(page.locator("#client-saved")).toBeHidden();
+
+    const context = await browser.newContext({ baseURL: VIGIL });
+    try {
+      const vigilPage = await context.newPage();
+      await signInVigil(vigilPage, "noc-l1");
+      await expect(vigilPage).toHaveURL(/\/no-access$/);
+      await expect(vigilPage.getByRole("banner")).toHaveText(
+        /^TechfinityAsiacellAli Hassan \(NOC L1\)Sign out$/,
+      );
+      await screenshot(vigilPage, "control-client-names-header");
+    } finally {
+      await context.close();
+    }
+
+    await card
+      .getByRole("button", { name: "Use default names", exact: true })
+      .click();
+    await expect(field("Client")).toHaveValue("Jazz");
+    await expect(field("DB Ops lead")).toHaveValue("Farah Naqvi");
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${other}`,
+    );
+    await card.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.locator("#client-saved")).toBeVisible();
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${defaults}`,
+    );
+    await expect(page.locator("#client-run")).toHaveText(
+      `This run uses: ${other}`,
+    );
+    await reset();
+    await expect(page.locator("#client-run")).toBeHidden();
+    await expect(page.locator("#client-next")).toHaveText(
+      `Next Reset uses: ${defaults}`,
+    );
+  },
+);

@@ -22,7 +22,8 @@ import tools.jackson.databind.JsonNode;
  * The control panel's state (DC-S12-02 to DC-S12-06, DD-F-10 {@code fault_state}): the record of
  * active faults, the storm clock, the running operation, the reachability and the last result; the
  * guards and the texts of the page. The record, the storm clock and the last result are kept in the
- * state file (AR-X-04).
+ * state file (AR-X-04), and beside them the client names of DC-S12-08: the saved ones ({@code
+ * client}) and those of the last completed Reset ({@code client_applied}).
  */
 class Panel {
 
@@ -30,11 +31,14 @@ class Panel {
   private final String product;
   private final String vigilUrl;
   private final Path stateFile;
+  private final ClientNames defaults;
 
   private final TreeMap<String, Instant> record = new TreeMap<>();
   private Instant stormStarted;
   private String stormLabel;
   private LastResult last;
+  private ClientNames saved;
+  private ClientNames applied;
 
   private Button running;
   private long generation;
@@ -48,11 +52,19 @@ class Panel {
   private String vigilError;
   private Lab.Counts counts = new Lab.Counts(0, 0);
 
+  /** The panel with the default client names read from the JAR's DD-F-01 (DC-S12-08). */
   Panel(Clock clock, String product, String vigilUrl, Path stateFile) {
+    this(clock, product, vigilUrl, stateFile, ClientNames.defaults());
+  }
+
+  Panel(Clock clock, String product, String vigilUrl, Path stateFile, ClientNames defaults) {
     this.clock = clock;
     this.product = product;
     this.vigilUrl = vigilUrl;
     this.stateFile = stateFile;
+    this.defaults = defaults;
+    this.saved = defaults;
+    this.applied = defaults;
     load();
   }
 
@@ -162,6 +174,25 @@ class Panel {
     save();
   }
 
+  /** The saved client names (DC-S12-08). */
+  synchronized ClientNames savedNames() {
+    return saved;
+  }
+
+  /** Saves the client names; the next Reset uses them (DC-S12-08). */
+  synchronized void saveNames(ClientNames names) {
+    saved = names;
+    save();
+  }
+
+  /** Ends a Reset; the names it started with become the applied ones when it completed. */
+  synchronized void finishReset(LastResult result, boolean emptyRecord, ClientNames names) {
+    if (result.completed()) {
+      applied = names;
+    }
+    finish(result, emptyRecord);
+  }
+
   /** A fault button that failed: its result becomes the last result; the record is kept. */
   synchronized void faultButtonFailed(LastResult result) {
     last = result;
@@ -243,6 +274,11 @@ class Panel {
     view.put("status", status());
     view.put("storm_clock", stormClock());
     view.put("last_result", last);
+    Map<String, Object> client = new LinkedHashMap<>();
+    client.put("defaults", defaults.map());
+    client.put("saved", saved.map());
+    client.put("applied", applied.map());
+    view.put("client", client);
     return view;
   }
 
@@ -268,6 +304,10 @@ class Panel {
         json.path("last_result").isObject()
             ? Http.JSON.treeToValue(json.get("last_result"), LastResult.class)
             : null;
+    ClientNames savedNames = ClientNames.of(json.get("client"));
+    saved = savedNames == null ? defaults : savedNames;
+    ClientNames appliedNames = ClientNames.of(json.get("client_applied"));
+    applied = appliedNames == null ? defaults : appliedNames;
   }
 
   private void save() {
@@ -279,6 +319,8 @@ class Panel {
         "storm_clock",
         stormStarted == null ? null : Map.of("started", iso(stormStarted), "label", stormLabel));
     state.put("last_result", last);
+    state.put("client", saved.map());
+    state.put("client_applied", applied.map());
     try {
       Path folder = stateFile.toAbsolutePath().getParent();
       Files.createDirectories(folder);

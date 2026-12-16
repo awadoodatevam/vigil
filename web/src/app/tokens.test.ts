@@ -375,4 +375,43 @@ describe("tokens.css and the CSS Modules", () => {
       );
     }
   });
+
+  it("VD-C-02 the product mark draws product-mark.png 18px by 9px in the 26px square", () => {
+    const png = readFileSync(join(SRC, "app/product-mark.png"));
+    // the owner's mark as committed with CTX-D-115: a PNG of 326 × 162 px.
+    expect(png.subarray(1, 4).toString("ascii")).toBe("PNG");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([326, 162]);
+    for (const file of ["layout/layout.module.css", "login/login.module.css"]) {
+      const found = rules(read(file));
+      const before = found.find((rule) => rule.selector === ".product::before");
+      const after = found.find((rule) => rule.selector === ".product::after");
+      expect(declarations(before!.body), file).toEqual([
+        ["content", '""'],
+        ["flex", "none"],
+        ["width", "26px"],
+        ["height", "26px"],
+        ["border-radius", "7px"],
+        [
+          "background",
+          "linear-gradient(135deg, var(--vd-accent-500), #5aa2ff)",
+        ],
+      ]);
+      expect(declarations(after!.body), file).toEqual([
+        ["content", '""'],
+        ["position", "absolute"],
+        ["top", "50%"],
+        ["left", "4px"],
+        ["width", "18px"],
+        ["height", "9px"],
+        ["margin-top", "-4.5px"],
+        ["background-image", 'url("../app/product-mark.png")'],
+        ["background-repeat", "no-repeat"],
+        ["background-size", "18px 9px"],
+      ]);
+      // the image path resolves from the CSS file to the committed mark.
+      expect(
+        readFileSync(join(SRC, file, "..", "../app/product-mark.png")),
+      ).toEqual(png);
+    }
+  });
 });

@@ -277,8 +277,8 @@ class InterfaceIT {
                 .formatHex(
                     MessageDigest.getInstance("SHA-256")
                         .digest(script.group(1).getBytes(StandardCharsets.UTF_8))))
-        .as("the script of 4fd1c27")
-        .isEqualTo("87a7f2bc90c79fe4840d315fae3f9901bde8f999e2a3abc4df95ba6f05763ad1");
+        .as("the script of 4fd1c27 with P-40's client names (DC-S12-08)")
+        .isEqualTo("46bbdb8c102d9f037e84b145045d58692211ad66c052c31f5a0f9cfe0f322dd1");
     String markup =
         page.replaceAll("(?s)<style>.*?</style>", "").replaceAll("(?s)<script>.*?</script>", "");
     assertThat(
@@ -292,6 +292,14 @@ class InterfaceIT {
             "Username",
             "Password",
             "Sign in",
+            "Client names",
+            "Client",
+            "NOC L1 engineer",
+            "DB Ops engineer",
+            "DB Ops lead",
+            "Save",
+            "Use default names",
+            "Saved. Press Reset to use these names.",
             "Reset now? This ends the current demo run.",
             "Cancel",
             "Reset");
@@ -309,6 +317,22 @@ class InterfaceIT {
             "status",
             "clock",
             "open",
+            "client-heading",
+            "client-form",
+            "client-client",
+            "problem-client",
+            "client-noc-l1",
+            "problem-noc-l1",
+            "client-dbops-engineer",
+            "problem-dbops-engineer",
+            "client-dbops-lead",
+            "problem-dbops-lead",
+            "client-save",
+            "client-defaults",
+            "client-lines",
+            "client-next",
+            "client-run",
+            "client-saved",
             "confirm",
             "confirm-cancel",
             "confirm-reset");
@@ -326,10 +350,22 @@ class InterfaceIT {
                 + " autocomplete=\"current-password\" />",
             "<button type=\"submit\">",
             "<a id=\"open\" target=\"_blank\" rel=\"noopener noreferrer\">",
+            "<form id=\"client-form\" novalidate>",
+            "<label for=\"client-client\">",
+            "<input id=\"client-client\" name=\"client\" autocomplete=\"off\" />",
+            "<label for=\"client-noc-l1\">",
+            "<input id=\"client-noc-l1\" name=\"noc-l1\" autocomplete=\"off\" />",
+            "<label for=\"client-dbops-engineer\">",
+            "<input id=\"client-dbops-engineer\" name=\"dbops-engineer\" autocomplete=\"off\" />",
+            "<label for=\"client-dbops-lead\">",
+            "<input id=\"client-dbops-lead\" name=\"dbops-lead\" autocomplete=\"off\" />",
+            "<button type=\"submit\" id=\"client-save\">",
+            "<button type=\"button\" id=\"client-defaults\">",
             "<dialog id=\"confirm\">",
             "<button type=\"button\" id=\"confirm-cancel\">",
             "<button type=\"button\" id=\"confirm-reset\">");
-    // The elements in their order; the only new ones are the wrapping cards (class only, no id).
+    // The elements in their order; the only new ones are the wrapping cards (class only, no id)
+    // and, from P-40, the client names card of DC-S12-08.
     assertThat(
             Pattern.compile("<([a-z]+)\\b([^>]*)>")
                 .matcher(markup.substring(markup.indexOf("<body>")))
@@ -338,6 +374,8 @@ class InterfaceIT {
                 .map(m -> m.group(1)))
         .containsExactly(
             "body", "p", "main", "section", "form", "label", "input", "label", "input", "button",
-            "p", "section", "ul", "div", "p", "p", "p", "a", "dialog", "p", "button", "button");
+            "p", "section", "ul", "div", "p", "p", "p", "a", "form", "label", "input", "p", "label",
+            "input", "p", "label", "input", "p", "label", "input", "p", "button", "button", "div",
+            "p", "p", "p", "dialog", "p", "button", "button");
   }
 }

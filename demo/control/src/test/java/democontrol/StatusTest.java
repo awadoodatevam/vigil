@@ -192,8 +192,9 @@ class StatusTest {
             "buttons",
             "status",
             "storm_clock",
-            "last_result")
-        .hasSize(8)
+            "last_result",
+            "client")
+        .hasSize(9)
         .containsEntry("product", "Techfinity")
         .containsEntry("vigil_url", "http://demo.vigil.test:8080");
   }

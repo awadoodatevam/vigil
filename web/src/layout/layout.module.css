@@ -52,19 +52,18 @@
   background: linear-gradient(135deg, var(--vd-accent-500), #5aa2ff);
 }
 
+/* The Techfinity mark, 18px by 9px, centred in the 26px square (VD-C-02 v1.11, CTX-D-115). */
 .product::after {
   content: "";
   position: absolute;
   top: 50%;
-  left: 7px;
-  width: 12px;
-  height: 12px;
-  margin-top: -6px;
-  box-sizing: border-box;
-  border: 2.5px solid #ffffff;
-  border-right-color: transparent;
-  border-radius: 50%;
-  transform: rotate(-30deg);
+  left: 4px;
+  width: 18px;
+  height: 9px;
+  margin-top: -4.5px;
+  background-image: url("../app/product-mark.png");
+  background-repeat: no-repeat;
+  background-size: 18px 9px;
 }
 
 .customerHeader {

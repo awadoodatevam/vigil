@@ -6,8 +6,10 @@
 # tagged @local, @ai-down, @storm, @control, @live, @editor and @setup; with a suite the tests tagged @{suite}, except:
 # the suite storm leaves out the tests tagged @ai-down, and the suite deep-dives runs the tests tagged both @storm and
 # @ai-down after a storm run (P-40 spec Section 6.2): it refuses unless the control panel lists SL-F-4 as active and
-# storm.sh's storm-driver-done is in the run folder. The run folder is ~/.vigil-demo/{installation}/e2e (screens/,
-# results/, report/), for the suite live its own e2e-live, because it runs beside the suite storm (storm.sh --live).
+# storm.sh's storm-driver-done is in the run folder. Every suite first reads the control panel's state and refuses
+# (exit 2) while its client names differ from the defaults (P-40 spec Section 6.9). The run folder is
+# ~/.vigil-demo/{installation}/e2e (screens/, results/, report/), for the suite live its own e2e-live, because it runs
+# beside the suite storm (storm.sh --live).
 #   tests/acceptance/demo-host/e2e.sh {installation} [suite]
 # Runs with macOS's bash 3.2: no empty arrays under set -u.
 set -euo pipefail
@@ -49,48 +51,16 @@ run="$BASE/e2e"
 if [ "$suite" = live ]; then
   run="$BASE/e2e-live"
 fi
+# Every suite: the control panel's state as the operator (panel_state.py; the password is sent only in the sign-in's
+# body). It refuses (exit 2) while the panel's client names differ from the defaults (DC-S12-08, P-40 spec Section 6.9).
+CONTROL=${VIGIL_CONTROL_URL:-https://control.$D}
+state=0
+active=$(python3 tests/acceptance/demo-host/panel_state.py "$CONTROL" "$BASE/secrets/control-password") || state=$?
+if [ "$state" -ne 0 ]; then
+  echo "$active"
+  exit "$state"
+fi
 if [ "$suite" = deep-dives ]; then
-  CONTROL=${VIGIL_CONTROL_URL:-https://control.$D}
-  # The control panel's active faults, as the operator (as ai-cut.sh; the password is sent only in the sign-in's body).
-  if ! active=$(python3 - "$CONTROL" "$BASE/secrets/control-password" <<'PYTHON'
-import json
-import sys
-import urllib.error
-import urllib.request
-
-url, password_file = sys.argv[1].rstrip("/"), sys.argv[2]
-opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-
-
-def call(method, path, body=None, cookie=None):
-    request = urllib.request.Request(url + path, method=method, data=None if body is None else json.dumps(body).encode())
-    request.add_header("Content-Type", "application/json")
-    if cookie:
-        request.add_header("Cookie", cookie)
-    try:
-        with opener.open(request, timeout=30) as answer:
-            return answer.status, answer.headers, answer.read()
-    except urllib.error.HTTPError as error:
-        return error.code, error.headers, error.read()
-
-
-with open(password_file) as file:
-    password = file.read()
-status, headers, _ = call("POST", "/api/session", {"username": "operator", "password": password})
-if status != 204:
-    print(f"Sign-in to the control panel answered HTTP {status}.")
-    sys.exit(1)
-cookie = (headers.get("Set-Cookie") or "").split(";", 1)[0]
-status, _, body = call("GET", "/api/state", cookie=cookie)
-if status != 200:
-    print(f"The control panel's state answered HTTP {status}.")
-    sys.exit(1)
-print(" ".join(a.get("fault", "") for a in json.loads(body).get("active") or []))
-PYTHON
-  ); then
-    echo "$active"
-    exit 1
-  fi
   if ! grep -qw SL-F-4 <<< "$active"; then
     echo "SL-F-4 is not active: press \"Cut cloud AI: SL-F-4\" first."
     exit 1

@@ -129,16 +129,19 @@
         display: flex;
         flex-direction: column;
       }
-      #login-form label {
+      #login-form label,
+      #client-form label {
         margin: 0 0 6px;
         font-size: var(--vd-size-13);
         font-weight: 600;
         color: var(--vd-gray-700);
       }
-      #login-form input + label {
+      #login-form input + label,
+      #client-form .problem + label {
         margin-top: var(--vd-space-4);
       }
-      #login-form input {
+      #login-form input,
+      #client-form input {
         width: 100%;
         padding: 10px var(--vd-space-3);
         font: inherit;
@@ -149,7 +152,8 @@
         border: 1px solid var(--vd-gray-500);
         border-radius: var(--vd-radius-sm);
       }
-      #login-form input:focus {
+      #login-form input:focus,
+      #client-form input:focus {
         border-color: var(--vd-accent-500);
       }
       /* VD-C-09 buttons. */
@@ -172,15 +176,20 @@
       #login-form button {
         width: 100%;
         margin-top: var(--vd-space-5);
+      }
+      #login-form button,
+      #client-save {
         color: #ffffff;
         background: var(--vd-accent-500);
         border-color: var(--vd-accent-500);
       }
-      #login-form button:hover {
+      #login-form button:hover,
+      #client-save:hover {
         background: var(--vd-accent-600);
         border-color: var(--vd-accent-600);
       }
       #buttons button,
+      #client-defaults,
       #confirm-cancel {
         color: var(--vd-text);
         background: var(--vd-surface);
@@ -188,6 +197,7 @@
         box-shadow: var(--vd-shadow-1);
       }
       #buttons button:hover:enabled,
+      #client-defaults:hover,
       #confirm-cancel:hover {
         background: var(--vd-gray-25);
       }
@@ -273,6 +283,48 @@
       }
       .state-card > p:last-child {
         margin: var(--vd-space-3) 0 0;
+      }
+      /* VD-C-29 client names card (DC-S12-08). */
+      .client-card {
+        margin-top: var(--vd-space-4);
+        padding: var(--vd-space-4) var(--vd-space-5);
+      }
+      #client-heading {
+        margin: 0 0 var(--vd-space-3);
+        font-size: var(--vd-size-15);
+        font-weight: 600;
+        line-height: 1.45;
+        color: var(--vd-text);
+      }
+      #client-form {
+        display: flex;
+        flex-direction: column;
+      }
+      /* VD-C-15 action failed: a refused field's line, 4px under its input. */
+      #client-form .problem {
+        margin: var(--vd-space-1) 0 0;
+        font-size: var(--vd-size-13);
+        color: var(--vd-red-700);
+        overflow-wrap: anywhere;
+      }
+      .client-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--vd-space-3);
+        margin-top: var(--vd-space-5);
+      }
+      #client-lines {
+        display: flex;
+        flex-direction: column;
+        gap: var(--vd-space-1);
+        margin-top: var(--vd-space-3);
+      }
+      #client-lines p {
+        margin: 0;
+        font-size: var(--vd-size-14);
+        line-height: 20px;
+        color: var(--vd-text-2);
+        overflow-wrap: anywhere;
       }
       /* VD-C-08 link at 15px weight 600. */
       #open {
@@ -362,6 +414,32 @@
           <p id="clock" hidden></p>
           <p><a id="open" target="_blank" rel="noopener noreferrer"></a></p>
         </div>
+        <div class="card client-card">
+          <h2 id="client-heading">Client names</h2>
+          <form id="client-form" novalidate>
+            <label for="client-client">Client</label>
+            <input id="client-client" name="client" autocomplete="off" />
+            <p class="problem" id="problem-client" hidden></p>
+            <label for="client-noc-l1">NOC L1 engineer</label>
+            <input id="client-noc-l1" name="noc-l1" autocomplete="off" />
+            <p class="problem" id="problem-noc-l1" hidden></p>
+            <label for="client-dbops-engineer">DB Ops engineer</label>
+            <input id="client-dbops-engineer" name="dbops-engineer" autocomplete="off" />
+            <p class="problem" id="problem-dbops-engineer" hidden></p>
+            <label for="client-dbops-lead">DB Ops lead</label>
+            <input id="client-dbops-lead" name="dbops-lead" autocomplete="off" />
+            <p class="problem" id="problem-dbops-lead" hidden></p>
+            <div class="client-buttons">
+              <button type="submit" id="client-save">Save</button>
+              <button type="button" id="client-defaults">Use default names</button>
+            </div>
+            <div id="client-lines">
+              <p id="client-next"></p>
+              <p id="client-run" hidden></p>
+              <p id="client-saved" hidden>Saved. Press Reset to use these names.</p>
+            </div>
+          </form>
+        </div>
       </section>
     </main>
     <dialog id="confirm">
@@ -375,7 +453,10 @@
       "use strict";
       const elements = {};
       const reasons = {};
+      const CLIENT_KEYS = ["client", "noc-l1", "dbops-engineer", "dbops-lead"];
       let built = false;
+      let clientFilled = false;
+      let clientDefaults = null;
 
       function byId(id) {
         return document.getElementById(id);
@@ -457,6 +538,63 @@
         const open = byId("open");
         open.textContent = "Open " + state.product;
         open.href = state.vigil_url + "/login";
+        renderClient(state.client);
+      }
+
+      /* DC-S12-08: the fields hold the saved names until the operator changes them. */
+      function renderClient(client) {
+        clientDefaults = client.defaults;
+        if (!clientFilled) {
+          fillClient(client.saved);
+          clientFilled = true;
+        }
+        byId("client-next").textContent = "Next Reset uses: " + names(client.saved);
+        const run = byId("client-run");
+        run.textContent = "This run uses: " + names(client.applied);
+        run.hidden = CLIENT_KEYS.every((key) => client.applied[key] === client.saved[key]);
+      }
+
+      function names(client) {
+        return (
+          client.client + "; " + client["noc-l1"] + ", " + client["dbops-engineer"] + ", " + client["dbops-lead"] + "."
+        );
+      }
+
+      function fillClient(client) {
+        for (const key of CLIENT_KEYS) {
+          byId("client-" + key).value = client[key];
+        }
+      }
+
+      function showProblems(problems) {
+        for (const key of CLIENT_KEYS) {
+          const problem = byId("problem-" + key);
+          problem.textContent = problems[key] ?? "";
+          problem.hidden = problems[key] == null;
+        }
+      }
+
+      async function saveClient() {
+        byId("client-saved").hidden = true;
+        const body = {};
+        for (const key of CLIENT_KEYS) {
+          body[key] = byId("client-" + key).value;
+        }
+        const response = await fetch("/api/client", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (response.status === 204) {
+          showProblems({});
+          byId("client-saved").hidden = false;
+          await refresh();
+        } else if (response.status === 400) {
+          const answer = await response.json().catch(() => ({}));
+          showProblems(answer.problems ?? {});
+        } else if (response.status === 401) {
+          showLogin();
+        }
       }
 
       function line(text) {
@@ -516,7 +654,22 @@
       byId("confirm-cancel").addEventListener("click", () => byId("confirm").close());
       byId("confirm-reset").addEventListener("click", () => {
         byId("confirm").close();
+        byId("client-saved").hidden = true;
         send("reset");
+      });
+
+      byId("client-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        saveClient();
+      });
+      byId("client-form").addEventListener("input", () => {
+        byId("client-saved").hidden = true;
+      });
+      byId("client-defaults").addEventListener("click", () => {
+        if (clientDefaults) {
+          fillClient(clientDefaults);
+          byId("client-saved").hidden = true;
+        }
       });
 
       byId("login-form").addEventListener("submit", async (event) => {

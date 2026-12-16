@@ -43,6 +43,14 @@ final class Bundle {
 
   /** The ten entries in order: name and bytes. */
   static Map<String, byte[]> entries(Map<String, String> values) throws Failed {
+    return entries(values, null);
+  }
+
+  /**
+   * The ten entries in order, with the client names of DC-S12-08 replacing their texts after the
+   * placeholders (none when {@code names} is null).
+   */
+  static Map<String, byte[]> entries(Map<String, String> values, ClientNames names) throws Failed {
     Matcher version = VERSION.matcher(resource("README.md"));
     if (!version.find()) {
       throw new IllegalStateException("demo-data/README.md has no Version");
@@ -70,6 +78,9 @@ final class Bundle {
     if (!left.isEmpty()) {
       throw new Failed("The bundle still contains placeholders: " + String.join(", ", left) + ".");
     }
+    if (names != null) {
+      texts = names.apply(texts);
+    }
     Map<String, byte[]> entries = new LinkedHashMap<>();
     texts.forEach((name, text) -> entries.put(name, text.getBytes(StandardCharsets.UTF_8)));
     return entries;
@@ -77,9 +88,14 @@ final class Bundle {
 
   /** The bundle ZIP: STORED entries dated 1980-01-01 00:00:00. */
   static byte[] build(Map<String, String> values) throws Failed {
+    return build(values, null);
+  }
+
+  /** The bundle ZIP with the client names of DC-S12-08 (none when {@code names} is null). */
+  static byte[] build(Map<String, String> values, ClientNames names) throws Failed {
     ByteArrayOutputStream out = new ByteArrayOutputStream();
     try (ZipOutputStream zip = new ZipOutputStream(out)) {
-      for (Map.Entry<String, byte[]> entry : entries(values).entrySet()) {
+      for (Map.Entry<String, byte[]> entry : entries(values, names).entrySet()) {
         byte[] content = entry.getValue();
         ZipEntry zipEntry = new ZipEntry(entry.getKey());
         CRC32 crc = new CRC32();
@@ -106,7 +122,7 @@ final class Bundle {
             match -> Matcher.quoteReplacement(values.getOrDefault(match.group(1), match.group(0))));
   }
 
-  private static String resource(String name) {
+  static String resource(String name) {
     try (InputStream in = Bundle.class.getClassLoader().getResourceAsStream("demo-data/" + name)) {
       if (in == null) {
         throw new IllegalStateException("demo-data/" + name + " is not in the JAR");

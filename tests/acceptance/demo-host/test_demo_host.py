@@ -1,6 +1,7 @@
 """Tests of the demo-host tooling (P-32 spec Section 7; P-34 spec Section 7: assets-gzip, series.sh, series.py,
 rehearsal.py; P-40 spec Section 7: e2e.sh's suites deep-dives and storm, storm.sh's markers and --ai-cut, --package,
-rehearsal.py --deep-dives): the scripts run in a temporary copy of the repository with the
+rehearsal.py --deep-dives; Section 6.9: the refusal of e2e.sh and storm.sh while the control panel's client names
+differ from the defaults): the scripts run in a temporary copy of the repository with the
 fakes of deploy/tests (the AWS CLI, whose ssm send-command runs the host part locally, docker and curl), a docker stub
 of their own where a container must leave a file, stubs of the host's tools, and an in-process control panel."""
 
@@ -57,16 +58,20 @@ def harness(tmp_path):
     harness = deploy_harness.Harness(tmp_path)
     target = harness.root / "tests" / "acceptance" / "demo-host"
     target.mkdir(parents=True)
-    for path in HERE.glob("*.sh"):
+    for path in [*HERE.glob("*.sh"), HERE / "panel_state.py"]:
         shutil.copy2(path, target / path.name)
     (harness.root / "tests" / "e2e").mkdir()
     (harness.base / "home").mkdir()
     harness.home = harness.base / "home"
-    return harness
+    # The control panel that e2e.sh and storm.sh read before every run (P-40 spec Section 6.9), with the default names.
+    harness.control = Control([], client=client_names())
+    yield harness
+    harness.control.server.shutdown()
 
 
 def run(harness, script, *arguments, **extra):
     extra.setdefault("HOME", str(harness.home))
+    extra.setdefault("VIGIL_CONTROL_URL", harness.control.url)
     return harness.run(f"tests/acceptance/demo-host/{script}", *arguments, **extra)
 
 
@@ -229,11 +234,20 @@ def test_storm_starts_the_suites_first(harness, tmp_path):
 # ai-cut.sh
 
 
-class Control:
-    """The control panel's sign-in and state for ai-cut.sh."""
+DEFAULT_NAMES = {"client": "Jazz", "noc-l1": "Hira Baig", "dbops-engineer": "Usman Tariq", "dbops-lead": "Farah Naqvi"}
 
-    def __init__(self, active):
+
+def client_names(saved=None, applied=None):
+    """The client member of /api/state (DC-S12-08): the defaults, the saved and the applied names."""
+    return {"defaults": DEFAULT_NAMES, "saved": saved or DEFAULT_NAMES, "applied": applied or DEFAULT_NAMES}
+
+
+class Control:
+    """The control panel's sign-in and state for ai-cut.sh, e2e.sh and storm.sh."""
+
+    def __init__(self, active, client=None):
         self.active = active
+        self.client = client
         self.calls = []
         control = self
 
@@ -254,7 +268,10 @@ class Control:
             def do_GET(self):
                 control.calls.append(("GET", self.path))
                 ok = self.headers.get("Cookie") == "control_session=s"
-                data = json.dumps({"active": [{"fault": f} for f in control.active]}).encode() if ok else b"{}"
+                state = {"active": [{"fault": f} for f in control.active]}
+                if control.client is not None:
+                    state["client"] = control.client
+                data = json.dumps(state).encode() if ok else b"{}"
                 self.send_response(200 if ok else 401)
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
@@ -1172,3 +1189,44 @@ def test_deep_dives_order(tmp_path):
     rehearsal = rehearsal_file(tmp_path)
     assert deep_dives_py(rehearsal)[0].returncode == 2
     assert subprocess.run([sys.executable, str(HERE / "rehearsal.py"), "--deep-dives"], check=False).returncode == 2
+
+
+def test_client_names_refusal(harness):
+    """DC-S12-08 e2e.sh and storm.sh refuse while the saved or the applied names differ from the defaults"""
+    write_secrets(harness)
+    log = harness.base / "stub.log"
+    log.write_text("")
+    path = tool_stubs(harness, {"docker": DRIVER_STUB})
+    refusal = (
+        "The control panel's client names differ from the defaults: "
+        'press "Use default names", "Save" and "Reset" first.'
+    )
+    other = {"client": "Asiacell", "noc-l1": "Ali Hassan", "dbops-engineer": "Sara Karim", "dbops-lead": "Noor Jabbar"}
+    for client in (client_names(saved=other), client_names(applied=other), client_names(other, other)):
+        harness.control.client = client
+        for suite in ([], ["storm"], ["control"], ["deep-dives"], ["live"]):
+            harness.log_path.write_text("")
+            result = run(harness, "e2e.sh", "demo", *suite)
+            assert result.returncode == 2, (suite, result.stdout + result.stderr)
+            assert result.stdout.strip() == refusal
+            assert playwright_greps(harness) == []
+        result = run(harness, "storm.sh", "demo", "--with-playwright", PATH=path, STUB_LOG=str(log))
+        assert result.returncode == 2 and result.stdout.strip() == refusal
+        assert storm_runs(log) == []
+        assert "value-of-control-password" not in result.stdout + result.stderr
+
+    harness.control.client = client_names()
+    harness.control.calls.clear()
+    result = run(harness, "storm.sh", "demo", PATH=path, STUB_LOG=str(log))
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert len(storm_runs(log)) == 1
+    assert harness.control.calls == [("POST", "/api/session"), ("GET", "/api/state")]
+    harness.log_path.write_text("")
+    result = run(harness, "e2e.sh", "demo", "control")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert playwright_greps(harness) == [["--grep", "@control"]]
+    # a panel that refuses the sign-in stops the run as before (exit 1).
+    (harness.home / ".vigil-demo" / "demo" / "secrets" / "control-password").write_text("wrong")
+    result = run(harness, "e2e.sh", "demo")
+    assert result.returncode == 1
+    assert result.stdout.strip() == "Sign-in to the control panel answered HTTP 401."

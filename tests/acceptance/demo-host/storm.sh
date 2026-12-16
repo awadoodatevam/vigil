@@ -8,7 +8,9 @@
 # driver. --ai-cut passes --ai-cut to the driver (SB-T-09's storm part, P-40 spec Section 6.3); it is refused with
 # --with-playwright, --live and --mode script. After the driver it writes storm-driver-done (exit 0) or
 # storm-driver-failed into the run folder ~/.vigil-demo/{installation}/e2e, which e2e.sh's suite deep-dives needs.
-# Exit 0 when the driver and every started suite passed.
+# Before the suites and the driver it signs in to the control panel as e2e.sh does and refuses (exit 2) while the
+# panel's client names differ from the defaults (P-40 spec Section 6.9). Exit 0 when the driver and every started suite
+# passed.
 #   tests/acceptance/demo-host/storm.sh {installation} [--mode immediate|script] [--acts driver|pages]
 #     [--with-playwright] [--live] [--measured FILE] [--ai-cut]
 # Runs with macOS's bash 3.2: no empty arrays under set -u.
@@ -86,6 +88,14 @@ fi
 if [ -n "$measured" ] && [ ! -f "$measured" ]; then
   echo "No file $measured."
   exit 1
+fi
+# The control panel's client names must be the defaults (DC-S12-08, CTX-D-115 (2)); as e2e.sh, with panel_state.py.
+CONTROL=${VIGIL_CONTROL_URL:-https://control.$D}
+state=0
+answer=$(python3 tests/acceptance/demo-host/panel_state.py "$CONTROL" "$SECRETS/control-password") || state=$?
+if [ "$state" -ne 0 ]; then
+  echo "$answer"
+  exit "$state"
 fi
 RESULTS="$PWD/tests/acceptance/results"
 mkdir -p "$RESULTS" "$BASE/e2e" "$BASE/e2e-live"

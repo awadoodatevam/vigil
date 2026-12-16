@@ -9,13 +9,15 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 
 /**
  * The JSON interface of the page (spec 6.3 item 3, complete list besides {@code GET /}, the static
- * page): every POST needs {@code Content-Type: application/json}, otherwise 415 and nothing done.
+ * page, and {@code PUT /api/client} of DC-S12-08): every POST and PUT needs {@code Content-Type:
+ * application/json}, otherwise 415 and nothing done.
  */
 @RestController
 class ControlController {
@@ -88,5 +90,25 @@ class ControlController {
       return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("reason", press.refusal()));
     }
     return ResponseEntity.status(HttpStatus.ACCEPTED).body(Map.of());
+  }
+
+  /**
+   * Saves the client names of DC-S12-08 (P-40 spec Section 6.9): 204, or 400 with the problem of
+   * each refused field and nothing saved. Not a button: no guard of DC-S12-03 applies.
+   */
+  @PutMapping(path = "/api/client", consumes = JSON, produces = JSON)
+  ResponseEntity<Object> client(
+      @CookieValue(name = Login.COOKIE, required = false) String session,
+      @RequestBody(required = false) String body) {
+    if (!login.valid(session)) {
+      return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of());
+    }
+    JsonNode json = body == null ? null : new Http.Answer(200, body).json();
+    ClientNames.Checked checked = ClientNames.check(json);
+    if (checked.names() == null) {
+      return ResponseEntity.badRequest().body(Map.of("problems", checked.problems()));
+    }
+    panel.saveNames(checked.names());
+    return ResponseEntity.noContent().build();
   }
 }
