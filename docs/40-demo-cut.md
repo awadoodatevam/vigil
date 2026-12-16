@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 40-demo-cut (ID prefix `DC-`) |
-| Version | 1.6 |
-| Date | 30 November 2026 |
+| Version | 1.7 |
+| Date | 16 December 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 4 closed. Amended by Round 5 (`50-architecture` AR-A-17), Round 6 (`60-build-plan` BP-A-12) and during the build (`60-build-plan` BP-A-28, BP-A-34, BP-A-35, BP-A-37, BP-A-38). |
 
@@ -329,6 +329,7 @@ This is the screen of `demo-control` (PM-DC-04), a separate application (SL-A3-0
 | DC-S12-05 | Operation status | Exactly one of (complete list): "Idle"; "Clearing faults… {s} s — firing lab alerts: Zabbix {z}, Alertmanager {a}"; "Resetting… {s} s — lab: {Clearing or Clear}, {product}: {Resetting or Ready}". After an operation, the last result stays shown: "Clear all faults completed in {s} s", "Reset completed in {s} s", or "{operation} failed after {s} s: {error text returned by the lab or by {product}}". When the control panel cannot reach the lab or `vigil-api`: "Cannot reach {the lab or {product}}: {error text}." |
 | DC-S12-06 | Storm clock | After a storm button: "T+{m}:{ss} since '{button}'", counting up each second, until the next storm button or a reset. It shows the operator the T+ times the script uses (`30-jazz-storyboard` Section 7.2). |
 | DC-S12-07 | Link | "Open {product}" opens the Vigil login in a new tab. |
+| DC-S12-08 | Client names (amendment `60-build-plan` BP-A-41, CTX-D-115) | A card with the heading "Client names" and four fields, in this order (complete list): "Client", "NOC L1 engineer", "DB Ops engineer", "DB Ops lead". Their defaults are DD-F-01's `customer_name` ("Jazz") and the display names of the users `noc-l1`, `dbops-engineer` and `dbops-lead` without their role in parentheses ("Hira Baig", "Usman Tariq", "Farah Naqvi"). Buttons "Save" and "Use default names" (fills the four fields with the defaults and saves nothing). Under the buttons the line "Next Reset uses: {client}; {NOC L1 engineer}, {DB Ops engineer}, {DB Ops lead}." with the saved names, and, while the current run was reset with other names than the saved ones, a second line "This run uses: {client}; {NOC L1 engineer}, {DB Ops engineer}, {DB Ops lead}." Each value is trimmed and MUST be 1 to 40 characters with no control character and none of the characters `"` `\` `$` `{` `}`; a refused save shows `{field}: 1 to 40 characters, without " \ $ { }` under each refused field and saves nothing; a saved change shows "Saved. Press Reset to use these names." until the next change, save or reset. Saving is never refused by DC-S12-03 (a running Reset keeps the names it started with). The saved names survive a restart of the control panel. At each Reset, before the import, the bundle's texts are replaced exactly as follows (complete list; each "from" text MUST occur exactly as often as given, else the Reset fails with "The seed no longer holds '{from}'."): in DD-F-01, `customer_name: "Jazz"` (once) by `customer_name: "{client}"`, `"Hira Baig (NOC L1)"` (once) by `"{NOC L1 engineer} (NOC L1)"`, `"Usman Tariq (DB Ops)"` (once) by `"{DB Ops engineer} (DB Ops)"`, `"Farah Naqvi (DB Ops Lead)"` (once) by `"{DB Ops lead} (DB Ops Lead)"`; in DD-F-03 and in DD-F-07, `— Jazz lab"` (twice in each) by `— {client} lab"`; in DD-F-07, `Approvals — Usman"` (once) by `Approvals — {first word of DB Ops engineer}"` and `Approvals — Farah"` (once) by `Approvals — {first word of DB Ops lead}"`. With the default names the bundle is unchanged. No other text of the control panel or of {product} changes. |
 
 ## 8. Product wording
 
@@ -863,3 +864,4 @@ Carried open items still open: CTX-O-01, CTX-O-02, CTX-O-04, CTX-O-05; SL-O-11 (
 | 1.4 | 30 Nov 2026 | Build amendments `60-build-plan` BP-A-34 (CTX-D-099 (15)): DC-M-43 removed and the trace row of SL-A3-08; BP-A-35 (CTX-D-102 (4)): DC-TX-07 names 'none' for a comparison without a value. |
 | 1.5 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-37 (CTX-D-105 (6)): DC-TX-07 adds the "Branch name" message of the parameter panel. |
 | 1.6 | 30 Nov 2026 | Build amendment `60-build-plan` BP-A-38 (CTX-D-106 (3)): DC-TX-06's value inputs give a set field with "includes" or "does not include" a choice of one. |
+| 1.7 | 16 Dec 2026 | Build amendment `60-build-plan` BP-A-41 (CTX-D-115): DC-S12-08 Client names (the customer name and three display names changeable on the control panel, used from the next Reset). |
