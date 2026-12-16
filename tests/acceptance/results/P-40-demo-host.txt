@@ -1428,3 +1428,388 @@ Running 16 tests using 1 worker
   ✓  16 [chromium] › tests/deep-dives.spec.ts:856:1 › VD-R-10 both screens at 1280 px @storm @ai-down (2.7s)
 
   16 passed (1.3m)
+== p40-2 suites 2026-12-15T12:34:01Z
+
+Running 50 tests using 4 workers
+
+  ✓   1 [chromium] › tests/login.spec.ts:5:1 › DC-S01-01 the login page is shown without a session @smoke (4.7s)
+  ✓   2 [chromium] › tests/incidents.spec.ts:7:1 › DC-S02-01 the incident list shows its heading, the header and the strip @smoke (6.2s)
+  ✘   3 [chromium] › tests/dashboard.spec.ts:37:1 › SB-V-38 the starting state of the dashboard (6.5s)
+  ✓   4 [chromium] › tests/look.spec.ts:59:1 › DC-U-01 no element other than the banner uses its colour (7.2s)
+  ✓   5 [chromium] › tests/login.spec.ts:20:1 › DC-S01-02 the login page shows the banner, Techfinity, Jazz and the form, in one column at 375 px @smoke (5.0s)
+  ✓   6 [chromium] › tests/incidents.spec.ts:25:1 › PM-M24-01 the login and incident list screens exist (6.3s)
+  ✓   7 [chromium] › tests/dashboard.spec.ts:83:1 › DC-U-04 the Dashboard item opens the dashboard and is marked (5.6s)
+  ✓   8 [chromium] › tests/look.spec.ts:70:1 › VD-C-01 the banner is sticky, at least 30 px high, yellow with dark text (5.5s)
+  ✓   9 [chromium] › tests/login.spec.ts:63:1 › SL-A3-06 the customer name and environment label are the configured ones @smoke (3.6s)
+  ✓  11 [chromium] › tests/dashboard.spec.ts:106:1 › DC-U-15 the dashboard's tab title (5.9s)
+  ✓  13 [chromium] › tests/login.spec.ts:73:1 › SL-DR-03 the environment label is on the login page and the incident list (5.3s)
+VD-R-09 font files requested: https://demo.vigil.solviclabs.com/assets/inter-latin-wght-normal-Dx4kXJAl.woff2, https://demo.vigil.solviclabs.com/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2
+  ✓  12 [chromium] › tests/look.spec.ts:91:1 › VD-R-09 the fonts are bundled and nothing loads from another host (6.1s)
+  ✘  10 [chromium] › tests/incidents.spec.ts:35:1 › DC-S02-02 the strip of a tenant without alerts (10.9s)
+  ✓  16 [chromium] › tests/look.spec.ts:122:1 › VD-R-10 no horizontal scrolling at 1280 × 720 (6.8s)
+  ✓  15 [chromium] › tests/login.spec.ts:83:1 › PM-M24-02 the banner and the customer are on every screen of P-28 (8.0s)
+  ✓  17 [chromium] › tests/incidents.spec.ts:59:1 › SL-A4-02 the incident list opens after sign-in (4.4s)
+  ✓  18 [chromium] › tests/look.spec.ts:129:1 › VD-L-04 the login at 360 px in one column (2.8s)
+  ✓  19 [chromium] › tests/login.spec.ts:113:1 › DC-U-02 Techfinity is shown on the login page and in the header (3.3s)
+  ✓  20 [chromium] › tests/incidents.spec.ts:66:1 › DC-S02-02 item 3 opens the setup screen (3.9s)
+  ✘  14 [chromium] › tests/dashboard.spec.ts:111:1 › DC-S10-04 the values are read on opening and on Refresh only (14.0s)
+  ✓  21 [chromium] › tests/look.spec.ts:138:1 › VD-R-12 the focus ring on Tab (5.3s)
+  ✓  22 [chromium] › tests/login.spec.ts:124:1 › DC-U-15 the tab titles (5.8s)
+  ✓  23 [chromium] › tests/incidents.spec.ts:78:1 › VD-C-05 item 3's link keeps the strip's colours (3.9s)
+  ✓  25 [chromium] › tests/look.spec.ts:153:1 › VD-R-11 no animation under reduced motion (3.6s)
+  ✓  27 [chromium] › tests/mobile.spec.ts:11:1 › DC-U-13 an Acknowledge link opens the login and then the page (3.8s)
+  ✓  26 [chromium] › tests/login.spec.ts:142:1 › DC-U-01 the banner stays at the top while the page scrolls (5.9s)
+  ✓  28 [chromium] › tests/look.spec.ts:164:1 › VD-S-01 the login card is centred on the navy page (5.8s)
+  ✘  24 [chromium] › tests/dashboard.spec.ts:155:1 › DC-U-09 a failed read shows the page error and Try again reads again (10.1s)
+  ✓  29 [chromium] › tests/mobile.spec.ts:40:1 › SL-B-13 an Approval link without a session shows only the login (4.0s)
+  ✓  30 [chromium] › tests/login.spec.ts:159:1 › SL-A4-01 presenter signs in (3.1s)
+  ✓  34 [chromium] › tests/login.spec.ts:166:1 › DC-S01-03 a wrong password is refused and the password field is emptied (3.0s)
+  ✓  32 [chromium] › tests/dashboard.spec.ts:189:1 › DC-S10-01 a user without view is sent to the no-access page (5.1s)
+  ✓  33 [chromium] › tests/mobile.spec.ts:68:1 › AR-W-07 the mobile pages load no canvas code (5.5s)
+  ✓  31 [chromium] › tests/look.spec.ts:179:1 › VD-S-01 the login screens (8.0s)
+  ✓  35 [chromium] › tests/login.spec.ts:179:1 › DC-S01-03 presenter signs in and sees the incident list (3.4s)
+  ✓  37 [chromium] › tests/mobile.spec.ts:103:1 › DC-S04-02 the bar at 360 px (4.0s)
+  ✓  38 [chromium] › tests/look.spec.ts:198:1 › VD-S-02 the no-access page (3.9s)
+  ✓  36 [chromium] › tests/dashboard.spec.ts:199:1 › VD-R-10 the dashboard at 1280 × 720 has no horizontal scrolling (6.2s)
+  ✓  39 [chromium] › tests/login.spec.ts:188:1 › DC-U-13 /login with a valid session opens next; a reload of /login shows no message (5.3s)
+  ✓  40 [chromium] › tests/mobile.spec.ts:131:1 › VD-R-10 a mobile page at 360 px has no horizontal scrolling (3.5s)
+  ✓  42 [chromium] › tests/dashboard.spec.ts:208:1 › VD-S-08 the heading row and the four tiles on one row (4.1s)
+  ✓  44 [chromium] › tests/mobile.spec.ts:146:1 › VD-R-12 Tab reaches Sign out with the focus ring (3.6s)
+  ✓  43 [chromium] › tests/login.spec.ts:204:1 › DC-U-13 a page opened without a session opens after sign-in (6.3s)
+  ✓  45 [chromium] › tests/dashboard.spec.ts:246:1 › VD-R-12 Tab reaches Refresh with the focus ring (4.2s)
+  ✘  41 [chromium] › tests/look.spec.ts:218:1 › VD-S-04 the empty incident list (11.2s)
+  ✓  47 [chromium] › tests/login.spec.ts:223:1 › DC-S01-05 noc-l1 sees the no-access page (4.6s)
+  ✓  46 [chromium] › tests/workspace.spec.ts:5:1 › DC-S03-01 an unknown incident shows Could not load this page. Not found. (8.5s)
+  ✓  48 [chromium] › tests/login.spec.ts:248:1 › DC-U-05 a user without view never sees the incident list (5.2s)
+  ✓  49 [chromium] › tests/login.spec.ts:264:1 › DC-S01-04 sign out shows You are signed out. (5.3s)
+  ✓  50 [chromium] › tests/login.spec.ts:292:1 › AR-W-01 / opens the incident list (4.3s)
+
+
+  1) [chromium] › tests/dashboard.spec.ts:37:1 › SB-V-38 the starting state of the dashboard ───────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 4
+    + Received  + 4
+
+      Array [
+        Object {
+          "baseline": "11.0 min Illustrative baseline",
+          "definition": "Mean time from detection to first acknowledgement",
+          "name": "Time to acknowledge",
+    -     "value": "5.7 min",
+    +     "value": "5.6 min",
+        },
+        Object {
+          "baseline": "72.0 min Illustrative baseline",
+          "definition": "Mean time from detection to first verified recovery",
+          "name": "Time to recover",
+    -     "value": "41.1 min",
+    +     "value": "40.2 min",
+        },
+        Object {
+          "baseline": "0 Illustrative baseline",
+          "definition": "Alerts received minus incidents",
+          "name": "Alerts suppressed",
+    -     "value": "525",
+    +     "value": "650",
+        },
+        Object {
+          "baseline": "0 Illustrative baseline",
+          "definition": "Incidents made from 2 or more alerts",
+          "name": "Incidents merged",
+    -     "value": "46",
+    +     "value": "47",
+        },
+      ]
+
+      43 |   await expect(page).toHaveURL(/\/dashboard$/);
+      44 |   await expect(page.locator("main section")).toHaveCount(4);
+    > 45 |   expect(await tiles(page)).toEqual([
+         |                             ^
+      46 |     {
+      47 |       name: "Time to acknowledge",
+      48 |       value: "5.7 min",
+        at /e2e/tests/dashboard.spec.ts:45:29
+
+    Error Context: run/results/dashboard-SB-V-38-the-starting-state-of-the-dashboard-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/dashboard-SB-V-38-the-starting-state-of-the-dashboard-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/dashboard-SB-V-38-the-starting-state-of-the-dashboard-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [chromium] › tests/dashboard.spec.ts:111:1 › DC-S10-04 the values are read on opening and on Refresh only 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "526"
+    Received: "651"
+
+      145 |   release();
+      146 |   await expect(page.locator("main section")).toHaveCount(4);
+    > 147 |   expect((await tiles(page))[2].value).toBe("526");
+          |                                        ^
+      148 |   await expect(dataLineOf(page)).toHaveText(
+      149 |     "Includes 1 live incident and 50 imported past incidents labelled 'Fictional record'.",
+      150 |   );
+        at /e2e/tests/dashboard.spec.ts:147:40
+
+    Error Context: run/results/dashboard-DC-S10-04-the-va-90a7d-opening-and-on-Refresh-only-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/dashboard-DC-S10-04-the-va-90a7d-opening-and-on-Refresh-only-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/dashboard-DC-S10-04-the-va-90a7d-opening-and-on-Refresh-only-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [chromium] › tests/dashboard.spec.ts:155:1 › DC-U-09 a failed read shows the page error and Try again reads again 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  locator('main > p')
+    Expected: "Includes 0 live incidents and 50 imported past incidents labelled 'Fictional record'."
+    Received: "Includes 2 live incidents and 50 imported past incidents labelled 'Fictional record'."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" locator('main > p') with timeout 5000ms
+      - waiting for locator('main > p')
+        14 × locator resolved to <p class="_dataLine_nwekh_118">Includes 2 live incidents and 50 imported past in…</p>
+           - unexpected value "Includes 2 live incidents and 50 imported past incidents labelled 'Fictional record'."
+
+
+      183 |   await error.getByRole("button", { name: "Try again" }).click();
+      184 |   await expect(page.locator("main section")).toHaveCount(4);
+    > 185 |   await expect(dataLineOf(page)).toHaveText(START_LINE);
+          |                                  ^
+      186 |   expect(requests.n).toBe(3);
+      187 | });
+      188 |
+        at /e2e/tests/dashboard.spec.ts:185:34
+
+    Error Context: run/results/dashboard-DC-U-09-a-failed-82bef-r-and-Try-again-reads-again-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/dashboard-DC-U-09-a-failed-82bef-r-and-Try-again-reads-again-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/dashboard-DC-U-09-a-failed-82bef-r-and-Try-again-reads-again-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [chromium] › tests/incidents.spec.ts:35:1 › DC-S02-02 the strip of a tenant without alerts ────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('No incidents yet. Techfinity is watching 2 monitoring sources.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('No incidents yet. Techfinity is watching 2 monitoring sources.') with timeout 5000ms
+      - waiting for getByText('No incidents yet. Techfinity is watching 2 monitoring sources.')
+
+
+      54 |       "No incidents yet. Techfinity is watching 2 monitoring sources.",
+      55 |     ),
+    > 56 |   ).toBeVisible();
+         |     ^
+      57 | });
+      58 |
+      59 | test("SL-A4-02 the incident list opens after sign-in", async ({ page }) => {
+        at /e2e/tests/incidents.spec.ts:56:5
+
+    Error Context: run/results/incidents-DC-S02-02-the-strip-of-a-tenant-without-alerts-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/incidents-DC-S02-02-the-strip-of-a-tenant-without-alerts-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/incidents-DC-S02-02-the-strip-of-a-tenant-without-alerts-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [chromium] › tests/look.spec.ts:218:1 › VD-S-04 the empty incident list ───────────────────────
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('No incidents yet. Techfinity is watching 2 monitoring sources.')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('No incidents yet. Techfinity is watching 2 monitoring sources.') with timeout 5000ms
+      - waiting for getByText('No incidents yet. Techfinity is watching 2 monitoring sources.')
+
+
+      222 |       "No incidents yet. Techfinity is watching 2 monitoring sources.",
+      223 |     ),
+    > 224 |   ).toBeVisible();
+          |     ^
+      225 |   await screenshot(page, "incidents-empty-1280");
+      226 | });
+      227 |
+        at /e2e/tests/look.spec.ts:224:5
+
+    Error Context: run/results/look-VD-S-04-the-empty-incident-list-chromium/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    run/results/look-VD-S-04-the-empty-incident-list-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace run/results/look-VD-S-04-the-empty-incident-list-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [chromium] › tests/dashboard.spec.ts:37:1 › SB-V-38 the starting state of the dashboard ────────
+    [chromium] › tests/dashboard.spec.ts:111:1 › DC-S10-04 the values are read on opening and on Refresh only 
+    [chromium] › tests/dashboard.spec.ts:155:1 › DC-U-09 a failed read shows the page error and Try again reads again 
+    [chromium] › tests/incidents.spec.ts:35:1 › DC-S02-02 the strip of a tenant without alerts ─────
+    [chromium] › tests/look.spec.ts:218:1 › VD-S-04 the empty incident list ────────────────────────
+  45 passed (1.4m)
+
+Running 8 tests using 1 worker
+
+  ✓  1 [chromium] › tests/control.spec.ts:146:1 › DC-S12-01 the login and its refusal @control (3.3s)
+  ✓  2 [chromium] › tests/control.spec.ts:168:1 › DC-S12-02 the buttons, descriptions and link @control (157ms)
+  ✓  3 [chromium] › tests/control.spec.ts:236:1 › VD-S-09 the control panel in Vigil's look @control (3.0s)
+  ✓  4 [chromium] › tests/control.spec.ts:316:1 › VD-C-29 the Reset question in the confirmation dialog's look @control (167ms)
+  ✓  5 [chromium] › tests/control.spec.ts:350:1 › VD-R-12 Tab reaches Sign in and the buttons with the focus ring @control (2.4s)
+clear: {"operation":"Clear all faults","outcome":"completed","finished_at":"2026-12-15T12:38:28.661Z","seconds":38.106,"branch_a_seconds":null,"quiet_seconds":26.025,"branch_b_seconds":null,"error":null}
+  ✓  6 [chromium] › tests/control.spec.ts:393:1 › SB-T-05 Clear all faults after a storm @control (2.7m)
+reset: {"operation":"Reset","outcome":"completed","finished_at":"2026-12-15T12:41:16.572Z","seconds":42.241,"branch_a_seconds":42.217,"quiet_seconds":30.037,"branch_b_seconds":6.117,"error":null}
+reset: {"operation":"Reset","outcome":"completed","finished_at":"2026-12-15T12:41:30.715Z","seconds":12.132,"branch_a_seconds":12.121,"quiet_seconds":0.021,"branch_b_seconds":5.03,"error":null}
+reset: {"operation":"Reset","outcome":"completed","finished_at":"2026-12-15T12:41:44.466Z","seconds":12.132,"branch_a_seconds":12.122,"quiet_seconds":0.032,"branch_b_seconds":5.029,"error":null}
+reset: {"operation":"Reset","outcome":"completed","finished_at":"2026-12-15T12:41:58.183Z","seconds":12.139,"branch_a_seconds":12.129,"quiet_seconds":0.031,"branch_b_seconds":5.031,"error":null}
+reset: {"operation":"Reset","outcome":"completed","finished_at":"2026-12-15T12:42:13.098Z","seconds":12.156,"branch_a_seconds":12.145,"quiet_seconds":0.032,"branch_b_seconds":5.046,"error":null}
+  ✓  7 [chromium] › tests/control.spec.ts:449:1 › SB-T-05 five resets in a row, the first after SL-F-1 with SL-F-2 @control (3.7m)
+  ✓  8 [chromium] › tests/control.spec.ts:515:1 › AR-B-02 a reset gives Vigil a new tenant @control (1.2s)
+
+  Slow test file: [chromium] › tests/control.spec.ts (6.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  8 passed (6.6m)
+
+Running 17 tests using 1 worker
+
+  ✓   1 [chromium] › tests/setup.spec.ts:95:1 › SL-A2-01 SB-D01 steps 1 to 5 @setup (8.0s)
+  ✓   2 [chromium] › tests/setup.spec.ts:172:1 › SL-A4-07 the setup screen @setup (1.1s)
+  ✓   3 [chromium] › tests/setup.spec.ts:191:1 › SL-A4-08 the routing rules screen @setup (1.4s)
+  ✓   4 [chromium] › tests/setup.spec.ts:202:1 › DC-S07-03 a file with problems is not imported @setup (1.4s)
+  ✓   5 [chromium] › tests/setup.spec.ts:225:1 › DC-S07-01 presenter sees the setup screen without its controls @setup (4.9s)
+  ✓   6 [chromium] › tests/setup.spec.ts:246:1 › DC-S08-03 the seeded rule cards @setup (1.2s)
+  ✓   7 [chromium] › tests/setup.spec.ts:284:1 › DC-S08-04 the refusals of DC-TX-11 @setup (2.4s)
+  ✓   8 [chromium] › tests/setup.spec.ts:315:1 › DC-S08-04 a rule added, moved and saved @setup (6.6s)
+  ✓   9 [chromium] › tests/setup.spec.ts:357:1 › DC-S08-01 presenter sees the rules without Edit rules @setup (4.7s)
+  ✓  10 [chromium] › tests/setup.spec.ts:372:1 › DC-U-15 the tab titles Setup and Routing rules @setup (1.7s)
+  ✓  11 [chromium] › tests/setup.spec.ts:379:1 › VD-L-09 the setup screen's parts in their places @setup (1.2s)
+  ✓  12 [chromium] › tests/setup.spec.ts:419:1 › VD-L-10 the routing rules screen's parts in their places @setup (1.3s)
+  ✓  13 [chromium] › tests/setup.spec.ts:456:1 › VD-C-46 the severity badge on the rule card @setup (1.1s)
+  ✓  14 [chromium] › tests/setup.spec.ts:471:1 › VD-C-47 the Owner select shows its longest option whole @setup (1.2s)
+  ✓  15 [chromium] › tests/setup.spec.ts:516:1 › VD-R-01 the texts of P-38's parts @setup (2.3s)
+  ✓  16 [chromium] › tests/setup.spec.ts:603:1 › VD-R-05 the text pairs of P-38's parts @setup (2.8s)
+  ✓  17 [chromium] › tests/setup.spec.ts:628:1 › VD-R-10 both screens at 1280 px @setup (2.8s)
+
+  17 passed (1.1m)
+
+Running 31 tests using 1 worker
+
+  ✓   1 [chromium] › tests/editor.spec.ts:280:1 › SL-A2-06 SB-D02 step 1 in the editor and the saved draft @editor (8.6s)
+  ✓   2 [chromium] › tests/editor.spec.ts:463:1 › SL-WE-07 the saved draft leaves the active version unchanged @editor (526ms)
+  ✓   3 [chromium] › tests/editor.spec.ts:477:1 › PM-M24-04 the editor saves through vigil-workflows @editor (2.7s)
+  ✓   4 [chromium] › tests/editor.spec.ts:507:1 › SL-WE-01 the palette lists the eleven step types and a drop adds a step @editor (3.0s)
+  ✓   5 [chromium] › tests/editor.spec.ts:526:1 › SL-WE-02 a Condition has one output per branch and otherwise @editor (3.7s)
+  ✓   6 [chromium] › tests/editor.spec.ts:553:1 › SL-WE-03 select several steps, move them together and delete @editor (3.0s)
+  ✓   7 [chromium] › tests/editor.spec.ts:583:1 › SL-WE-04 a refused value shows its message and is not applied @editor (2.2s)
+  ✓   8 [chromium] › tests/editor.spec.ts:613:1 › SL-WE-05 50 changes undone and redone @editor (6.5s)
+  ✓   9 [chromium] › tests/editor.spec.ts:640:1 › SL-WE-06 zoom, pan, Fit and Auto layout @editor (4.6s)
+  ✓  10 [chromium] › tests/editor.spec.ts:686:1 › DC-S06-10 the zoom is held between 25 % and 200 % @editor (4.8s)
+  ✓  11 [chromium] › tests/editor.spec.ts:702:1 › DC-S06-05 the cards show label, type, summary and output handles @editor (2.1s)
+  ✓  12 [chromium] › tests/editor.spec.ts:726:1 › AR-W-03 the editing canvas and the run band share their cards @editor (2.1s)
+  ✓  13 [chromium] › tests/editor.spec.ts:742:1 › DC-S06-09 the leave warning: Stay keeps the screen, Leave goes @editor (5.8s)
+  ✓  14 [chromium] › tests/editor.spec.ts:796:1 › DC-S06-02 presenter sees Viewing mode only @editor (5.0s)
+  ✓  15 [chromium] › tests/editor.spec.ts:833:1 › SL-A4-06 the editor screen @editor (2.0s)
+  ✓  16 [chromium] › tests/editor.spec.ts:846:1 › VD-S-10 the editor at 1280 × 720 without horizontal scrolling @editor (2.1s)
+  ✓  17 [chromium] › tests/editor.spec.ts:859:1 › VD-L-07 the editor's columns @editor (2.1s)
+  ✓  18 [chromium] › tests/editor.spec.ts:877:1 › VD-C-32 the selected step and connection @editor (2.6s)
+  ✓  19 [chromium] › tests/editor.spec.ts:895:1 › VD-R-01 the editor's texts @editor (2.0s)
+  ✓  20 [chromium] › tests/editor.spec.ts:918:1 › VD-R-05 the editor's text pairs @editor (2.7s)
+  ✓  21 [chromium] › tests/editor.spec.ts:979:1 › VD-R-10 nothing scrolls sideways at 1280 px @editor (1.7s)
+  ✓  22 [chromium] › tests/editor.spec.ts:1067:1 › VD-C-30 the canvas does not move when Unsaved changes and Save the draft first appear @editor (2.9s)
+  ✓  23 [chromium] › tests/editor.spec.ts:1088:1 › SL-WE-08 a draft with a problem is not published @editor (4.1s)
+  ✓  24 [chromium] › tests/editor.spec.ts:1145:1 › DC-S06-13 with no incident: No incident can be replayed yet. and Start disabled @editor (722ms)
+  ✓  25 [chromium] › tests/editor.spec.ts:1177:1 › SL-A2-06 SB-D02 steps 4 and 9 @editor (3.3s)
+  ✓  26 [chromium] › tests/editor.spec.ts:1245:1 › SL-A4-06 the editor's test replay, versions, publish and rollback @editor (2.7s)
+  ✓  27 [chromium] › tests/editor.spec.ts:1282:1 › PM-M24-04 publish and rollback through vigil-workflows @editor (1.5s)
+  ✓  28 [chromium] › tests/editor.spec.ts:1324:1 › VD-L-08 the Problems list, the success notice and the Versions panel in their places @editor (4.8s)
+  ✓  29 [chromium] › tests/editor.spec.ts:1378:1 › VD-R-01 the texts of P-45's parts @editor (551ms)
+  ✓  30 [chromium] › tests/editor.spec.ts:1413:1 › VD-R-05 the text pairs of P-45's parts @editor (454ms)
+  ✓  31 [chromium] › tests/editor.spec.ts:1433:1 › VD-R-10 the editor with the Versions panel at 1280 px @editor (251ms)
+
+  31 passed (1.9m)
+== p40-2 default suite again after Reset 2026-12-15T12:49:57Z
+
+Running 50 tests using 4 workers
+
+  ✓   1 [chromium] › tests/login.spec.ts:5:1 › DC-S01-01 the login page is shown without a session @smoke (4.7s)
+  ✓   3 [chromium] › tests/incidents.spec.ts:7:1 › DC-S02-01 the incident list shows its heading, the header and the strip @smoke (5.9s)
+  ✓   4 [chromium] › tests/dashboard.spec.ts:37:1 › SB-V-38 the starting state of the dashboard (7.0s)
+  ✓   2 [chromium] › tests/look.spec.ts:59:1 › DC-U-01 no element other than the banner uses its colour (7.0s)
+  ✓   5 [chromium] › tests/login.spec.ts:20:1 › DC-S01-02 the login page shows the banner, Techfinity, Jazz and the form, in one column at 375 px @smoke (4.9s)
+  ✓   6 [chromium] › tests/incidents.spec.ts:25:1 › PM-M24-01 the login and incident list screens exist (5.9s)
+  ✓   7 [chromium] › tests/dashboard.spec.ts:83:1 › DC-U-04 the Dashboard item opens the dashboard and is marked (5.4s)
+  ✓   8 [chromium] › tests/look.spec.ts:70:1 › VD-C-01 the banner is sticky, at least 30 px high, yellow with dark text (5.5s)
+  ✓   9 [chromium] › tests/login.spec.ts:63:1 › SL-A3-06 the customer name and environment label are the configured ones @smoke (4.2s)
+  ✓  10 [chromium] › tests/incidents.spec.ts:35:1 › DC-S02-02 the strip of a tenant without alerts (5.8s)
+VD-R-09 font files requested: https://demo.vigil.solviclabs.com/assets/inter-latin-wght-normal-Dx4kXJAl.woff2, https://demo.vigil.solviclabs.com/assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2
+  ✓  12 [chromium] › tests/look.spec.ts:91:1 › VD-R-09 the fonts are bundled and nothing loads from another host (6.0s)
+  ✓  11 [chromium] › tests/dashboard.spec.ts:106:1 › DC-U-15 the dashboard's tab title (6.2s)
+  ✓  13 [chromium] › tests/login.spec.ts:73:1 › SL-DR-03 the environment label is on the login page and the incident list (5.3s)
+  ✓  14 [chromium] › tests/incidents.spec.ts:59:1 › SL-A4-02 the incident list opens after sign-in (5.4s)
+  ✓  15 [chromium] › tests/look.spec.ts:122:1 › VD-R-10 no horizontal scrolling at 1280 × 720 (6.5s)
+  ✓  17 [chromium] › tests/login.spec.ts:83:1 › PM-M24-02 the banner and the customer are on every screen of P-28 (7.7s)
+  ✓  19 [chromium] › tests/look.spec.ts:129:1 › VD-L-04 the login at 360 px in one column (2.7s)
+  ✓  18 [chromium] › tests/incidents.spec.ts:66:1 › DC-S02-02 item 3 opens the setup screen (5.9s)
+  ✓  20 [chromium] › tests/login.spec.ts:113:1 › DC-U-02 Techfinity is shown on the login page and in the header (3.3s)
+  ✓  21 [chromium] › tests/look.spec.ts:138:1 › VD-R-12 the focus ring on Tab (2.6s)
+  ✓  16 [chromium] › tests/dashboard.spec.ts:111:1 › DC-S10-04 the values are read on opening and on Refresh only (14.1s)
+  ✓  22 [chromium] › tests/incidents.spec.ts:78:1 › VD-C-05 item 3's link keeps the strip's colours (4.1s)
+  ✓  24 [chromium] › tests/look.spec.ts:153:1 › VD-R-11 no animation under reduced motion (3.7s)
+  ✓  23 [chromium] › tests/login.spec.ts:124:1 › DC-U-15 the tab titles (5.8s)
+  ✓  26 [chromium] › tests/mobile.spec.ts:11:1 › DC-U-13 an Acknowledge link opens the login and then the page (3.6s)
+  ✓  27 [chromium] › tests/look.spec.ts:164:1 › VD-S-01 the login card is centred on the navy page (2.8s)
+  ✓  25 [chromium] › tests/dashboard.spec.ts:155:1 › DC-U-09 a failed read shows the page error and Try again reads again (5.2s)
+  ✓  28 [chromium] › tests/login.spec.ts:142:1 › DC-U-01 the banner stays at the top while the page scrolls (5.5s)
+  ✓  29 [chromium] › tests/mobile.spec.ts:40:1 › SL-B-13 an Approval link without a session shows only the login (5.0s)
+  ✓  30 [chromium] › tests/look.spec.ts:179:1 › VD-S-01 the login screens (5.4s)
+  ✓  32 [chromium] › tests/login.spec.ts:159:1 › SL-A4-01 presenter signs in (3.4s)
+  ✓  31 [chromium] › tests/dashboard.spec.ts:189:1 › DC-S10-01 a user without view is sent to the no-access page (8.9s)
+  ✓  33 [chromium] › tests/mobile.spec.ts:68:1 › AR-W-07 the mobile pages load no canvas code (6.3s)
+  ✓  35 [chromium] › tests/login.spec.ts:166:1 › DC-S01-03 a wrong password is refused and the password field is emptied (3.4s)
+  ✓  34 [chromium] › tests/look.spec.ts:198:1 › VD-S-02 the no-access page (7.3s)
+  ✓  38 [chromium] › tests/login.spec.ts:179:1 › DC-S01-03 presenter signs in and sees the incident list (3.4s)
+  ✓  36 [chromium] › tests/dashboard.spec.ts:199:1 › VD-R-10 the dashboard at 1280 × 720 has no horizontal scrolling (6.1s)
+  ✓  39 [chromium] › tests/look.spec.ts:218:1 › VD-S-04 the empty incident list (3.6s)
+  ✓  37 [chromium] › tests/mobile.spec.ts:103:1 › DC-S04-02 the bar at 360 px (6.6s)
+  ✓  40 [chromium] › tests/login.spec.ts:188:1 › DC-U-13 /login with a valid session opens next; a reload of /login shows no message (5.4s)
+  ✓  42 [chromium] › tests/workspace.spec.ts:5:1 › DC-S03-01 an unknown incident shows Could not load this page. Not found. (4.8s)
+  ✓  41 [chromium] › tests/dashboard.spec.ts:208:1 › VD-S-08 the heading row and the four tiles on one row (6.0s)
+  ✓  43 [chromium] › tests/mobile.spec.ts:131:1 › VD-R-10 a mobile page at 360 px has no horizontal scrolling (5.3s)
+  ✓  44 [chromium] › tests/login.spec.ts:204:1 › DC-U-13 a page opened without a session opens after sign-in (4.0s)
+  ✓  45 [chromium] › tests/dashboard.spec.ts:246:1 › VD-R-12 Tab reaches Refresh with the focus ring (6.2s)
+  ✓  46 [chromium] › tests/mobile.spec.ts:146:1 › VD-R-12 Tab reaches Sign out with the focus ring (5.4s)
+  ✓  47 [chromium] › tests/login.spec.ts:223:1 › DC-S01-05 noc-l1 sees the no-access page (6.6s)
+  ✓  48 [chromium] › tests/login.spec.ts:248:1 › DC-U-05 a user without view never sees the incident list (7.5s)
+  ✓  49 [chromium] › tests/login.spec.ts:264:1 › DC-S01-04 sign out shows You are signed out. (7.6s)
+  ✓  50 [chromium] › tests/login.spec.ts:292:1 › AR-W-01 / opens the incident list (6.0s)
+
+  50 passed (1.5m)
+AWS has no g6.xlarge capacity now; try again in a few minutes (AR-ASM-06).
