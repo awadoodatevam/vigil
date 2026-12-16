@@ -6,7 +6,7 @@
 | Branch | `p-40-full-demo-hardening` |
 | Pin date (BP-R-08) | 1 December 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1); the environment's setup script failed at container start (Section 10) and its steps were run by hand |
-| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. Next: the owner builds `p40-2` and runs spec 6.7 steps 2 to 6 again (Section 8). `tools/loc.sh` 4. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. The owner's `p40-2` passed `check.sh` and the four suites (15 Dec 2026). Section 6.9 (CTX-D-115, 16 Dec 2026: client names on the control panel, the Techfinity product mark) is built (Section 1b; deviations 10 to 16) and the gate passes on it. Next: the owner builds `p40-3` and runs spec 6.7 steps 2 to 7 on it (Section 8). `tools/loc.sh` 305. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
 
 ## 1. What was built
 
@@ -44,7 +44,7 @@ The cloud session "Build the client names and the product mark of P-40" built Se
 | DC-S12-08 (tooling) | `tests/acceptance/demo-host/panel_state.py` (new): signs in as the operator, reads `/api/state`, prints the active fault IDs; exit 2 with `The control panel's client names differ from the defaults: press "Use default names", "Save" and "Reset" first.` while `saved` or `applied` differs from `defaults`; exit 1 when the panel cannot be read. `e2e.sh` calls it before every suite (the deep dives' SL-F-4 check now uses its answer); `storm.sh` before the suites and the driver. `ai-cut.sh`, `series.sh` and the storm driver are unchanged. |
 | VD-C-02 (`web/`) | `layout/layout.module.css` (the header, the no-access header and the mobile bar, which all use its `.product`) and `login/login.module.css` (the login card): `.product::after` draws `url("../app/product-mark.png")` 18px × 9px, centred in the 26px square (`left: 4px`, `top: 50%`, `margin-top: -4.5px`, `background-size: 18px 9px`, no repeat) in place of the ring; `::before` unchanged. Vite inlines the 1,499-byte PNG into the CSS as a `data:` URI (under its 4 kB inline limit), so the mark loads with the styles. `product-mark.png` unchanged. |
 
-Tests (spec Section 7, all pass): `ClientNamesTest` "DC-S12-08 the defaults are read from DD-F-01", "DC-S12-08 other names replace exactly the texts of the table, and the defaults give the unchanged bundle byte for byte", "DC-S12-08 a seed without one of the texts fails the Reset with its text"; `ClientNamesIT` "DC-S12-08 each refused value gives its problem text and nothing is saved", "DC-S12-08 the saved and applied names survive a restart, and applied changes only when a Reset completes", "DC-S12-08 PUT /api/client needs a session"; `test_demo_host.py::test_client_names_refusal` "DC-S12-08 e2e.sh and storm.sh refuse while the saved or the applied names differ from the defaults"; `tests/e2e/control.spec.ts` "DC-S12-08 client names: other names saved, Reset, the header's customer chip and Hira's display name show them; then the defaults again"; Vitest `web/src/app/tokens.test.ts` "VD-C-02 the product mark draws product-mark.png 18px by 9px in the 26px square" (the header's and the login card's CSS Modules). Deviations 10 to 15.
+Tests (spec Section 7, all pass): `ClientNamesTest` "DC-S12-08 the defaults are read from DD-F-01", "DC-S12-08 other names replace exactly the texts of the table, and the defaults give the unchanged bundle byte for byte", "DC-S12-08 a seed without one of the texts fails the Reset with its text"; `ClientNamesIT` "DC-S12-08 each refused value gives its problem text and nothing is saved", "DC-S12-08 the saved and applied names survive a restart, and applied changes only when a Reset completes", "DC-S12-08 PUT /api/client needs a session"; `test_demo_host.py::test_client_names_refusal` "DC-S12-08 e2e.sh and storm.sh refuse while the saved or the applied names differ from the defaults"; `tests/e2e/control.spec.ts` "DC-S12-08 client names: other names saved, Reset, the header's customer chip and Hira's display name show them; then the defaults again"; Vitest `web/src/app/tokens.test.ts` "VD-C-02 the product mark draws product-mark.png 18px by 9px in the 26px square" (the header's and the login card's CSS Modules). Deviations 10 to 16.
 
 ## 2. Tests added
 
@@ -84,6 +84,7 @@ Fix round (Section 1a): `demo/faults/test_faults.py::test_connection_close` "AR-
 13. **`PUT /api/client`'s answers besides DC-S12-08's.** A missing key, a value that is not a string or a body that is not a JSON object: 400 with the problem of each such field (every key is required); keys other than the four are ignored; a body without `Content-Type: application/json`: 415 and nothing saved, as the panel's POSTs.
 14. **The page's "Saved." line** ("until the next change, save or reset"): hidden when a field is edited, "Use default names" is pressed, "Save" is pressed again, or the Reset is confirmed in the dialog. The fields are filled with the saved names once, when the page first shows the panel, so the operator's typing is not overwritten by the 1 s refresh.
 15. **The VD-C-02 Vitest test is in `web/src/app/tokens.test.ts`.** Spec Section 7 names "the test file that checks the mark today"; no Vitest test checked the mark before this session. `tokens.test.ts` is the file that reads the CSS Modules' rules, so the test is there.
+16. **`app/src/test/java/vigil/SeparationTest.java` changed (owner's decision in this session).** Its tests BP-R-06, SL-B-10 and AR-R-03 read every file under `web/src` as UTF-8 text and failed on `web/src/app/product-mark.png`, the first binary file there (committed with CTX-D-115), so the gate failed already on the spec commit. Spec Section 6.9 keeps every file under `app/` unchanged; asked in the session, the owner chose to fix the test: it now reads each file's bytes as ISO-8859-1, so binary files are searched too and text files give the same result (the forbidden texts are ASCII). No product file under `app/` changed.
 
 ## 4. Document feedback (CTX-Q-8)
 
@@ -115,6 +116,15 @@ Run on the tooling of `d9bff12` (`a3ff067` adds only this report's draft), 1 Dec
 | `deploy/local.sh e2e` | 56 passed (1.1 min), exit 0 |
 | `VIGIL_STORM_RESULTS=$HOME/storm-results tests/acceptance/storm/with-playwright.sh` | the storm driver 33 of 33 `PASS` (`storm-immediate-20261201T183148Z.json`), AR-Q-07 no secret in the log; the suite `storm` 36 passed (3.6 min) and the deep dives 16 passed (28.5 s), exit 0: the same counts as P-39's run (CTX-D-112 (4)) |
 | `deploy/local.sh down --volumes` | exit 0; containers and volumes removed |
+
+Section 6.9's session, 16 December 2026, on the local installation (lab profile `test`) with the images of this branch:
+
+| Command | Result |
+| --- | --- |
+| `deploy/local.sh up --profile test` | exit 0; tenant ready at `demo.vigil.test` |
+| `deploy/local.sh e2e control` | 9 passed (7.3 min), among them "DC-S12-08 client names: …" (26.9 s: Asiacell and "Ali Hassan (NOC L1)" on noc-l1's no-access header after the Reset, then the defaults saved and reset); screenshots `control-client-names.png`, `control-client-names-header.png` show the card and the Techfinity mark |
+| `deploy/local.sh e2e` | 56 passed (29.1 s), with the default names applied again; `login-1280.png` shows the mark on the login card |
+| `deploy/local.sh down --volumes` | exit 0 |
 
 ### Owner-run steps (spec Section 6.7)
 
@@ -157,7 +167,7 @@ All of them run on the Mac and AWS; none ran here. In order, with the corrected 
 
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
-4 (S: at most 800): the fix round's `Connection: close` in `demo/faults/faults.py` (two lines of code, two of comment). Everything else the package changes is under `tests/`, `demo/control/src/test/`, `README.md`, `CLAUDE.md` and this report.
+305 (S: at most 800): the fix round's `Connection: close` in `demo/faults/faults.py` (4) and Section 6.9's `demo-control` Java (301: `ClientNames.java` 202, `Panel.java` 43, `ControlController.java` 23, `Bundle.java` 18, `Operations.java` 15). `tools/loc.sh` counts only `.java`, `.ts`, `.tsx`, `.py` and `.sh` files; Section 6.9 also adds 158 lines to the panel's page `demo/control/src/main/resources/static/index.html` and changes 16 lines of the two CSS Modules (8 in each), not counted. With them about 480 against CTX-D-115's estimate of about 360; still S. Everything else the package changes is under `tests/`, `demo/control/src/test/`, `web/src/**/*.test.ts`, `README.md`, `CLAUDE.md` and this report.
 
 ## 10. Gate command result
 
