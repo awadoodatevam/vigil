@@ -6,7 +6,7 @@
 | Branch | `p-40-full-demo-hardening` |
 | Pin date (BP-R-08) | 1 December 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1); the environment's setup script failed at container start (Section 10) and its steps were run by hand |
-| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. The owner's `p40-2` passed `check.sh` and the four suites (15 Dec 2026). Section 6.9 (CTX-D-115, 16 Dec 2026: client names on the control panel, the Techfinity product mark) is built (Section 1b; deviations 10 to 16) and the gate passes on it. On `p40-3` (16 and 19 Dec 2026) spec 6.7 steps 2 to 7 passed: `check.sh` 16 of 16, the four suites, SB-T-02 (`P-40-SB-T-02.json` `passed`, the suite `storm` in 5 of 5 runs), SB-T-09 on its second and third days and the `--ai-cut` storm (Section 8). The recorded rehearsals of SB-T-08 and SB-T-10 are not held (CTX-D-117, 19 Dec 2026, spec Section 6.10): the owner's report stands in their place (Section 8). Next: the label `e2e`, `secrets.sh demo --remove` and the owner's look at the Techfinity mark (Section 8); then the SL-CP-3 review (Section 12). `tools/loc.sh` 305. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. The owner's `p40-2` passed `check.sh` and the four suites (15 Dec 2026). Section 6.9 (CTX-D-115, 16 Dec 2026: client names on the control panel, the Techfinity product mark) is built (Section 1b; deviations 10 to 16) and the gate passes on it. On `p40-3` (16 and 19 Dec 2026) spec 6.7 steps 2 to 7 passed: `check.sh` 16 of 16, the four suites, SB-T-02 (`P-40-SB-T-02.json` `passed`, the suite `storm` in 5 of 5 runs), SB-T-09 on its second and third days and the `--ai-cut` storm (Section 8). The recorded rehearsals of SB-T-08 and SB-T-10 are not held (CTX-D-117, 19 Dec 2026, spec Section 6.10): the owner's report stands in their place (Section 8). SL-CP-3 is reached (19 Dec 2026, Section 12, CTX-D-116); next the owner merges. `tools/loc.sh` 305. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
 
 ## 1. What was built
 
@@ -187,7 +187,7 @@ SB-T-09's three days (spec 6.7 steps 6 and 7, done-check item 5): 15 Dec 2026 on
 | The `--ai-cut` result file `passed` with its checklist ticked | Done (19 Dec 2026) |
 | Two rehearsal results and the deep-dive rehearsal result `passed` (SB-T-08, SB-T-10) | Not held (CTX-D-117): spec 6.7 step 9 is not run (spec 6.10); the owner's report below stands in its place |
 | Item 7: the suite `control` passes with the DC-S12-08 test on `p40-3` | Done (16 Dec 2026) |
-| Item 7: the owner has seen the Techfinity mark on the header and the login card | Not in the result files: the owner confirms it |
+| Item 7: the owner has seen the Techfinity mark on the header and the login card | Done: the owner confirmed it on 19 Dec 2026 (CTX-D-116 (3)) |
 
 ### Rehearsals (spec 6.7 step 9): not held (CTX-D-117)
 
@@ -214,9 +214,11 @@ Part 4's rows SL-A2-01, SL-A2-03, SL-A2-04, SL-A2-06, SB-T-08, SB-T-10, DM-R-24,
 
 ### Next owner-run steps
 
-1. Spec 6.7 step 8: the label `e2e` on the pull request (BP-W-02).
-2. Look at the Techfinity mark on `p40-3`'s header and login card (done-check item 7) and say so in the commit of step 3.
-3. Spec 6.7 step 10 (it follows step 8, spec 6.10 item 4): `tests/acceptance/demo-host/secrets.sh demo --remove`; commit; a cloud session "Record the owner-run results of P-40". The Claude project then writes the SL-CP-3 review (Section 12).
+Done on 19 Dec 2026: the label `e2e`; the record session; the owner's look at the Techfinity mark; the SL-CP-3 review (Section 12). The pull request's e2e job passed on its re-run (CTX-D-116 (3)).
+
+1. `tests/acceptance/demo-host/secrets.sh demo --remove`, if not yet run.
+2. The owner merges the pull request.
+3. After the merge, `release.yml` builds the final release from `main`; the owner deploys it with `deploy/deploy.sh demo {release}` on a day without a client demo (spec Section 10 item 10).
 
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
@@ -257,7 +259,7 @@ The first run of this session failed in step 2 on `SeparationTest` and `web/src/
 
 ## 11. Follow-up items for later packages
 
-None from the build. The owner-run steps, any fix round (spec 6.8) and the SL-CP-3 review follow.
+None from the build. From the pull request's e2e job (CTX-D-116 (3), (7)): "DC-S03-07 countdowns and the observation window were counted" can catch the approval step "Waiting" without its countdown for a moment after the decision, because `WorkspaceController` reads the pending timers and the step executions in two queries; a later package may read them in one snapshot, or the recorder may ignore a sample taken at the decision.
 
 ## 12. SL-CP-3 review (`60-build-plan` Section 8.3)
 
@@ -1129,6 +1131,18 @@ The review of this list is BP-CR-02's second half, made by the Claude project.
 
 P-40 builds only the tooling of spec Section 6: the demo-host scripts and their tests under `tests/acceptance/demo-host/`, the storm driver's `--ai-cut` and its tests under `tests/acceptance/storm/`, and the waits of `tests/e2e/deep-dives.spec.ts`. It adds no screen element, operation, field, setting or behaviour to Vigil or to the control panel; `app/`, `web/`, `demo/` and `deploy/` are unchanged, as are the OpenAPI file and the database. It adds no item to list A or B of `01-scope-lock`.
 
-### BP-CR-01, BP-CR-03, BP-CR-04, BP-CR-06, BP-CR-07
+### BP-CR-01, BP-CR-03, BP-CR-04, BP-CR-06, BP-CR-07 and BP-CR-02's review (Claude project, 19 December 2026; CTX-D-116)
 
-Written by the Claude project after the last recording session (spec Section 9).
+Written by the Claude project after the record session (`c92b859`), with the owner's answers of 19 December 2026. Every result below is on the release `p40-3` unless named otherwise; `p40-3` holds this branch's product code (nothing under `app/`, `web/` or `demo/` changed after `978a6bf`).
+
+**Verdict: SL-CP-3 is reached (19 Dec 2026)** under the owner's decision CTX-D-117 (the recorded rehearsals are not held). BP-CR-01 to BP-CR-07 pass; BP-CR-08 is removed with SL-A3-08. Phase E is complete.
+
+| ID | Check | Result |
+| --- | --- | --- |
+| BP-CR-01 | Every scene SB-S00 to SB-S10 and SB-D01 to SB-D07 runs on the demo installation with its exact values | **Passed under CTX-D-117.**<br>• SB-S01 to SB-S09: SB-T-02's series `20261216T182458Z` (five runs in mode `script`, real Jira, Teams and SES): the driver 33 of 33 checks and the suite `storm` passed in each run, every checklist ticked (18 of 18 lines); SB-S09's dashboard as the storyboard gives.<br>• SB-S00 and SB-S10 (no product behaviour, carried from SL-CP-2) and the primary demo in sequence: the owner's practice runs and the client demo of 15 Dec 2026 (CTX-D-117 (1)).<br>• SB-D01: the suite `setup`, 17 passed.<br>• SB-D02: the suite `editor`, 31 passed (steps 1, 4 and 9); the suite `storm`'s tests "SL-A2-06 SB-D02 step 2 on the routing rules screen", "SL-A2-06 a test replay of the storm incident on the draft of version 2" and "DC-S06-13 a version replay …" in every storm run (steps 2 and 3); steps 6 to 8 (the re-run, the escalations, the two approvers): the owner's practice runs (CTX-D-117 (1)); the 120 s gap and the second request reaching only Farah Naqvi not measured (CTX-D-117 (2)).<br>• SB-D03 to SB-D06: `e2e.sh demo deep-dives` 16 of 16 on 15, 16 and 19 Dec 2026, with SL-F-4 active.<br>• SB-D07: the owner's practice runs (CTX-D-117 (1)); its product behaviour is also tested by "SL-A2-04 not_recovered at the maximum wait; the incident stays open" (`RecoveryStepIT`) and "SL-A2-04 after an execution of the run, a second Approval step is refused" (`ApprovalStepIT`). |
+| BP-CR-02 | `tools/trace.py` lists no part 4 ID without its proof; the list of earlier-document IDs with no test is reviewed | **Passed.** `tools/trace.py --check` passes on 19 Dec 2026. The list has the counts of 1 Dec 2026 (above) except CTX 127 (the decisions CTX-D-114, CTX-D-115 and CTX-D-117 added). Review: every listed ID is a decision, quality check, open item, assumption or rule of a round document, a full-product item marked "Later (not built)", a timing value judged by the driver's result files (SB-TL-01 to SB-TL-10), or an item proved by P-40's owner-run review: DC-ASM-01, DC-ASM-03 and DC-ASM-04 stay in it until P-40's report is on `main` (`trace.py` counts review marks only from merged specs). None needs a test that Phase E should have written. |
+| BP-CR-03 | Every spike and test that Section 9 assigns to the phase has passed, with its result in a package report | **Passed under CTX-D-117.** Section 9 assigns three tests to P-40 and none to the other packages of Phase E:<br>• **SB-T-09**: passed. `ai-cut.sh` `PASS SB-T-09 part one` with the deep dives 16 of 16 on 15 Dec (`p40-1`, CTX-D-115 (4)), 16 and 19 Dec 2026; the storm under SL-F-4 (`storm-ai-cut-20261219T065002Z.json`) passed with its checklist ticked (Section 8).<br>• **SB-T-08** and **SB-T-10**: the recorded rehearsals are not held; the owner's report and the automated runs stand in their place (CTX-D-117; Section 9's rows as changed in `60-build-plan` v1.47). |
+| BP-CR-04 | Every "Document feedback" item of the phase is resolved in the decision log or carried with an owner | **Passed.** P-35: CTX-D-102; P-36: CTX-D-104; P-37: CTX-D-106; P-45: CTX-D-108; P-38: CTX-D-110; P-39: CTX-D-112; P-40's items 1 to 3 (Section 4): CTX-D-116 (2). None is open. |
+| BP-CR-05 | Nothing outside list A and list B was built | **Passed.** The build session's text above predates Section 6.9: CTX-D-115 added the control panel's client names (DC-S12-08) and the Techfinity product mark (VD-C-02), a Phase E change request decided by the owner (SL-CR-03, amendment BP-A-41). Nothing else outside list A and list B was built. |
+| BP-CR-06 | The owner decides on every change request collected in the phase | **Passed** (19 Dec 2026, CTX-D-116 (5)). CTX-D-115 (client names, the product mark) and CTX-D-117 (no recorded rehearsals) were decided when raised; P-39 L2 stays accepted without change (CTX-D-112 (2)); no other change request is open. |
+| BP-CR-07 | Repeatability: SB-T-02 five runs (SL-A3-04) | **Passed.** Five runs in a row on `p40-3`, each from the control panel's Reset (the driver's step 1 through `demo-control`): `repeatability_5` and every other criterion of `P-40-SB-T-02.json` passed. The series of 15 Dec on `p40-1` failed and was repeated after the fix round (CTX-D-114), because a fix of `demo-faults` needs a new series on the release that is merged (spec 6.8 item 2). |
