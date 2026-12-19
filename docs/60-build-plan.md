@@ -3,8 +3,8 @@
 | Field | Value |
 | --- | --- |
 | Document | 60-build-plan (ID prefix `BP-`) |
-| Version | 1.46 |
-| Date | 16 December 2026 |
+| Version | 1.47 |
+| Date | 19 December 2026 |
 | Owner | Abdul Wadood |
 | Status | Baseline (owner reviewed). Round 6 closed. |
 
@@ -653,7 +653,7 @@ Cross-cutting items have no package of their own; every package whose code they 
 | Size; depends on; owner tasks | S (no production code planned; the tooling under `tests/` is not counted; fixes of the owner-run steps are added to the count, CTX-D-113 (1); with CTX-D-115's client names and product mark, estimate about 360 lines); P-39; BP-OT-12 |
 | Builds | The demo-host tooling of the full demo (CTX-D-113 (2) to (7)): `e2e.sh`'s suite `deep-dives` with SL-F-4 active, its suite `storm` without the deep dives and its run without a suite without `@editor` and `@setup`; `storm.sh`'s end markers and `--ai-cut`; the storm driver's `--ai-cut` (SB-T-09's storm part); `series.sh` and `series.py` with `--package`; `rehearsal.py --deep-dives` (SB-T-10); the deep dives' waits on the demo host. Fixes found by the tests below. From CTX-D-115 (16 Dec 2026): the control panel's client names (DC-S12-08, amendment BP-A-41) and the Techfinity product mark (`45-visual-design` VD-C-02 v1.11); no other new feature. |
 | Requirements built | SL-A2-01 to SL-A2-08 on the demo installation; SL-A3-04 (five runs on the final release); DM-R-24 (a) to (c) (demo order of the rehearsal); DC-ASM-01, DC-ASM-03, DC-ASM-04, SB-ASM-01 (verified by SB-T-08, CTX-D-099 (15)); SB-ASM-03; SB-T-02, SB-T-08, SB-T-09, SB-T-10; SL-CP-3; DC-S12-08 and VD-C-02 (CTX-D-115). |
-| Tests | Owner-run on the demo installation: the default suites and the suites `control`, `setup` and `editor`; SB-T-02's five runs with the suite `storm`; on 3 days SB-T-09 part one (`ai-cut.sh`) beside the deep dives SB-D03 to SB-D06 (`e2e.sh {installation} deep-dives`); once SB-T-09's storm part (`storm.sh --ai-cut`); SB-T-08: two rehearsals of the primary demo with the senior manager, recorded and judged by `rehearsal.py` (moved from P-34, CTX-D-099 (15)); one rehearsal of SB-D01 to SB-D07 with SB-T-10, judged by `rehearsal.py --deep-dives`. pytest of the tooling. For CTX-D-115: `demo-control` tests and a Playwright test in the suite `control` (DC-S12-08); Vitest (VD-C-02). |
+| Tests | Owner-run on the demo installation: the default suites and the suites `control`, `setup` and `editor`; SB-T-02's five runs with the suite `storm`; on 3 days SB-T-09 part one (`ai-cut.sh`) beside the deep dives SB-D03 to SB-D06 (`e2e.sh {installation} deep-dives`); once SB-T-09's storm part (`storm.sh --ai-cut`); SB-T-08 and SB-T-10: the recorded rehearsals are not held; the automated runs and the owner's report of his practice runs and the client demos stand in their place (CTX-D-117, amendment BP-A-42). pytest of the tooling. For CTX-D-115: `demo-control` tests and a Playwright test in the suite `control` (DC-S12-08); Vitest (VD-C-02). |
 | Done-check | The SL-CP-3 review of Section 8.3 passes. |
 | Runs in | BP-E-01, BP-E-03, BP-E-04, BP-E-05 |
 
@@ -713,9 +713,9 @@ Each review is done in the Claude project with the package reports of the phase 
 | SB-T-05 | P-04 (lab clear), P-31 (local reset), P-32 (main host) | BP-E-01; BP-E-04 |
 | SB-T-06 | P-07 | BP-E-03 |
 | SB-T-07 | P-06 | BP-E-03 |
-| SB-T-08 | P-40 (moved from P-34, CTX-D-099 (15)) | BP-E-04 |
+| SB-T-08 | P-40 (moved from P-34, CTX-D-099 (15)); the owner's report in place of recorded rehearsals (CTX-D-117) | BP-E-04 |
 | SB-T-09 | P-32 (part one: the cut and the other traffic), P-40 (all parts on 3 days; the order Claude and OpenAI only needs AR-I-61) | BP-E-04 |
-| SB-T-10 | P-40 | BP-E-04 |
+| SB-T-10 | P-40; the owner's report in place of a recorded rehearsal (CTX-D-117) | BP-E-04 |
 | AR-Q-01, AR-Q-03 | P-01, then every package | BP-E-01, BP-E-02 |
 | AR-Q-02, AR-Q-05, AR-Q-06, AR-Q-08 | P-02, then every package | BP-E-01, BP-E-02 |
 | AR-Q-04, AR-Q-09 | P-10, then P-18 to P-22 | BP-E-01, BP-E-02 |
@@ -813,7 +813,7 @@ The placeholders of AR-B-07 as amended by BP-A-01, with these values in `deploy/
 | BP-OT-09 | Check that the EC2 quota for G instances in `us-east-1` allows a `g6.xlarge` (4 vCPU); request an increase when it does not. | P-06 | AR-H-02; AR-ASM-06 |
 | BP-OT-10 | On the Mac: give Docker at least 10 GB of memory and 40 GB of disk; install Python 3.12 as `python3.12` (Example: from Homebrew) for the owner-run test scripts; install Eclipse Temurin 25 as the default `java` (Example: `brew install --cask temurin@25`), which `deploy/local.sh up` uses to build the JAR (CTX-D-081 (9), before P-26's owner-run step); add `127.0.0.1 demo.vigil.test control.vigil.test` to `/etc/hosts`; optionally install Ollama natively and pull `gemma4:12b` and `embeddinggemma` (BP-ASM-08). | P-03 owner-run step | BP-R-24, BP-R-27 |
 | BP-OT-11 | Obtain the senior manager's confirmation that the Jazz name and logo may be shown, because the demo login page shows the customer name before login (CTX-O-05). | P-32 | CTX-O-05 |
-| BP-OT-12 | Rehearsals with the senior manager (SB-T-08); the backup videos are removed with SL-A3-08 (CTX-D-099 (15)). | P-40 | SB-T-08 |
+| BP-OT-12 | Rehearsals with the senior manager (SB-T-08); the backup videos are removed with SL-A3-08 (CTX-D-099 (15)). Not held: replaced by the owner's practice runs and the client demos (CTX-D-117). | P-40 | SB-T-08 |
 | BP-OT-13 | Review and merge every package pull request (BP-L-7); run the owner-run steps (BP-L-5); take part in the checkpoint reviews. | Every package | BP-L-5, BP-L-7 |
 | BP-OT-14 | Store the operator-made secrets of AR-S-13 in Parameter Store under `/vigil/demo/`: `jira`; `smtp` (create the SES SMTP credentials first); the nine `teams-team-{key}` and `teams-user-{username}` webhook addresses. Fill `deploy/values/demo.yaml` with the Jira address (written by P-06, CTX-D-060) and the nine mailbox addresses (written by P-07, CTX-D-065 (10); committed: they are not secrets). | P-06 (Jira), P-07 (Teams, SMTP, mailbox values), P-32 (the other values) | AR-S-13, AR-B-07 |
 
@@ -1034,6 +1034,7 @@ Written into the named documents at the close of this round, 12 Oct 2026: `00-co
 | BP-A-39 | `50-architecture` AR-B-06 (the parser messages of BP-A-24) | CTX-D-109 (5) (30 Nov 2026, for P-38), resolving CTX-D-046 (3). A service map file whose collections (mappings and sequences) are nested more than 10 levels deep is refused with the parser message `collections are nested more than 10 levels deep (line {n})`, where `{n}` is the line of the first collection that starts at depth 11; it is checked over the whole file right after the YAML parser's problem text and before `anchors, aliases and custom tags are not allowed (line {n})`, so such a file is never composed. A valid file is 4 levels deep. Seed part 5 reads by the same rules. Written on 30 November 2026 (`50-architecture` v1.14). |
 | BP-A-40 | `10-product-map` PM-M22 (Reacts to events), PM-EV-03, PM-EV-04; `50-architecture` AR-E-03, AR-E-04 | CTX-D-109 (2) (30 Nov 2026, for P-38): `vigil-setup` derives the readiness gaps (DM-E-81) on every read of AR-I-75, which the setup screen re-reads every 3 s (AR-I-05), and reacts to no event. PM-M22's "Reacts to events" becomes "None."; PM-EV-03's "Reacted to by" becomes "`vigil-engine` (wakes waiting Recovery check steps)" (DM-A-22); PM-EV-04's becomes "None (the readiness gaps are derived on read)"; AR-E-03's consumers drop `vigil-setup`; AR-E-04's consumers become "none (the readiness gaps are derived on read, CTX-D-109 (2))". `ServiceMapImported` is still published. Written on 30 November 2026 (`10-product-map` v1.5, `50-architecture` v1.14). |
 | BP-A-41 | `40-demo-cut` DC-S12 (adds DC-S12-08) | CTX-D-115 (16 Dec 2026, for P-40): the control panel's "Client names" card: the customer name and the display names of `noc-l1`, `dbops-engineer` and `dbops-lead` are saved on the control panel and replace their texts in the seed bundle at the next Reset (DC-S12-08's table, complete list); Jazz's names are the defaults; the seed files and Vigil are unchanged. Written on 16 December 2026 (`40-demo-cut` v1.7). |
+| BP-A-42 | `30-jazz-storyboard` SB-T-08, SB-T-10, SB-ASM-01; `40-demo-cut` DC-ASM-01, DC-ASM-03, DC-ASM-04 | CTX-D-117 (19 Dec 2026, for P-40): SB-T-08 and SB-T-10 are not run as recorded rehearsals; they and the four assumptions verified by "Rehearsal SB-T-08" are checked against the automated runs on `p40-3` and the owner's report of his practice runs and the client demos (CTX-D-117 (1), (2)). Not written into those documents: this amendment and CTX-D-117 govern. |
 
 ### 17.3 Assumptions (complete list)
 
@@ -1131,3 +1132,4 @@ Carried open items still open: CTX-O-01 (no date yet; owner answer 1; BP-A-14); 
 | 1.44 | 1 Dec 2026 | From the P-38 report (BP-L-8, CTX-D-110): the P-38 entry records `tools/loc.sh` 2,493 (L). For the P-39 spec (BP-L-1, CTX-D-111): the P-39 entry's size (L, from its estimate), builds, requirements and tests; Section 7.7. No amendment. |
 | 1.45 | 1 Dec 2026 | From the P-39 report (BP-L-8, CTX-D-112): the P-39 entry records `tools/loc.sh` 3,714 (L, above 3,500, accepted as built). For the P-40 spec (BP-L-1, CTX-D-113): the P-40 entry's size (S), builds, requirements and tests; Section 7.7. No amendment. |
 | 1.46 | 16 Dec 2026 | For CTX-D-115 (BP-L-1): the P-40 entry's size note, builds, requirements and tests add the control panel's client names and the Techfinity product mark; amendment BP-A-41 (`40-demo-cut` DC-S12-08). |
+| 1.47 | 19 Dec 2026 | For CTX-D-117: the P-40 entry's tests, Section 9's SB-T-08 and SB-T-10 rows and BP-OT-12 (the recorded rehearsals are not held); amendment BP-A-42. |
