@@ -428,6 +428,10 @@ def make_handler(faults, token):
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
+            # The server closes every connection after its answer (HTTP/1.0); saying so keeps a client that reuses
+            # connections from sending its next request on a closed one (CTX-D-114 (1)).
+            self.send_header("Connection", "close")
+            self.close_connection = True
             self.end_headers()
             self.wfile.write(raw)
 

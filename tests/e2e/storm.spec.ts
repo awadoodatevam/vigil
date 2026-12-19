@@ -1310,9 +1310,10 @@ test(
     await screenshot(noc.page, "acknowledge-refused-360");
     const viewer = await sharing(page, `/m/acknowledge/${report}`);
     contexts.push(viewer.context);
+    // The viewer's page waits as the noc-l1 page does (CTX-D-114 (3)).
     await expect(
       viewer.page.getByText("View only.", { exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: MINUTE });
     await expect(viewer.page.locator("main > div > button")).toHaveCount(0);
     expect(
       await viewer.page

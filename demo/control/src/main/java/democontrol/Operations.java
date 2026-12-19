@@ -78,7 +78,11 @@ class Operations {
     LOG.info("{} started at {}", button.label, Panel.iso(started));
     switch (button) {
       case CLEAR -> threads.execute(() -> clear(panel.runStarted()));
-      case RESET -> threads.execute(() -> reset(panel.runStarted()));
+      case RESET -> {
+        // DC-S12-08: the Reset seeds the names saved when it starts.
+        ClientNames names = panel.savedNames();
+        threads.execute(() -> reset(panel.runStarted(), names));
+      }
       default -> threads.execute(() -> inject(button, started, generation));
     }
     return new Press(true, null);
@@ -170,7 +174,7 @@ class Operations {
         });
   }
 
-  private void reset(Instant started) {
+  private void reset(Instant started, ClientNames names) {
     Stop stop = new Stop();
     LabClear clear = new LabClear(started, stop);
     AtomicReference<BigDecimal> branchA = new AtomicReference<>();
@@ -187,7 +191,7 @@ class Operations {
     branch(
         outcomes,
         () -> {
-          tenant.set(prepare(started, stop));
+          tenant.set(prepare(started, stop, names));
           branchB.set(since(started));
           panel.branchBDone();
         });
@@ -219,7 +223,8 @@ class Operations {
     }
     LastResult result =
         result(Button.RESET.label, started, branchA.get(), clear.quiet.get(), branchB.get(), error);
-    finish(result, error == null || clear.cleared.get());
+    panel.finishReset(result, error == null || clear.cleared.get(), names);
+    log(result);
   }
 
   private void finish(LastResult result, boolean emptyRecord) {
@@ -236,14 +241,17 @@ class Operations {
         result.line());
   }
 
-  /** Branch B: a new tenant with the seed bundle (AR-I-95 to AR-I-97); its id. */
-  private String prepare(Instant started, Stop stop) throws Failed, Stopped {
+  /**
+   * Branch B: a new tenant with the seed bundle (AR-I-95 to AR-I-97) and the client names of
+   * DC-S12-08; its id.
+   */
+  private String prepare(Instant started, Stop stop, ClientNames names) throws Failed, Stopped {
     Instant deadline = started.plus(limit);
     stop.check();
     String tenantId =
         vigil.createTenant("jazz-demo " + TENANT_TIME.format(clock.instant()), left(deadline));
     stop.check();
-    byte[] bundle = Bundle.build(Values.read(values));
+    byte[] bundle = Bundle.build(Values.read(values), names);
     stop.check();
     String seedImportId = vigil.importBundle(tenantId, bundle, left(deadline));
     JsonNode answer;

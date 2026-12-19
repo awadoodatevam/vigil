@@ -2,10 +2,12 @@
 
 Reads the manifest written by series.sh (lines "run {k} exit {code} result {file} checklist {file}"; lines starting
 with "#" are comments) and the result files and checklists it names (in the manifest's folder), and writes
-P-34-SB-T-02.json beside the manifest: the runs, the criteria (SB-T-02, SL-A3-04, SB-T-03, SB-T-04, AR-G-12) and the
-values recorded but not judged. Prints PASS or FAIL per criterion; exits 0 when every criterion passed, 1 when one
-failed, 2 for wrong arguments. Runs with the Mac's python3, standard library only:
-    python3 tests/acceptance/demo-host/series.py tests/acceptance/results/P-34-series-{time}.txt
+{package}-SB-T-02.json beside the manifest (--package P-34|P-40, default P-34; P-40 spec Section 6.3 item 3): the
+runs, the criteria (SB-T-02, SL-A3-04, SB-T-03, SB-T-04, AR-G-12) and the values recorded but not judged. Prints PASS
+or FAIL per criterion; exits 0 when every criterion passed, 1 when one failed, 2 for wrong arguments. Runs with the
+Mac's python3, standard library only:
+    python3 tests/acceptance/demo-host/series.py [--package P-34|P-40] \
+        tests/acceptance/results/{package}-series-{time}.txt
 """
 
 import json
@@ -14,6 +16,7 @@ import sys
 from pathlib import Path
 
 RUNS = 5
+PACKAGES = ("P-34", "P-40")
 RUN_LINE = re.compile(r"^run (\d+) exit (\d+) result (\S+) checklist (\S+)$")
 SETTINGS = ("mode", "deliveries", "acts", "profile", "finished")
 EXPECTED_SETTINGS = {"mode": "script", "deliveries": "checklist", "acts": "driver", "profile": "demo", "finished": True}
@@ -131,8 +134,14 @@ def verdict(manifest):
 
 
 def main(arguments):
+    package = "P-34"
+    if len(arguments) == 3 and arguments[0] == "--package" and arguments[1] in PACKAGES:
+        package, arguments = arguments[1], arguments[2:]
     if len(arguments) != 1 or not Path(arguments[0]).is_file():
-        print("Usage: python3 tests/acceptance/demo-host/series.py tests/acceptance/results/P-34-series-{time}.txt")
+        print(
+            "Usage: python3 tests/acceptance/demo-host/series.py [--package P-34|P-40]"
+            " tests/acceptance/results/{package}-series-{time}.txt"
+        )
         return 2
     manifest = Path(arguments[0])
     try:
@@ -140,7 +149,7 @@ def main(arguments):
     except Wrong as wrong:
         print(wrong)
         return 2
-    target = manifest.parent / "P-34-SB-T-02.json"
+    target = manifest.parent / f"{package}-SB-T-02.json"
     target.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     for name in CRITERIA:
         print(f"{'PASS' if report['criteria'][name] else 'FAIL'} {name}")

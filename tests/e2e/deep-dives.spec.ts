@@ -22,6 +22,11 @@ const UNAVAILABLE = new RegExp(
   `^AI investigation unavailable — no allowed AI provider was reachable\\. ${TIME}$`,
 );
 const STORM = "INC-0002";
+// On the demo host the local model on the GPU host answers a re-run within 180 s with its warm-up (AR-G-32; P-40 spec
+// Section 6.5 item 1); the local installation's waits stay as they were.
+const LOCAL_BASE = "http://demo.vigil.test:8080";
+const DEMO_HOST = (process.env.VIGIL_BASE_URL ?? LOCAL_BASE) !== LOCAL_BASE;
+const RERUN_WAIT = DEMO_HOST ? 180_000 : 60_000;
 
 test.describe.configure({ mode: "serial", timeout: 20 * MINUTE });
 
@@ -144,7 +149,7 @@ async function rerun(): Promise<void> {
   expect((await answered).status()).toBe(202);
   await page.unroute("**/investigation-reruns");
   await expect(button(aiSection(), "Re-run AI investigation")).toBeEnabled({
-    timeout: 90_000,
+    timeout: DEMO_HOST ? 180_000 : 90_000,
   });
 }
 
@@ -241,7 +246,7 @@ test("SL-A2-05 SB-D03", TAG, async () => {
   ]);
   await rerun();
   const warning = aiSection().locator('[role="note"]');
-  await expect(warning).toHaveText(UNAVAILABLE, { timeout: 60_000 });
+  await expect(warning).toHaveText(UNAVAILABLE, { timeout: RERUN_WAIT });
   const texts = await aiSection().locator("p").allTextContents();
   const warningAt = texts.findIndex((text) => UNAVAILABLE.test(text));
   const providerAt = texts.indexOf(`Provider: ${CLAUDE}`);
@@ -274,7 +279,7 @@ test("SL-A2-05 SB-D03", TAG, async () => {
   await expect(
     aiSection().getByText(`Provider: ${LOCAL}`, { exact: true }),
   ).toBeVisible({
-    timeout: 60_000,
+    timeout: RERUN_WAIT,
   });
   await expect(
     aiSection().getByText(

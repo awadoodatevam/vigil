@@ -82,7 +82,11 @@ class SeparationTest {
           .filter(
               file -> {
                 try {
-                  return Files.readString(file, StandardCharsets.UTF_8).contains(text);
+                  // Read as bytes (ISO-8859-1 maps each byte to one character), so a binary file
+                  // such as web/src/app/product-mark.png (CTX-D-115) is searched too; the
+                  // forbidden texts are ASCII.
+                  return new String(Files.readAllBytes(file), StandardCharsets.ISO_8859_1)
+                      .contains(text);
                 } catch (IOException e) {
                   throw new IllegalStateException(file.toString(), e);
                 }
