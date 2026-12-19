@@ -6,7 +6,7 @@
 | Branch | `p-40-full-demo-hardening` |
 | Pin date (BP-R-08) | 1 December 2026 |
 | Built by | Claude Code, cloud session in the environment `vigil` (Temurin 25.0.4.1); the environment's setup script failed at container start (Section 10) and its steps were run by hand |
-| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. The owner's `p40-2` passed `check.sh` and the four suites (15 Dec 2026). Section 6.9 (CTX-D-115, 16 Dec 2026: client names on the control panel, the Techfinity product mark) is built (Section 1b; deviations 10 to 16) and the gate passes on it. Next: the owner builds `p40-3` and runs spec 6.7 steps 2 to 7 on it (Section 8). `tools/loc.sh` 305. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
+| State | Built; the gate command passes (Section 10). Done-check item 3 in this session (lab profile `test`): Section 8. Owner-run day 1 on `p40-1` (14 and 15 Dec 2026) failed its series; the fix round of spec Section 6.8 as scoped by CTX-D-114 (15 Dec 2026) is done (Section 1a; deviations 7 to 9) and the gate passes on it. The owner's `p40-2` passed `check.sh` and the four suites (15 Dec 2026). Section 6.9 (CTX-D-115, 16 Dec 2026: client names on the control panel, the Techfinity product mark) is built (Section 1b; deviations 10 to 16) and the gate passes on it. On `p40-3` (16 and 19 Dec 2026) spec 6.7 steps 2 to 7 passed: `check.sh` 16 of 16, the four suites, SB-T-02 (`P-40-SB-T-02.json` `passed`, the suite `storm` in 5 of 5 runs), SB-T-09 on its second and third days and the `--ai-cut` storm (Section 8). The recorded rehearsals of SB-T-08 and SB-T-10 are not held (CTX-D-117, 19 Dec 2026, spec Section 6.10): the owner's report stands in their place (Section 8). Next: the label `e2e`, `secrets.sh demo --remove` and the owner's look at the Techfinity mark (Section 8); then the SL-CP-3 review (Section 12). `tools/loc.sh` 305. The SL-CP-3 review (Section 12) is written by the build session for BP-CR-02 and BP-CR-05 and by the Claude project for the rest. |
 
 ## 1. What was built
 
@@ -138,7 +138,7 @@ All of them run on the Mac and AWS; none ran here. In order, with the corrected 
 6. Day 1: `caffeinate -dims tests/acceptance/demo-host/series.sh demo --package P-40 --measured spikes/results/storm-timing-20261125T111259Z.json`; "Cut cloud AI: SL-F-4"; `caffeinate -dims tests/acceptance/demo-host/ai-cut.sh demo 2>&1 | tee tests/acceptance/results/P-40-ai-cut-1.txt` beside `tests/acceptance/demo-host/e2e.sh demo deep-dives 2>&1 | tee -a tests/acceptance/results/P-40-demo-host.txt`; "Clear all faults"; tick the five checklists; `python3 tests/acceptance/demo-host/series.py --package P-40 tests/acceptance/results/P-40-series-{time}.txt 2>&1 | tee -a tests/acceptance/results/P-40-demo-host.txt`.
 7. Days 2 and 3: Reset; `caffeinate -dims tests/acceptance/demo-host/storm.sh demo --mode immediate --acts pages --with-playwright`; the cut, `ai-cut.sh` into `P-40-ai-cut-{2,3}.txt` beside `e2e.sh demo deep-dives`; "Clear all faults". Once, after a clear: `tests/acceptance/demo-host/storm.sh demo --mode immediate --ai-cut 2>&1 | tee -a tests/acceptance/results/P-40-demo-host.txt`; tick `storm-ai-cut-checklist-*.md`. `deploy/gpu.sh stop` each day.
 8. Label `e2e` on the pull request; commit the results; a cloud session "Record the owner-run results of P-40" (or "Fix the failed owner-run results of P-40", spec 6.8).
-9. SB-T-08 and SB-T-10: the two recorded rehearsals; `P-40-rehearsal-{n}.txt` with `python3 tests/acceptance/demo-host/rehearsal.py`, `P-40-deep-dives-1.txt` with `python3 tests/acceptance/demo-host/rehearsal.py --deep-dives`.
+9. (Not run: CTX-D-117, spec 6.10.) SB-T-08 and SB-T-10: the two recorded rehearsals; `P-40-rehearsal-{n}.txt` with `python3 tests/acceptance/demo-host/rehearsal.py`, `P-40-deep-dives-1.txt` with `python3 tests/acceptance/demo-host/rehearsal.py --deep-dives`.
 10. `tests/acceptance/demo-host/secrets.sh demo --remove`; commit; "Record the owner-run results of P-40".
 
 ### Owner-run results on `p40-1` (recorded in the fix round, CTX-D-114)
@@ -154,16 +154,69 @@ All of them run on the Mac and AWS; none ran here. In order, with the corrected 
 
 ### `p40-2` (15 Dec 2026, committed by the owner in `368b9ef`)
 
-`check.sh demo` 16 of 16; the suites default 50 passed (after a rerun from a Reset: the first run found day 1's storm), `control` 8, `setup` 17, `editor` 31 (`P-40-aws.txt`, `P-40-demo-host.txt`); the OpenAI key stored and `p40-2` redeployed. The series has not run on `p40-2`.
+`check.sh demo` 16 of 16; the suites default 50 passed (after a rerun from a Reset: the first run found day 1's storm), `control` 8, `setup` 17, `editor` 31 (`P-40-aws.txt`, `P-40-demo-host.txt`); the OpenAI key stored and `p40-2` redeployed. The series has not run on `p40-2`. `deploy/gpu.sh start` was refused once for capacity ("AWS has no g6.xlarge capacity now; try again in a few minutes (AR-ASM-06).", `P-40-demo-host.txt`, spec 6.7 step 5).
 
-### Next owner-run steps (on `p40-3`, CTX-D-115 (4), spec 6.7 as amended)
+### Owner-run results on `p40-3` (16 and 19 Dec 2026, committed by the owner in `fca5592`, `b6bd3eb` and `9a3e157`)
 
-1. On the Mac, on this branch after this session's push: `deploy/build.sh p40-3`; `deploy/deploy.sh demo p40-3`; `deploy/status.sh demo`. They replace step 1 and step 2's deployment.
-2. On the control panel: "Use default names", "Save", "Reset" before every step (spec 6.9 item 2); `e2e.sh` and `storm.sh` refuse otherwise.
-3. Spec 6.7 steps 2 to 6 on `p40-3`: `check.sh` into `P-40-aws.txt`; `secrets.sh demo`; Reset; the four suites (the suite `control` now holds the DC-S12-08 test, done-check item 7); `deploy/gpu.sh start`; a new series of five with `series.sh demo --package P-40 …`, its checklists ticked, and `series.py --package P-40 tests/acceptance/results/P-40-series-{time}.txt` (Section 4 item 1).
-4. SB-T-09 days 2 and 3 (spec 6.7 step 7): day 1 is the 15 Dec 2026 run on `p40-1` (CTX-D-115 (4)). Before each day's deep dives, a storm whose suite ran to its end (`storm.sh demo --mode immediate --acts pages --with-playwright`), as day 1 showed.
-5. Look at the Techfinity mark on the header and the login card of `p40-3` (done-check item 7).
-6. Then steps 8 to 10 as listed above.
+`p40-3` was built and deployed from this branch as Section 6.9's session listed (CTX-D-115 (4)); `P-40-aws.txt` shows `release: "p40-3"`, `deployed_at: "2026-12-16T07:37:50Z"`, the GPU host running.
+
+| Step | Date | Result | Files |
+| --- | --- | --- | --- |
+| 2 `check.sh demo` | 16 Dec 2026 | 16 of 16 `PASS` (`http-redirect` to `release`), no `FAIL` | `P-40-aws.txt` |
+| 4 suite `control` | 16 Dec 2026 | **9 passed** (7.1 min), among them "DC-S12-08 client names: other names saved, Reset, the header's customer chip and Hira's display name show them; then the defaults again" (done-check item 7). Its first try was refused by the tooling before it ran, as built: `The control panel's client names differ from the defaults: …` (spec 6.9 item 2), then `Run deploy/images.sh --local first (it builds vigil/e2e:local).` | `P-40-demo-host.txt` |
+| 4 suites `setup`, `editor` | 16 Dec 2026 | `setup` **17 passed** (1.1 min); `editor` **31 passed** (1.9 min) | `P-40-demo-host.txt` |
+| 6 series (SB-T-02) | 16 Dec 2026 | **Passed.** `series.sh demo --package P-40 --measured spikes/results/storm-timing-20261125T111259Z.json`, 20261216T182458Z: five runs, each exit 0, driver 33 of 33 `PASS` and the suite `storm` passed in each (5 of 5); the five checklists ticked (18 of 18 lines each). `series.py --package P-40`: `PASS` `runs_5`, `settings_5`, `drivers_5`, `checklists_5`, `repeatability_5`, `similar_5`, `step_times_5`, `rb_db_01_4_of_5`; "suite storm passed in 5 of 5 runs"; `passed: true`. Times from T0 over the five runs: SB-TL-01 30.7 to 31.4 s, SB-TL-02 71.3 to 71.9 s, SB-TL-03 72.0 to 72.7 s, SB-TL-04 80.9 to 84.1 s, SB-TL-06 391.3 to 391.5 s, approved 481.4 s, SB-TL-08 481.9 to 482.0 s, SB-TL-10 566.9 to 571.9 s; step times diagnostics 0.7 to 0.8 s, AI and messages 8.9 to 12.0 s, action 0.5 to 0.6 s; summary lengths 667, 459, 557, 577, 553. Jira tickets NOC-75 to NOC-84. | `P-40-series-20261216T182458Z.txt`, `P-40-SB-T-02.json`, `storm-script-20261216T182509Z.json` to `…190933Z.json`, `storm-checklist-20261216T183513Z.md` to `…191945Z.md` |
+| 6 `ai-cut.sh` (SB-T-09 part one, day 2) | 16 Dec 2026 | `PASS SB-T-09 part one` (19:26 to 19:36 UTC; control panel faults SL-F-1, SL-F-3, SL-F-4; Claude and OpenAI failed in 20 of 20 rounds, Jira, the public name, Teams and SES connected in 20 of 20) | `P-40-ai-cut-2.txt` |
+| 6 `e2e.sh demo deep-dives` (day 2) | 16 Dec 2026 | **16 passed** (1.3 min), on the series' fifth storm, whose suite ran to its end. Its first try was refused by the tooling before it ran, as built: `SL-F-4 is not active: press "Cut cloud AI: SL-F-4" first.` | `P-40-demo-host.txt` |
+| 7 storm (day 3) | 19 Dec 2026 | `storm.sh demo --mode immediate --acts pages --with-playwright`: driver 29 of 29 `PASS` (Hira Baig's acknowledgement on the Acknowledge page at 06:33:06Z, the approval by Usman Tariq, ticket NOC-86 Done; `SB-S09 dashboard formulas`: time to acknowledge 5.6, time to recover 40.4, alerts suppressed 650, incidents merged 47); the suite `storm` **36 passed** (5.0 min); the checklist ticked (18 of 18) | `storm-immediate-20261219T063105Z.json`, `storm-checklist-20261219T063511Z.md`, `P-40-demo-host.txt` |
+| 7 `ai-cut.sh` (SB-T-09 part one, day 3) | 19 Dec 2026 | `PASS SB-T-09 part one` (06:38 to 06:48 UTC; as day 2: Claude and OpenAI failed in 20 of 20 rounds, the other five connected in 20 of 20) | `P-40-ai-cut-3.txt` |
+| 7 `e2e.sh demo deep-dives` (day 3) | 19 Dec 2026 | **16 passed** (1.4 min) | `P-40-demo-host.txt` |
+| 7 `storm.sh demo --mode immediate --ai-cut` | 19 Dec 2026 | **Passed** (06:50 to 06:52 UTC): Reset, "Cut cloud AI: SL-F-4" active, the SL-T-1 order `claude, openai`, the storm (INC-0002 and INC-0001), "AI unavailable: no_provider_reachable"; `PASS` `SB-S01 storm alerts` (126, 31, 95), `SB-S01 storm alert types`, `SB-S02 storm header`, `SB-S04 routing` (P1, Database Operations, informed VAS Service Owners, "Critical service affected"), `SB-T-09 AI unavailable`; then "Clear all faults: no fault active". `not_run`: `SB-S05 ticket` and `SB-S05 incident messages` (`--via control`, Section 4 item 2); the tickets NOC-88 (storm) and NOC-87 (report) were created; the checklist ticked (8 of 8: the storm's and the report's messages in Teams and the mailboxes). | `storm-ai-cut-20261219T065002Z.json`, `storm-ai-cut-checklist-20261219T065002Z.md`, `P-40-demo-host.txt` |
+| 4 default suite | 16 and 19 Dec 2026 | **50 passed** (1.3 min) on 19 Dec after a Reset (the last run in `P-40-demo-host.txt`). Two earlier runs, 45 passed and 5 failed each, are not counted: on 16 Dec after the deep dives, and on 19 Dec before the day's storm, both on a tenant that still held a storm's two incidents (the Reset of spec 6.7 step 3 had not been done, or had not taken effect, before them). The five failures are the tests of the seeded starting state: "SB-V-38 the starting state of the dashboard" (alerts suppressed 650 against 525, incidents merged 47 against 46, time to recover 40.5 against 41.1 min), "DC-S10-04 …" (651 against 526), "DC-U-09 …" and "DC-S02-02 …" ("Includes 2 live incidents" against 1) and "VD-S-04 the empty incident list". A state left by the operator, not a product or test fault; not fixed (spec 6.8 item 1). | `P-40-demo-host.txt` |
+
+SB-T-09's three days (spec 6.7 steps 6 and 7, done-check item 5): 15 Dec 2026 on `p40-1` (it keeps counting, CTX-D-115 (4)), 16 Dec and 19 Dec 2026 on `p40-3`; on each, `ai-cut.sh` ended with `PASS SB-T-09 part one` and `e2e.sh demo deep-dives` passed 16 of 16. The `deploy/gpu.sh` runs of 16 and 19 Dec are not in the result files (no capacity refusal noted).
+
+### Done-check item 5 and item 7: state after the `p40-3` runs
+
+| Item | State |
+| --- | --- |
+| Every check of `P-40-aws.txt` passes | Done (16 Dec 2026, `p40-3`) |
+| The default suites and the suites `control`, `setup` and `editor` passed against the demo host | Done (`p40-3`: default 50, `control` 9, `setup` 17, `editor` 31) |
+| `P-40-SB-T-02.json` `passed`; the suite `storm` passed completely in at least one of the five runs | Done (5 of 5) |
+| On each of three days `ai-cut.sh` `PASS SB-T-09 part one` and `e2e.sh demo deep-dives` passed | Done (15, 16 and 19 Dec 2026) |
+| The `--ai-cut` result file `passed` with its checklist ticked | Done (19 Dec 2026) |
+| Two rehearsal results and the deep-dive rehearsal result `passed` (SB-T-08, SB-T-10) | Not held (CTX-D-117): spec 6.7 step 9 is not run (spec 6.10); the owner's report below stands in its place |
+| Item 7: the suite `control` passes with the DC-S12-08 test on `p40-3` | Done (16 Dec 2026) |
+| Item 7: the owner has seen the Techfinity mark on the header and the login card | Not in the result files: the owner confirms it |
+
+### Rehearsals (spec 6.7 step 9): not held (CTX-D-117)
+
+| Rehearsal | State |
+| --- | --- |
+| SB-T-08, rehearsal 1 of the primary demo (`P-40-rehearsal-1.txt`) | Not held (CTX-D-117) |
+| SB-T-08, rehearsal 2 of the primary demo (`P-40-rehearsal-2.txt`) | Not held (CTX-D-117) |
+| SB-T-10, the deep dives SB-D01 to SB-D07 (`P-40-deep-dives-1.txt`) | Not held (CTX-D-117) |
+
+No rehearsal session was held or recorded; no `P-40-rehearsal-{n}.txt`, `P-40-deep-dives-1.txt` or `.json` file was written, and `rehearsal.py` (with and without `--deep-dives`) was not run (spec 6.10 item 1). The company decided long before that no rehearsal session is recorded; client demos are already being given (Asiacell on 15 December 2026, the next on 20 December 2026), and their presentation, timing and order are decided by Techfinity's own people (CTX-D-117).
+
+**The owner's report of 19 December 2026** (CTX-D-117 (1)), from his practice runs of the full demo on the demo installation and from the client demo of 15 December 2026:
+
+- every deep dive SB-D01 to SB-D07 ran and worked as planned;
+- in SB-D02 the incident escalated while nobody acknowledged (SL-A2-03), and its two approvals came from two different approvers (DM-R-32);
+- in his later practice runs the primary demo ran within its 15 minutes;
+- in the client demo the Teams client, the Jira ticket and a mail client were shown (SB-ASM-01).
+
+The automated evidence beside it (CTX-D-117 (1)): the runs on `p40-3` above (SB-T-02's series `20261216T182458Z`; the suite `storm`; the deep dives SB-D03 to SB-D06, 16 of 16 on 15, 16 and 19 December 2026 with SB-T-09 part one; the suites `setup` and `editor` for SB-D01 and SB-D02 steps 1, 4 and 9; the `--ai-cut` storm of 19 December).
+
+**Not measured, accepted by the owner** (CTX-D-117 (2)): the scene times against `30-jazz-storyboard` Section 7.1 and SB-D02's 18:00 (SB-T-08, SB-T-10); the 120 s gap between SB-D02's escalations; that the second approval request reached only Farah Naqvi's channel, mailbox and phone window. DC-ASM-01, DC-ASM-03 and DC-ASM-04 were not reported separately.
+
+Part 4's rows SL-A2-01, SL-A2-03, SL-A2-04, SL-A2-06, SB-T-08, SB-T-10, DM-R-24, DC-ASM-01, DC-ASM-03, DC-ASM-04 and SB-ASM-01 are checked by review against CTX-D-117 (1) and (2) in place of the rehearsal files (spec 6.10 item 2); the SL-CP-3 review checks BP-CR-03 for SB-T-08 and SB-T-10 against this decision (CTX-D-117 (4)).
+
+### Next owner-run steps
+
+1. Spec 6.7 step 8: the label `e2e` on the pull request (BP-W-02).
+2. Look at the Techfinity mark on `p40-3`'s header and login card (done-check item 7) and say so in the commit of step 3.
+3. Spec 6.7 step 10 (it follows step 8, spec 6.10 item 4): `tests/acceptance/demo-host/secrets.sh demo --remove`; commit; a cloud session "Record the owner-run results of P-40". The Claude project then writes the SL-CP-3 review (Section 12).
 
 ## 9. Lines of production code (`tools/loc.sh origin/main HEAD`)
 
