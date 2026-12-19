@@ -1,0 +1,86 @@
+{
+  "driver": "storm",
+  "mode": "immediate",
+  "ai_cut": true,
+  "deliveries": "checklist",
+  "acts": "driver",
+  "profile": "demo",
+  "started_at": "2026-12-19T06:50:02.239Z",
+  "finished_at": "2026-12-19T06:52:38.632Z",
+  "finished": true,
+  "t0": "2026-12-19T06:50:25.269Z",
+  "tenant_id": null,
+  "reset": {
+    "branch_a_seconds": 12.147,
+    "quiet_seconds": 0.034,
+    "branch_b_seconds": 5.026,
+    "total_seconds": 12.166
+  },
+  "incidents": {
+    "storm": {
+      "incident_id": "01a28d10-fd07-73bc-81a9-3f9b06c563eb",
+      "number": 2,
+      "ticket_key": "NOC-88"
+    },
+    "report": {
+      "incident_id": "01a28d11-00f7-7684-b277-dd551ba8ea80",
+      "number": 1,
+      "ticket_key": "NOC-87"
+    }
+  },
+  "times": {
+    "SB-TL-01": 30.73,
+    "SB-TL-02": 71.317,
+    "SB-TL-03": 72.065,
+    "SB-TL-04": 77.134,
+    "SB-TL-06": null,
+    "SB-TL-07": null,
+    "approved": null,
+    "SB-TL-08": null,
+    "SB-TL-10": null
+  },
+  "investigation": {
+    "runbooks_cited": null,
+    "likely_cause": null,
+    "summary_length": null
+  },
+  "checklist": "storm-ai-cut-checklist-20261219T065002Z.md",
+  "measured": null,
+  "checks": [
+    {
+      "id": "SB-S01",
+      "name": "storm alerts",
+      "passed": true,
+      "detail": "expected (126, 31, 95), found (126, 31, 95)"
+    },
+    {
+      "id": "SB-S01",
+      "name": "storm alert types",
+      "passed": true,
+      "detail": "expected ['Balance-check API errors', 'Bundle-purchase API errors', 'Database write errors', 'Disk full', 'SMS queue growth', 'Synthetic USSD session failed', 'USSD gateway timeouts'], found ['Balance-check API errors', 'Bundle-purchase API errors', 'Database write errors', 'Disk full', 'SMS queue growth', 'Synthetic USSD session failed', 'USSD gateway timeouts']"
+    },
+    {
+      "id": "SB-S02",
+      "name": "storm header",
+      "passed": true,
+      "detail": "expected {'title': 'Subscriber DB server: Disk full \u2014 3 services affected', 'alert_count': 126, 'hypothesis': ['srv-db-01', 'Subscriber DB server', 6, 6], 'affected_services': ['Balance Check (USSD)', 'Bundle Purchase', 'SMS Notifications'], 'reopen_count': 0}, found {'title': 'Subscriber DB server: Disk full \u2014 3 services affected', 'alert_count': 126, 'hypothesis': ['srv-db-01', 'Subscriber DB server', 6, 6], 'affected_services': ['Balance Check (USSD)', 'Bundle Purchase', 'SMS Notifications'], 'reopen_count': 0}"
+    },
+    {
+      "id": "SB-S04",
+      "name": "routing",
+      "passed": true,
+      "detail": "expected ('P1', 'db-ops', 'Database Operations', ['vas-service-owners'], 'Critical service affected'), found ('P1', 'db-ops', 'Database Operations', ['vas-service-owners'], 'Critical service affected')"
+    },
+    {
+      "id": "SB-T-09",
+      "name": "AI unavailable",
+      "passed": true,
+      "detail": "as expected"
+    }
+  ],
+  "not_run": [
+    "SB-S05 ticket",
+    "SB-S05 incident messages"
+  ],
+  "passed": true
+}

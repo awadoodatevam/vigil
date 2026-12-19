@@ -1,0 +1,122 @@
+control panel: active faults SL-F-1 SL-F-3 SL-F-4
+round 1 06:38:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 1 06:38:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 1 06:38:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 1 06:38:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 1 06:38:40Z teams Teams webhook host:443 0.55 s connected
+round 1 06:38:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 2 06:39:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 2 06:39:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 2 06:39:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 2 06:39:10Z public-name demo.vigil.solviclabs.com:443 0.01 s connected
+round 2 06:39:10Z teams Teams webhook host:443 0.50 s connected
+round 2 06:39:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.01 s connected
+round 3 06:39:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 3 06:39:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 3 06:39:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 3 06:39:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 3 06:39:40Z teams Teams webhook host:443 0.50 s connected
+round 3 06:39:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 4 06:40:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 4 06:40:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 4 06:40:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 4 06:40:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 4 06:40:10Z teams Teams webhook host:443 0.55 s connected
+round 4 06:40:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 5 06:40:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 5 06:40:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 5 06:40:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 5 06:40:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 5 06:40:40Z teams Teams webhook host:443 0.50 s connected
+round 5 06:40:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.01 s connected
+round 6 06:41:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 6 06:41:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 6 06:41:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 6 06:41:10Z public-name demo.vigil.solviclabs.com:443 0.01 s connected
+round 6 06:41:10Z teams Teams webhook host:443 0.54 s connected
+round 6 06:41:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 7 06:41:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 7 06:41:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 7 06:41:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 7 06:41:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 7 06:41:40Z teams Teams webhook host:443 0.55 s connected
+round 7 06:41:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 8 06:42:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 8 06:42:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 8 06:42:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 8 06:42:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 8 06:42:10Z teams Teams webhook host:443 0.51 s connected
+round 8 06:42:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 9 06:42:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 9 06:42:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 9 06:42:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 9 06:42:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 9 06:42:40Z teams Teams webhook host:443 0.54 s connected
+round 9 06:42:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 10 06:43:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 10 06:43:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 10 06:43:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 10 06:43:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 10 06:43:10Z teams Teams webhook host:443 0.55 s connected
+round 10 06:43:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 11 06:43:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 11 06:43:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 11 06:43:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 11 06:43:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 11 06:43:40Z teams Teams webhook host:443 0.54 s connected
+round 11 06:43:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 12 06:44:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 12 06:44:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 12 06:44:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 12 06:44:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 12 06:44:10Z teams Teams webhook host:443 0.55 s connected
+round 12 06:44:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 13 06:44:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 13 06:44:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 13 06:44:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 13 06:44:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 13 06:44:40Z teams Teams webhook host:443 0.54 s connected
+round 13 06:44:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.01 s connected
+round 14 06:45:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 14 06:45:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 14 06:45:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 14 06:45:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 14 06:45:10Z teams Teams webhook host:443 0.53 s connected
+round 14 06:45:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.01 s connected
+round 15 06:45:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 15 06:45:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 15 06:45:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 15 06:45:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 15 06:45:40Z teams Teams webhook host:443 0.55 s connected
+round 15 06:45:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 16 06:46:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 16 06:46:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 16 06:46:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 16 06:46:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 16 06:46:10Z teams Teams webhook host:443 0.53 s connected
+round 16 06:46:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 17 06:46:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 17 06:46:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 17 06:46:40Z jira techfinity-noc.atlassian.net:443 0.00 s connected
+round 17 06:46:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 17 06:46:40Z teams Teams webhook host:443 0.54 s connected
+round 17 06:46:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 18 06:47:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 18 06:47:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 18 06:47:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 18 06:47:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 18 06:47:10Z teams Teams webhook host:443 0.55 s connected
+round 18 06:47:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 19 06:47:40Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 19 06:47:40Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 19 06:47:40Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 19 06:47:40Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 19 06:47:40Z teams Teams webhook host:443 0.54 s connected
+round 19 06:47:40Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+round 20 06:48:10Z claude api.anthropic.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable
+round 20 06:48:10Z openai api.openai.com:443 0.00 s failed ConnectionRefusedError: [Errno 111] Connection refused; ConnectionRefusedError: [Errno 111] Connection refused; OSError: [Errno 101] Network is unreachable; OSError: [Errno 101] Network is unreachable
+round 20 06:48:10Z jira techfinity-noc.atlassian.net:443 0.01 s connected
+round 20 06:48:10Z public-name demo.vigil.solviclabs.com:443 0.00 s connected
+round 20 06:48:10Z teams Teams webhook host:443 0.54 s connected
+round 20 06:48:10Z ses email-smtp.us-east-1.amazonaws.com:587 0.02 s connected
+PASS SB-T-09 part one
