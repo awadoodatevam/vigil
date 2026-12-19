@@ -1,0 +1,224 @@
+{
+  "manifest": "P-40-series-20261216T182458Z.txt",
+  "runs": [
+    {
+      "run": 1,
+      "exit": 0,
+      "result": "storm-script-20261216T182509Z.json",
+      "checklist": "storm-checklist-20261216T183513Z.md",
+      "driver_passed": true,
+      "suite_storm_passed": true,
+      "settings": {
+        "mode": "script",
+        "deliveries": "checklist",
+        "acts": "driver",
+        "profile": "demo",
+        "finished": true
+      },
+      "checklist_ticked": true,
+      "repeatability": true,
+      "similar": true,
+      "times": {
+        "SB-TL-01": 30.814,
+        "SB-TL-02": 71.442,
+        "SB-TL-03": 72.195,
+        "SB-TL-04": 84.145,
+        "SB-TL-06": 391.496,
+        "SB-TL-07": null,
+        "approved": 481.415,
+        "SB-TL-08": 481.966,
+        "SB-TL-10": 568.139
+      },
+      "step_times": {
+        "diagnostics_s": 0.8,
+        "ai_and_messages_s": 12.0,
+        "action_s": 0.6
+      },
+      "runbooks_cited": [
+        "RB-API-01",
+        "RB-DB-01",
+        "RB-USSD-01"
+      ],
+      "summary_length": 667
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "result": "storm-script-20261216T183559Z.json",
+      "checklist": "storm-checklist-20261216T184619Z.md",
+      "driver_passed": true,
+      "suite_storm_passed": true,
+      "settings": {
+        "mode": "script",
+        "deliveries": "checklist",
+        "acts": "driver",
+        "profile": "demo",
+        "finished": true
+      },
+      "checklist_ticked": true,
+      "repeatability": true,
+      "similar": true,
+      "times": {
+        "SB-TL-01": 31.074,
+        "SB-TL-02": 71.657,
+        "SB-TL-03": 72.388,
+        "SB-TL-04": 81.339,
+        "SB-TL-06": 391.436,
+        "SB-TL-07": null,
+        "approved": 481.355,
+        "SB-TL-08": 481.91,
+        "SB-TL-10": 571.768
+      },
+      "step_times": {
+        "diagnostics_s": 0.7,
+        "ai_and_messages_s": 9.0,
+        "action_s": 0.6
+      },
+      "runbooks_cited": [
+        "RB-API-01",
+        "RB-DB-01",
+        "RB-USSD-01"
+      ],
+      "summary_length": 459
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "result": "storm-script-20261216T184716Z.json",
+      "checklist": "storm-checklist-20261216T185725Z.md",
+      "driver_passed": true,
+      "suite_storm_passed": true,
+      "settings": {
+        "mode": "script",
+        "deliveries": "checklist",
+        "acts": "driver",
+        "profile": "demo",
+        "finished": true
+      },
+      "checklist_ticked": true,
+      "repeatability": true,
+      "similar": true,
+      "times": {
+        "SB-TL-01": 30.941,
+        "SB-TL-02": 71.523,
+        "SB-TL-03": 72.249,
+        "SB-TL-04": 81.671,
+        "SB-TL-06": 391.458,
+        "SB-TL-07": null,
+        "approved": 481.417,
+        "SB-TL-08": 481.959,
+        "SB-TL-10": 567.544
+      },
+      "step_times": {
+        "diagnostics_s": 0.7,
+        "ai_and_messages_s": 9.4,
+        "action_s": 0.5
+      },
+      "runbooks_cited": [
+        "RB-API-01",
+        "RB-DB-01",
+        "RB-USSD-01"
+      ],
+      "summary_length": 557
+    },
+    {
+      "run": 4,
+      "exit": 0,
+      "result": "storm-script-20261216T185813Z.json",
+      "checklist": "storm-checklist-20261216T190836Z.md",
+      "driver_passed": true,
+      "suite_storm_passed": true,
+      "settings": {
+        "mode": "script",
+        "deliveries": "checklist",
+        "acts": "driver",
+        "profile": "demo",
+        "finished": true
+      },
+      "checklist_ticked": true,
+      "repeatability": true,
+      "similar": true,
+      "times": {
+        "SB-TL-01": 31.365,
+        "SB-TL-02": 71.942,
+        "SB-TL-03": 72.668,
+        "SB-TL-04": 81.644,
+        "SB-TL-06": 391.312,
+        "SB-TL-07": null,
+        "approved": 481.392,
+        "SB-TL-08": 481.948,
+        "SB-TL-10": 571.859
+      },
+      "step_times": {
+        "diagnostics_s": 0.7,
+        "ai_and_messages_s": 9.0,
+        "action_s": 0.6
+      },
+      "runbooks_cited": [
+        "RB-API-01",
+        "RB-DB-01",
+        "RB-USSD-01"
+      ],
+      "summary_length": 577
+    },
+    {
+      "run": 5,
+      "exit": 0,
+      "result": "storm-script-20261216T190933Z.json",
+      "checklist": "storm-checklist-20261216T191945Z.md",
+      "driver_passed": true,
+      "suite_storm_passed": true,
+      "settings": {
+        "mode": "script",
+        "deliveries": "checklist",
+        "acts": "driver",
+        "profile": "demo",
+        "finished": true
+      },
+      "checklist_ticked": true,
+      "repeatability": true,
+      "similar": true,
+      "times": {
+        "SB-TL-01": 30.676,
+        "SB-TL-02": 71.256,
+        "SB-TL-03": 71.987,
+        "SB-TL-04": 80.864,
+        "SB-TL-06": 391.504,
+        "SB-TL-07": null,
+        "approved": 481.4,
+        "SB-TL-08": 481.936,
+        "SB-TL-10": 566.86
+      },
+      "step_times": {
+        "diagnostics_s": 0.7,
+        "ai_and_messages_s": 8.9,
+        "action_s": 0.5
+      },
+      "runbooks_cited": [
+        "RB-API-01",
+        "RB-DB-01",
+        "RB-USSD-01"
+      ],
+      "summary_length": 553
+    }
+  ],
+  "criteria": {
+    "runs_5": true,
+    "settings_5": true,
+    "drivers_5": true,
+    "checklists_5": true,
+    "repeatability_5": true,
+    "similar_5": true,
+    "step_times_5": true,
+    "rb_db_01_4_of_5": true
+  },
+  "passed": true,
+  "suite_storm_runs_passed": 5,
+  "summary_lengths": [
+    667,
+    459,
+    557,
+    577,
+    553
+  ]
+}

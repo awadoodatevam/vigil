@@ -1,0 +1,18 @@
+- [x] Teams channel Database Operations: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] Teams channel VAS Service Owners: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] Teams channel NOC L1: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] mailbox of Database Operations: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] mailbox of VAS Service Owners: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] mailbox of NOC L1: "Demo environment — fictional data - [P1] INC-0002 Subscriber DB server: Disk full — 3 services affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-86cc-75f5-b731-e1e52638425c
+- [x] Teams channel IT Applications: "Demo environment — fictional data - [P4] INC-0001 Report export job: Report export job failed — 1 service affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-82d6-7688-8376-6a92f0e25e4f
+- [x] mailbox of IT Applications: "Demo environment — fictional data - [P4] INC-0001 Report export job: Report export job failed — 1 service affected" with the link https://demo.vigil.solviclabs.com/m/acknowledge/01a2802e-82d6-7688-8376-6a92f0e25e4f
+- [x] Teams channel Approvals — Usman: "Demo environment — fictional data - Approval needed: Purge archived transaction logs on Subscriber DB server for INC-0002" with the link https://demo.vigil.solviclabs.com/m/approve/01a28034-7714-76ea-9ff5-3efc515d37f4
+- [x] Teams channel Approvals — Farah: "Demo environment — fictional data - Approval needed: Purge archived transaction logs on Subscriber DB server for INC-0002" with the link https://demo.vigil.solviclabs.com/m/approve/01a28034-7714-76ea-9ff5-3efc515d37f4
+- [x] mailbox of Usman Tariq (DB Ops): "Demo environment — fictional data - Approval needed: Purge archived transaction logs on Subscriber DB server for INC-0002" with the link https://demo.vigil.solviclabs.com/m/approve/01a28034-7714-76ea-9ff5-3efc515d37f4
+- [x] mailbox of Farah Naqvi (DB Ops Lead): "Demo environment — fictional data - Approval needed: Purge archived transaction logs on Subscriber DB server for INC-0002" with the link https://demo.vigil.solviclabs.com/m/approve/01a28034-7714-76ea-9ff5-3efc515d37f4
+- [x] no message in Teams channel NOC Shift Lead
+- [x] no message in Teams channel NOC Management
+- [x] no message in Teams channel Customer Care
+- [x] no message in mailbox of NOC Shift Lead
+- [x] no message in mailbox of NOC Management
+- [x] no message in mailbox of Customer Care
