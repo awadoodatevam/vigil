@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard concept · Techfinity</title>
+<style>
+@font-face{font-family:Inter;font-style:normal;font-display:swap;font-weight:100 900;src:url("inter-latin-wght-normal.woff2") format("woff2-variations")}
+:root{color-scheme:light;--gray-0:#fff;--gray-25:#f8fafc;--gray-50:#f1f4f8;--gray-100:#e6eaf0;--gray-200:#d5dbe4;--gray-500:#647083;--gray-600:#4a5567;--gray-700:#353f4f;--gray-900:#141a23;--navy-900:#0b1526;--navy-700:#1c2f50;--navy-600:#2a4068;--on-navy:#fff;--on-navy-2:#cfdbf0;--on-navy-3:#aebbd1;--on-navy-4:#8fa0bb;--accent-50:#eaf2ff;--accent-500:#2f6fed;--accent-600:#1f5ad6;--accent-700:#1846ab;--green-50:#e8f7ee;--green-700:#0e7448;--orange-600:#e8590c;--orange-700:#b54708;--banner:#ffd23f;--banner-text:#1a1400;--tag-hyp:#6e44d4;--tag-hyp-bg:#f1ecfd;--radius-sm:6px;--radius:10px;--radius-pill:999px;--shadow-1:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--focus:0 0 0 2px #fff,0 0 0 4px var(--accent-500)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gray-50);color:var(--gray-900);font:15px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,p{margin:0}
+.card{background:var(--gray-0);border:1px solid var(--gray-200);border-radius:var(--radius);box-shadow:var(--shadow-1)}
+.num{font-variant-numeric:tabular-nums}
+:is(a,button,select,input):focus-visible{outline:none;box-shadow:var(--focus)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.banner{position:sticky;top:0;z-index:20;min-height:30px;padding:6px 16px;text-align:center;font-size:13px;font-weight:600;color:var(--banner-text);background-color:var(--banner);background-image:repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 10px,transparent 10px 20px)}
+.header{display:flex;align-items:center;gap:24px;height:56px;padding:0 24px;background:var(--navy-900);color:var(--on-navy-2)}
+.product{position:relative;display:inline-flex;align-items:center;gap:10px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--on-navy);flex:none}
+.product::before{content:"";width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,var(--accent-500),#5aa2ff)}
+.product::after{content:"";position:absolute;top:50%;left:4px;width:18px;height:9px;margin-top:-4.5px;background:url("product-mark.png") no-repeat;background-size:18px 9px}
+.nav{display:flex;align-self:stretch;margin-left:-16px;overflow-x:auto}
+.nav a{text-decoration:none;display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:500;color:var(--on-navy-3);border-bottom:2px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--on-navy)}
+.nav .cur{color:var(--on-navy);border-bottom-color:var(--accent-500)}
+.zone{margin-left:auto;font-size:13px;color:var(--on-navy-4);white-space:nowrap}
+@media(max-width:900px){.nav,.zone{display:none}}
+</style>
+<p class="banner">Concept screen: not yet in the product. Illustrative data from the demo.</p>
+<header class="header">
+  <span class="product">Techfinity</span>
+  <nav class="nav" aria-label="Navigation"><a href="/incidents">Incidents</a><a href="/dashboard" class="cur">Dashboard</a><a href="/workflow">Workflow</a><a href="/routing">Routing rules</a><a href="/ai">AI settings</a><a href="/setup">Setup</a><a href="/audit">Audit trail</a></nav>
+  <span class="zone">Times in Pakistan time (UTC+05:00)</span>
+</header>
+
+<style>
+main{max-width:1280px;margin:0 auto;padding:20px 24px 32px}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-bottom:16px}
+.head h1{font-size:24px;line-height:30px;font-weight:650;letter-spacing:-.01em}
+.concept{padding:2px 9px;font-size:12px;font-weight:600;color:var(--tag-hyp);background:var(--tag-hyp-bg);border-radius:var(--radius-pill)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
+.filters label{font-size:13px;font-weight:500;color:var(--gray-600)}
+select{height:36px;padding:0 30px 0 10px;font:inherit;font-size:14px;color:var(--gray-900);background:var(--gray-0) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23647083' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid var(--gray-200);border-radius:var(--radius-sm);appearance:none;cursor:pointer}
+.btn{height:36px;padding:0 14px;font:inherit;font-size:14px;font-weight:600;color:var(--gray-900);background:var(--gray-0);border:1px solid var(--gray-200);border-radius:var(--radius-sm);box-shadow:var(--shadow-1);cursor:pointer}
+.btn:hover{background:var(--gray-25)}
+</style>
+<main>
+<div class="head">
+  <h1>Dashboard</h1><span class="concept">Concept</span>
+  <div class="filters">
+    <label for="period">Period</label>
+    <select id="period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30" selected>Last 30 days</option></select>
+    <label for="service">Service</label>
+    <select id="service"><option value="">All services</option></select>
+    <label for="component">Component</label>
+    <select id="component"><option value="">All components</option></select>
+    <button class="btn" id="clear" type="button">Clear filters</button>
+  </div>
+</div>
+
+<style>
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;padding:16px 20px}
+.tile .name{font-size:13px;font-weight:500;color:var(--gray-600)}
+.tile .row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:4px}
+.tile .value{font-size:30px;line-height:36px;letter-spacing:-.02em;font-weight:650}
+.tile svg{width:96px;height:32px;flex:none}
+.tile .def{margin:6px 0 12px;font-size:13px;line-height:18px;color:var(--gray-600)}
+.tile .base{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:auto;padding-top:12px;border-top:1px solid var(--gray-100);font-size:14px}
+.tile .bv{font-weight:600}
+.tag{padding:1px 8px;font-size:12px;font-weight:600;color:var(--gray-600);background:#fff;border:1px dashed var(--gray-500);border-radius:var(--radius-pill)}
+.delta{margin-left:auto;padding:1px 8px;font-size:12px;font-weight:600;border-radius:var(--radius-pill);color:var(--green-700);background:var(--green-50)}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="tiles" id="tiles" aria-label="Metrics"></section>
+
+<style>
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.panel{padding:16px 20px}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.ph h2{font-size:16px;line-height:22px;font-weight:650}
+.ph p{font-size:13px;color:var(--gray-600)}
+.seg{display:inline-flex;border:1px solid var(--gray-200);border-radius:var(--radius-sm);overflow:hidden}
+.seg button{height:32px;padding:0 12px;font:inherit;font-size:13px;font-weight:600;color:var(--gray-600);background:var(--gray-0);border:0;cursor:pointer}
+.seg button+button{border-left:1px solid var(--gray-200)}
+.seg button[aria-pressed=true]{color:var(--accent-700);background:var(--accent-50)}
+.chartbox{position:relative;height:230px}
+.chartbox svg{display:block}
+.tip{position:absolute;width:190px;padding:8px 10px;font-size:13px;line-height:18px;color:#fff;background:var(--navy-900);border-radius:var(--radius-sm);pointer-events:none}
+.legend{display:flex;gap:16px;margin-top:8px;font-size:13px;color:var(--gray-600)}
+.legend i{display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.funnel{display:flex;flex-direction:column;gap:14px}
+.fl{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--gray-600)}
+.fl b{font-size:16px;color:var(--gray-900);font-weight:650}
+.bar{height:22px;margin-top:4px;background:var(--gray-100);border-radius:4px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--accent-500);border-radius:4px}
+.fnote{padding-top:12px;border-top:1px solid var(--gray-100);font-size:14px}
+.fnote b{color:var(--accent-700);font-size:20px;font-weight:650}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="grid2">
+  <section class="card panel" aria-labelledby="trend-h">
+    <div class="ph">
+      <div><h2 id="trend-h">Response over time</h2><p>Average minutes per incident</p></div>
+      <div class="seg" role="group" aria-label="Group by"><button type="button" id="by-week" aria-pressed="true">By week</button><button type="button" id="by-day" aria-pressed="false">By day</button></div>
+    </div>
+    <div class="chartbox"><svg id="trend" role="img" aria-label="Line chart of time to acknowledge and time to recover" width="100%" height="100%"></svg><div id="tip" class="tip" hidden></div></div>
+    <div class="legend"><span><i style="background:#2f6fed"></i>Time to recover</span><span><i style="background:#e8590c"></i>Time to acknowledge</span><span>Dashed lines: illustrative baselines</span></div>
+  </section>
+  <section class="card panel" aria-labelledby="noise-h">
+    <div class="ph"><div><h2 id="noise-h">Noise reduction</h2><p>From alerts to work for your team</p></div></div>
+    <div class="funnel" id="funnel"></div>
+  </section>
+</div>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{padding:8px 10px;text-align:left;font-size:12px;font-weight:600;color:var(--gray-600);border-bottom:1px solid var(--gray-200);white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+th.r,td.r{text-align:right}
+td .mini{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+td .mini span{display:inline-block;height:8px;background:var(--accent-500);border-radius:4px;opacity:.85}
+.auto{display:flex;flex-direction:column;gap:14px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--gray-600)}
+.kv b{font-size:20px;font-weight:650;color:var(--gray-900)}
+.est{padding:14px;background:var(--gray-25);border:1px dashed var(--gray-500);border-radius:var(--radius-sm)}
+.est .big{display:block;margin:4px 0 6px;font-size:28px;line-height:34px;font-weight:650;color:var(--accent-700)}
+.est p{font-size:13px;line-height:18px;color:var(--gray-600)}
+.est label{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;font-weight:500;color:var(--gray-700)}
+input[type=range]{flex:1;accent-color:var(--accent-500);height:28px}
+.dataline{margin-top:14px;font-size:14px;color:var(--gray-600)}
+</style>
+<div class="grid2">
+  <section class="card panel" aria-labelledby="top-h">
+    <div class="ph">
+      <div><h2 id="top-h">Where the noise comes from</h2><p>Alerts, incidents and recovery time in the period</p></div>
+      <div class="seg" role="group" aria-label="Show"><button type="button" id="by-svc" aria-pressed="true">Services</button><button type="button" id="by-comp" aria-pressed="false">Components</button></div>
+    </div>
+    <div class="scroll"><table><thead><tr><th id="col1">Service</th><th class="r">Alerts</th><th class="r">Incidents</th><th class="r">Avg time to recover</th></tr></thead><tbody id="top"></tbody></table></div>
+  </section>
+  <section class="card panel" aria-labelledby="auto-h">
+    <div class="ph"><div><h2 id="auto-h">Automation impact</h2><p>Approved fixes and time given back</p></div></div>
+    <div class="auto" id="auto"></div>
+  </section>
+</div>
+<p class="dataline" id="dataline"></p>
+</main>
+
+<script>
+{
+const INC = [{"k":"PI-1001","t":"Subscriber DB /data full after archive catch-up run","ago":42639,"ack":4,"rec":31,"n":120,"s":["svc-balance-check","svc-bundle-purchase","svc-sms-notifications"],"c":"srv-db-01","f":true},{"k":"PI-1002","t":"Bundle-purchase API latency high","ago":41900,"ack":4,"rec":61,"n":4,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1003","t":"Bundle-purchase API errors on one instance","ago":40881,"ack":4,"rec":48,"n":6,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1004","t":"USSD gateway node down","ago":40002,"ack":5,"rec":13,"n":19,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1005","t":"USSD gateway node down","ago":39677,"ack":2,"rec":42,"n":25,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1006","t":"Bundle-purchase API certificate expiring","ago":38282,"ack":8,"rec":44,"n":1,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1007","t":"SMS queue growing on a few routes","ago":37876,"ack":2,"rec":21,"n":5,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1008","t":"Subscriber DB lock waits slowing balance and bundle APIs","ago":36980,"ack":7,"rec":12,"n":22,"s":["svc-balance-check","svc-bundle-purchase"],"c":"db-subscriber","f":false},{"k":"PI-1009","t":"USSD gateway timeouts on one node","ago":36097,"ack":8,"rec":60,"n":4,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1010","t":"Subscriber DB lock waits slowing balance and bundle APIs","ago":34760,"ack":2,"rec":50,"n":10,"s":["svc-balance-check","svc-bundle-purchase"],"c":"db-subscriber","f":false},{"k":"PI-1011","t":"Subscriber DB /data full, database stayed read-only","ago":33944,"ack":9,"rec":95,"n":102,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-db-01","f":true},{"k":"PI-1012","t":"Subscriber DB /data full, balance and bundle APIs failing","ago":33064,"ack":5,"rec":38,"n":36,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-db-01","f":true},{"k":"PI-1013","t":"Subscriber DB replication lag","ago":32415,"ack":9,"rec":44,"n":2,"s":["svc-balance-check"],"c":"db-subscriber","f":false},{"k":"PI-1014","t":"Memory pressure on the VAS platform server","ago":31586,"ack":3,"rec":59,"n":4,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-vas-01","f":false},{"k":"PI-1015","t":"Subscriber DB lock waits slowing balance and bundle APIs","ago":30927,"ack":5,"rec":56,"n":19,"s":["svc-balance-check","svc-bundle-purchase"],"c":"db-subscriber","f":false},{"k":"PI-1016","t":"VAS platform server disk space low","ago":29482,"ack":9,"rec":53,"n":1,"s":["svc-sms-notifications"],"c":"srv-vas-01","f":false},{"k":"PI-1017","t":"Memory pressure on the VAS platform server","ago":28602,"ack":8,"rec":59,"n":6,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-vas-01","f":false},{"k":"PI-1018","t":"SMSC bind down, SMS queue growing","ago":28277,"ack":2,"rec":31,"n":4,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1019","t":"SMSC bind down, SMS queue growing","ago":27258,"ack":8,"rec":41,"n":5,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1020","t":"USSD gateway node down","ago":26633,"ack":5,"rec":58,"n":20,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1021","t":"Subscriber DB /data nearly full, first write errors","ago":25233,"ack":5,"rec":38,"n":8,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-db-01","f":true},{"k":"PI-1022","t":"Balance-check API errors on one instance","ago":24344,"ack":7,"rec":38,"n":5,"s":["svc-balance-check"],"c":"api-balance","f":false},{"k":"PI-1023","t":"Bundle-purchase API errors on one instance","ago":23779,"ack":2,"rec":23,"n":4,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1024","t":"CPU saturation on the Charging API server","ago":22832,"ack":7,"rec":13,"n":6,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-api-01","f":false},{"k":"PI-1025","t":"Synthetic USSD sessions failing in one city","ago":21701,"ack":5,"rec":46,"n":2,"s":["svc-balance-check"],"c":"ussd-probe","f":false},{"k":"PI-1026","t":"Bundle-purchase API errors on one instance","ago":20897,"ack":9,"rec":57,"n":6,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1027","t":"CPU saturation on the Charging API server","ago":20659,"ack":3,"rec":27,"n":3,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-api-01","f":false},{"k":"PI-1028","t":"SMSC bind down, SMS queue growing","ago":19522,"ack":5,"rec":33,"n":8,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1029","t":"Bundle-purchase API latency high","ago":18708,"ack":9,"rec":47,"n":6,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1030","t":"Memory pressure on the VAS platform server","ago":18064,"ack":7,"rec":27,"n":6,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-vas-01","f":false},{"k":"PI-1031","t":"Balance-check API errors on one instance","ago":16479,"ack":8,"rec":51,"n":5,"s":["svc-balance-check"],"c":"api-balance","f":false},{"k":"PI-1032","t":"Subscriber DB connection pool exhausted","ago":16274,"ack":8,"rec":13,"n":16,"s":["svc-balance-check"],"c":"db-subscriber","f":false},{"k":"PI-1033","t":"Bundle-purchase API certificate expiring","ago":14996,"ack":6,"rec":59,"n":1,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1034","t":"Bundle-purchase API latency high","ago":14504,"ack":6,"rec":48,"n":4,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1035","t":"Balance-check API errors on one instance","ago":13415,"ack":9,"rec":13,"n":5,"s":["svc-balance-check"],"c":"api-balance","f":false},{"k":"PI-1036","t":"USSD gateway timeouts on one node","ago":12921,"ack":5,"rec":38,"n":2,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1037","t":"Balance-check API errors on one instance","ago":12066,"ack":6,"rec":50,"n":5,"s":["svc-balance-check"],"c":"api-balance","f":false},{"k":"PI-1038","t":"SMS queue growing on a few routes","ago":10813,"ack":3,"rec":58,"n":4,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1039","t":"Subscriber DB /data nearly full, first write errors","ago":10244,"ack":9,"rec":63,"n":4,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-db-01","f":true},{"k":"PI-1040","t":"Bundle-purchase API errors on one instance","ago":8718,"ack":3,"rec":53,"n":4,"s":["svc-bundle-purchase"],"c":"api-bundle","f":false},{"k":"PI-1041","t":"Subscriber DB connection pool exhausted","ago":8570,"ack":3,"rec":15,"n":20,"s":["svc-balance-check"],"c":"db-subscriber","f":false},{"k":"PI-1042","t":"VAS platform server disk space low","ago":7127,"ack":2,"rec":48,"n":1,"s":["svc-sms-notifications"],"c":"srv-vas-01","f":false},{"k":"PI-1043","t":"Synthetic USSD sessions failing in one city","ago":6380,"ack":8,"rec":54,"n":3,"s":["svc-balance-check"],"c":"ussd-probe","f":false},{"k":"PI-1044","t":"SMS queue growing on a few routes","ago":5664,"ack":8,"rec":19,"n":4,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1045","t":"Subscriber DB replication lag","ago":5063,"ack":9,"rec":17,"n":2,"s":["svc-balance-check"],"c":"db-subscriber","f":false},{"k":"PI-1046","t":"Balance-check API errors on one instance","ago":4133,"ack":9,"rec":32,"n":6,"s":["svc-balance-check"],"c":"api-balance","f":false},{"k":"PI-1047","t":"SMSC bind down, SMS queue growing","ago":2940,"ack":6,"rec":21,"n":5,"s":["svc-sms-notifications"],"c":"sms-queue","f":false},{"k":"PI-1048","t":"USSD gateway timeouts on one node","ago":2338,"ack":3,"rec":58,"n":4,"s":["svc-balance-check","svc-bundle-purchase"],"c":"ussd-gw","f":false},{"k":"PI-1049","t":"CPU saturation on the Charging API server","ago":944,"ack":2,"rec":25,"n":8,"s":["svc-balance-check","svc-bundle-purchase"],"c":"srv-api-01","f":false},{"k":"PI-1050","t":"Synthetic USSD sessions failing in one city","ago":481,"ack":3,"rec":56,"n":3,"s":["svc-balance-check"],"c":"ussd-probe","f":false},{"k":"INC-0002","t":"Subscriber DB server: Disk full — 3 services affected","ago":20,"ack":5.3,"rec":10.0,"n":126,"s":["svc-balance-check","svc-bundle-purchase","svc-sms-notifications"],"c":"srv-db-01","f":true,"live":true},{"k":"INC-0001","t":"Report export job: Report export job failed — 1 service affected","ago":20,"ack":null,"rec":null,"n":1,"s":["svc-mgmt-reports"],"c":"report-export","f":false,"live":true}];
+const SVC = {"svc-balance-check":"Balance Check (USSD)","svc-bundle-purchase":"Bundle Purchase","svc-sms-notifications":"SMS Notifications","svc-mgmt-reports":"Management Reports"};
+const COMP = {"srv-db-01":"Subscriber DB server","srv-api-01":"Charging API server","srv-vas-01":"VAS platform server","srv-probe-01":"Synthetic probe server","srv-rpt-01":"Reporting server","db-subscriber":"Subscriber database","api-balance":"Balance-check API","api-bundle":"Bundle-purchase API","ussd-gw":"USSD gateway","sms-queue":"SMS queue","ussd-probe":"Synthetic USSD sessions","report-export":"Report export job"};
+const BASE = {tta:11.0, ttr:72.0, sup:0, mer:0};
+const $ = id => document.getElementById(id);
+const st = {period:30, svc:"", comp:"", trend:"week", top:"svc", mpa:2};
+const now = new Date();
+const fmt1 = v => v == null ? "No data" : v.toFixed(1);
+const int = v => v.toLocaleString("en-US");
+const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+
+for (const [k, v] of Object.entries(SVC)) $("service").insertAdjacentHTML("beforeend", `<option value="${k}">${v}</option>`);
+const comps = [...new Set(INC.map(i => i.c))].sort((a, b) => COMP[a].localeCompare(COMP[b]));
+for (const k of comps) $("component").insertAdjacentHTML("beforeend", `<option value="${k}">${COMP[k]}</option>`);
+
+const sel = () => INC.filter(i => i.ago <= st.period * 1440 && (!st.svc || i.s.includes(st.svc)) && (!st.comp || i.c === st.comp));
+const metrics = list => ({
+  tta: mean(list.filter(i => i.ack != null).map(i => i.ack)),
+  ttr: mean(list.filter(i => i.rec != null).map(i => i.rec)),
+  sup: list.reduce((s, i) => s + i.n, 0) - list.length,
+  mer: list.filter(i => i.n >= 2).length,
+  alerts: list.reduce((s, i) => s + i.n, 0),
+  n: list.length
+});
+const weeksIn = () => Math.ceil(st.period / 7);
+const weekly = list => { const w = weeksIn(), out = []; for (let k = w - 1; k >= 0; k--) out.push(metrics(list.filter(i => Math.floor(i.ago / 10080) === k))); return out; };
+const dayLabel = d => d.toLocaleDateString("en-GB", {day: "numeric", month: "short"});
+
+function spark(vals) {
+  const v = vals.map(x => x ?? null), nums = v.filter(x => x != null);
+  if (nums.length < 2) return '<svg viewBox="0 0 96 32" aria-hidden="true"></svg>';
+  const mx = Math.max(...nums), mn = Math.min(...nums), r = mx - mn || 1;
+  const pts = v.map((x, i) => x == null ? null : [i * 96 / (v.length - 1), 28 - (x - mn) / r * 24]).filter(Boolean);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const last = pts[pts.length - 1];
+  return `<svg viewBox="0 0 96 32" aria-hidden="true"><path d="${d}" fill="none" stroke="#2f6fed" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6" fill="#2f6fed"/></svg>`;
+}
+
+function tiles(m, w) {
+  const pct = (v, b) => v == null ? "" : `<span class="delta">${Math.round((1 - v / b) * 100)}% lower than baseline</span>`;
+  const plus = v => `<span class="delta">+${int(v)} vs baseline</span>`;
+  const T = [
+    ["Time to acknowledge", m.tta == null ? "No data" : fmt1(m.tta) + " min", "Mean time from detection to first acknowledgement", w.map(x => x.tta), "11.0 min", pct(m.tta, BASE.tta)],
+    ["Time to recover", m.ttr == null ? "No data" : fmt1(m.ttr) + " min", "Mean time from detection to first verified recovery", w.map(x => x.ttr), "72.0 min", pct(m.ttr, BASE.ttr)],
+    ["Alerts suppressed", int(m.sup), "Alerts received minus incidents", w.map(x => x.sup), "0", plus(m.sup)],
+    ["Incidents merged", int(m.mer), "Incidents made from 2 or more alerts", w.map(x => x.mer), "0", plus(m.mer)]
+  ];
+  $("tiles").innerHTML = T.map(([n, v, d, s, b, dl]) => `<article class="card tile"><p class="name">${n}</p><div class="row"><p class="value num">${v}</p>${spark(s)}</div><p class="def">${d}</p><p class="base"><span class="bv num">${b}</span><span class="tag">Illustrative baseline</span>${dl}</p></article>`).join("");
+}
+
+let tr = null;
+function trend(list) {
+  let labels = [], tta = [], ttr = [];
+  if (st.trend === "week") {
+    const w = weeksIn();
+    for (let k = w - 1; k >= 0; k--) {
+      const end = new Date(now - k * 7 * 864e5), start = new Date(end - 6 * 864e5);
+      const m = metrics(list.filter(i => Math.floor(i.ago / 10080) === k));
+      labels.push(k === 0 ? "This week" : dayLabel(start) + " – " + dayLabel(end)); tta.push(m.tta); ttr.push(m.ttr);
+    }
+  } else {
+    for (let k = st.period - 1; k >= 0; k--) {
+      const m = metrics(list.filter(i => Math.floor(i.ago / 1440) === k));
+      labels.push(k === 0 ? "Today" : dayLabel(new Date(now - k * 864e5))); tta.push(m.tta); ttr.push(m.ttr);
+    }
+  }
+  tr = {labels, tta, ttr};
+  drawTrend();
+}
+function drawTrend() {
+  const svg = $("trend"), box = svg.parentElement, W = box.clientWidth, H = box.clientHeight;
+  if (!tr || !W) return;
+  const L = 52, R = 12, T = 10, B = 28, n = tr.labels.length;
+  const all = [...tr.tta, ...tr.ttr, BASE.ttr].filter(v => v != null);
+  const top = Math.ceil(Math.max(...all) / 20) * 20 || 20;
+  const x = i => n === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1);
+  const y = v => T + (1 - v / top) * (H - T - B);
+  let g = "";
+  for (let v = 0; v <= top; v += top > 100 ? 40 : 20) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6eaf0"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#4a5567">${v} min</text>`;
+  const step = Math.ceil(n / 8);
+  tr.labels.forEach((l, i) => { if ((i % step === 0 && n - 1 - i >= step) || i === n - 1) g += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 && n > 1 ? "start" : i === n - 1 && n > 1 ? "end" : "middle"}" font-size="12" fill="#4a5567">${l}</text>`; });
+  const base = (v, c) => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+  const path = vals => { let d = "", on = false; vals.forEach((v, i) => { if (v == null) return; d += (on ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1) + " "; on = true; }); return d; };
+  const dots = (vals, c) => vals.map((v, i) => v == null ? "" : `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${c}"/>`).join("");
+  const p = path(tr.ttr), pts = tr.ttr.map((v, i) => v == null ? null : [x(i), y(v)]).filter(Boolean);
+  const area = pts.length > 1 ? `<path d="${p}L${pts[pts.length - 1][0]} ${y(0)} L${pts[0][0]} ${y(0)} Z" fill="rgba(47,111,237,.08)"/>` : "";
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = g + base(BASE.ttr, "rgba(47,111,237,.45)") + base(BASE.tta, "rgba(232,89,12,.5)") + area +
+    `<path d="${p}" fill="none" stroke="#2f6fed" stroke-width="2.5" stroke-linejoin="round"/>` +
+    `<path d="${path(tr.tta)}" fill="none" stroke="#e8590c" stroke-width="2.5" stroke-linejoin="round"/>` +
+    dots(tr.ttr, "#2f6fed") + dots(tr.tta, "#e8590c") + `<line id="cursor" y1="${T}" y2="${H - B}" stroke="#8b97a8" stroke-width="1" visibility="hidden"/>`;
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect(), px = e.clientX - r.left;
+    const i = Math.max(0, Math.min(n - 1, Math.round(n === 1 ? 0 : (px - L) / ((W - L - R) / (n - 1)))));
+    const c = $("cursor"); c.setAttribute("x1", x(i)); c.setAttribute("x2", x(i)); c.setAttribute("visibility", "visible");
+    const tip = $("tip"), f = v => v == null ? "no incidents" : (Math.round(v * 10) / 10) + " min";
+    tip.innerHTML = `<b>${tr.labels[i]}</b><br>Time to recover: ${f(tr.ttr[i])}<br>Time to acknowledge: ${f(tr.tta[i])}`;
+    tip.hidden = false; tip.style.left = Math.min(x(i) + 12, W - 200) + "px"; tip.style.top = "8px";
+  };
+  svg.onmouseleave = () => { $("tip").hidden = true; const c = $("cursor"); if (c) c.setAttribute("visibility", "hidden"); };
+}
+const trendRO = new ResizeObserver(drawTrend);
+trendRO.observe($("trend").parentElement);
+
+function funnel(m) {
+  const mx = Math.max(m.alerts, 1);
+  const rows = [["Alerts received", m.alerts], ["Incidents opened", m.n], ["Incidents merged from 2 or more alerts", m.mer]];
+  const ratio = m.n ? (m.alerts / m.n).toFixed(1) : "0";
+  $("funnel").innerHTML = rows.map(([l, v]) => `<div><p class="fl"><span>${l}</span><b class="num">${int(v)}</b></p><div class="bar"><span style="width:${Math.max(v / mx * 100, v ? 1.5 : 0)}%"></span></div></div>`).join("") +
+    `<p class="fnote"><b class="num">${ratio}</b> alerts per incident on average. Your team handles <b class="num" style="font-size:16px">${int(m.n)}</b> incidents, not <b class="num" style="font-size:16px">${int(m.alerts)}</b> alerts.</p>`;
+}
+
+function top(list) {
+  const key = st.top === "svc" ? i => i.s : i => [i.c], names = st.top === "svc" ? SVC : COMP;
+  const g = {};
+  for (const i of list) for (const k of key(i)) { const e = g[k] ??= {alerts: 0, n: 0, rec: []}; e.alerts += i.n; e.n++; if (i.rec != null) e.rec.push(i.rec); }
+  const rows = Object.entries(g).sort((a, b) => b[1].alerts - a[1].alerts).slice(0, 6);
+  const mx = Math.max(...rows.map(r => r[1].alerts), 1);
+  $("col1").textContent = st.top === "svc" ? "Service" : "Component";
+  $("top").innerHTML = rows.length ? rows.map(([k, e]) => { const r = mean(e.rec); return `<tr><td>${names[k]}</td><td class="r"><span class="mini"><span style="width:${Math.round(e.alerts / mx * 80)}px"></span><span class="num" style="background:none;height:auto;opacity:1">${int(e.alerts)}</span></span></td><td class="r num">${e.n}</td><td class="r num">${r == null ? "Still open" : r.toFixed(1) + " min"}</td></tr>`; }).join("")
+    : `<tr><td colspan="4" style="color:#647083">No incidents in this selection.</td></tr>`;
+}
+
+function auto(list, m) {
+  const fixed = list.filter(i => i.f).length, resolved = list.filter(i => i.rec != null).length;
+  const hours = m.sup * st.mpa / 60;
+  $("auto").innerHTML = `<p class="kv"><span>Incidents fixed by an approved action</span><b class="num">${fixed}</b></p>
+    <p class="kv"><span>Incidents recovered and verified</span><b class="num">${resolved}</b></p>
+    <p class="kv"><span>Fix actions run without an approval</span><b class="num">0</b></p>
+    <div class="est"><span class="tag">Estimate</span><span class="big num" id="hours">${hours.toFixed(1)} hours</span>
+    <p>Triage time avoided: ${int(m.sup)} alerts that nobody had to open one by one, at <span id="mpa-t">${st.mpa}</span> min each (an assumption, not a measurement).</p>
+    <label for="mpa">Minutes per alert<input type="range" id="mpa" min="1" max="5" step="0.5" value="${st.mpa}"></label></div>`;
+  $("mpa").addEventListener("input", e => { st.mpa = +e.target.value; $("mpa-t").textContent = st.mpa; $("hours").textContent = (m.sup * st.mpa / 60).toFixed(1) + " hours"; });
+}
+
+function render() {
+  const list = sel(), m = metrics(list), live = list.filter(i => i.live).length;
+  tiles(m, weekly(list)); trend(list); funnel(m); top(list); auto(list, m);
+  $("dataline").textContent = `Includes ${live} live incident${live === 1 ? "" : "s"} from today's demo run and ${list.length - live} imported past incidents labelled 'Fictional record'. Concept screen: the charts and filters are not part of the product yet.`;
+}
+
+$("period").addEventListener("change", e => { st.period = +e.target.value; render(); });
+$("service").addEventListener("change", e => { st.svc = e.target.value; render(); });
+$("component").addEventListener("change", e => { st.comp = e.target.value; render(); });
+$("clear").addEventListener("click", () => { st.period = 30; st.svc = ""; st.comp = ""; $("period").value = "30"; $("service").value = ""; $("component").value = ""; render(); });
+const seg = (a, b, k, v1, v2) => { $(a).addEventListener("click", () => { st[k] = v1; $(a).setAttribute("aria-pressed", "true"); $(b).setAttribute("aria-pressed", "false"); render(); }); $(b).addEventListener("click", () => { st[k] = v2; $(b).setAttribute("aria-pressed", "true"); $(a).setAttribute("aria-pressed", "false"); render(); }); };
+seg("by-week", "by-day", "trend", "week", "day");
+seg("by-svc", "by-comp", "top", "svc", "comp");
+render();
+}
+</script>
+</body>
+</html>
